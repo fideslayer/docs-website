@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "generate:docs-index": "node scripts/build-docs-index.mjs",
+    "build": "npm run generate:docs-index && astro build",
     "preview": "astro preview"
   },
   "dependencies": {

@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build documentation bundle
+        run: npm run generate:docs-index
+
       - name: Build documentation
         run: npm run build
 

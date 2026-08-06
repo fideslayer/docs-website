@@ -22,6 +22,9 @@ The output is written to `dist/`.
 ## Repository layout
 
 - `src/content/docs/` — MDX documentation pages.
+- `scripts/build-docs-index.mjs` — generates the machine-readable docs bundle consumed by the docs MCP.
+- `public/docs-index.json` — generated document metadata and Markdown.
+- `public/llms.txt` and `public/llms-full.txt` — generated documentation exports.
 - `src/content.config.ts` — Starlight content schema.
 - `astro.config.mjs` — site metadata and navigation.
 - `.github/workflows/docs.yml` — build, artifact, and Cloudflare Pages deployment.

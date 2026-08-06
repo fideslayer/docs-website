@@ -1,4 +1,7 @@
 node_modules/
 dist/
 .astro/
+public/docs-index.json
+public/llms.txt
+public/llms-full.txt
 .DS_Store
