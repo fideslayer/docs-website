@@ -2,7 +2,7 @@
 
 Documentation website for FidesLayer, built with Mintlify and authored in MDX.
 
-The site is deployed from the default branch through Mintlify's GitHub integration.
+The site is deployed from the default branch through Mintlify's GitHub integration. See [DEPLOYMENT.md](./DEPLOYMENT.md) for CI checks and one-time domain setup.
 
 ## Development
 
