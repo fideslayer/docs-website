@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../src/content/docs/', import.meta.url));
 const output = fileURLToPath(new URL('../public/', import.meta.url));
+const localeDirectories = new Map([['he', 'he']]);
 
 function parseFrontmatter(source) {
   const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -46,9 +47,14 @@ for (const file of (await walk(root)).sort()) {
   const { metadata, body } = parseFrontmatter(source);
   const relativePath = relative(root, file).split(sep).join('/');
   const slug = relativePath.replace(/\.mdx$/, '').replace(/(?:^|\/)index$/, '');
+  const [firstSegment, ...rest] = slug.split('/');
+  const locale = localeDirectories.get(firstSegment) || 'en';
+  const canonicalSlug = locale === 'en' ? slug : rest.join('/');
   const url = slug ? `/${slug}/` : '/';
   documents.push({
     slug: slug || 'index',
+    locale,
+    canonicalSlug: canonicalSlug || 'index',
     title: metadata.title || slug || 'FidesLayer documentation',
     description: metadata.description || '',
     audience: metadata.audience || null,
