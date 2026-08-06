@@ -2,6 +2,8 @@ name: Documentation CI/CD
 
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [assets-updated]
   pull_request:
   push:
     branches: [main]
@@ -20,6 +22,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Check out canonical assets
+        uses: actions/checkout@v4
+        with:
+          repository: fideslayer/assets
+          ref: main
+          token: ${{ secrets.ASSETS_REPO_TOKEN }}
+          path: .assets
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -31,6 +41,11 @@ jobs:
 
       - name: Lint documentation source and generated types
         run: npm run lint
+
+      - name: Synchronize canonical logo
+        env:
+          ASSETS_REPO_DIR: .assets
+        run: npm run sync:assets -- --required
 
       - name: Build documentation bundle
         run: npm run generate:docs-index
@@ -47,7 +62,9 @@ jobs:
           retention-days: 7
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'repository_dispatch'
     needs: build
     runs-on: ubuntu-latest
     environment:
