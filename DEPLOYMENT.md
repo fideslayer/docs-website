@@ -7,9 +7,10 @@ Every pull request and every push to `main` runs `.github/workflows/docs.yml`.
 The workflow:
 
 1. Installs the locked npm dependency tree with `npm ci`.
-2. Builds Astro/Starlight into `dist/`.
-3. Uploads the validated `dist/` directory as an artifact.
-4. On `main`, deploys that exact artifact to Cloudflare Pages with Wrangler.
+2. Generates `public/docs-index.json`, `public/llms.txt`, and `public/llms-full.txt` from the MDX source.
+3. Builds Astro/Starlight into `dist/`.
+4. Uploads the validated `dist/` directory as an artifact.
+5. On `main`, deploys that exact artifact to Cloudflare Pages with Wrangler.
 
 The deploy job does not rebuild. This keeps the production artifact identical to the one that passed CI.
 
@@ -45,7 +46,7 @@ Cloudflare Pages hosts only the static documentation site. It does not host eith
 | Service | Endpoint | Deployment boundary |
 | --- | --- | --- |
 | Global/customer MCP | `https://mcp.fideslayer.com/mcp` | `fideslayer/mcp-gateway`, deployed separately. |
-| Docs-only MCP | `https://docs.fideslayer.com/mcp` | Separate dynamic docs MCP service. |
+| Docs-only MCP | `https://docs.fideslayer.com/mcp` | [`fideslayer/docs-mcp`](https://github.com/fideslayer/docs-mcp), deployed as a separate dynamic service. |
 
 The same hostname namespace does not make the services the same MCP. Keep authentication, tool discovery, credentials, and authorization verification separate.
 
@@ -57,5 +58,6 @@ Before calling production ready, verify independently:
 - the GitHub `production` environment contains both secret names;
 - the production workflow succeeds;
 - `docs.fideslayer.com` resolves and serves the current `dist/` artifact over HTTPS;
+- `https://docs.fideslayer.com/docs-index.json` returns schema version `1` and the current document bundle;
 - `mcp.fideslayer.com/mcp` initializes and lists the global/customer tools;
 - `docs.fideslayer.com/mcp` initializes and lists only docs tools.
