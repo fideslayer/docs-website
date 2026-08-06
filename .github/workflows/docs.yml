@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint documentation source and generated types
+        run: npm run lint
+
       - name: Build documentation bundle
         run: npm run generate:docs-index
 

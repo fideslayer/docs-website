@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+set -eu
+
+printf '%s\n' 'Running documentation lint...'
+npm run lint
+
+printf '%s\n' 'Running documentation build...'
+npm run build
+
+git diff --check
