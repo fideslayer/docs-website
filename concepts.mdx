@@ -1,0 +1,26 @@
+---
+title: "Product concepts"
+description: "The core FidesLayer concepts and their relationships"
+---
+
+FidesLayer organizes validation work around a small set of durable concepts.
+
+## Systems
+
+A **System** is the product or service being validated. Systems own their flows and provide the boundary for configuration and evidence.
+
+## Flows
+
+A **Flow** is a versioned validation definition attached to a system. It describes the questions, checks, and evidence requirements for a validation.
+
+## Runs
+
+A **Run** is an execution of an existing flow. A run captures the input snapshot and produces the result for review.
+
+## Reports and evidence bundles
+
+A **Report** is the output of a run. An **Evidence Bundle** contains the supporting evidence collected during that run.
+
+<Note>
+  Run review is the product term for evaluating a completed run. Reports are run outputs; they are not separate release artifacts.
+</Note>
