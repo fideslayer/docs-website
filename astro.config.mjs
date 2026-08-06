@@ -8,6 +8,18 @@ export default defineConfig({
     starlight({
       title: 'FidesLayer Documentation',
       description: 'Evidence-driven validation for production systems.',
+      defaultLocale: 'root',
+      locales: {
+        root: {
+          label: 'English',
+          lang: 'en',
+        },
+        he: {
+          label: 'עברית',
+          lang: 'he',
+          dir: 'rtl',
+        },
+      },
       logo: {
         replacesTitle: true,
         src: './src/assets/fideslayer-mark.svg',
