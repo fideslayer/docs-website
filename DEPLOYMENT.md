@@ -45,7 +45,8 @@ Create a protected GitHub environment named `production` and add these secrets t
 
 Also add `ASSETS_REPO_TOKEN` as a repository secret. It must be a fine-grained token with
 read-only `Contents` access to `fideslayer/assets`; the default workflow token cannot read a
-different private repository.
+different private repository. Pull requests can build with the checked-in fallback when this
+secret is unavailable, but `main` and `assets-updated` dispatches fail until it is configured.
 
 The workflow uses the `production` environment URL `https://docs.fideslayer.com`.
 
