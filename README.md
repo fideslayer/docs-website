@@ -1,28 +1,37 @@
-# FidesLayer Documentation
+# FidesLayer documentation
 
-Documentation website for FidesLayer, built with Mintlify and authored in MDX.
+Documentation website for FidesLayer, built with Astro Starlight and authored in MDX.
 
-The site is deployed from the default branch through Mintlify's GitHub integration. See [DEPLOYMENT.md](./DEPLOYMENT.md) for CI checks and one-time domain setup.
+The static site is deployed to Cloudflare Pages at `https://docs.fideslayer.com` from `main`. The docs MCP at `https://docs.fideslayer.com/mcp` is a separate dynamic service; it is not implemented by the static site.
 
-## Development
+## Local development
 
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
-
-```
-npm i -g mint
-```
-
-Run the following command at the root of your documentation, where your `docs.json` is located:
-
-```
-mint dev
+```sh
+npm ci
+npm run dev
 ```
 
-View your local preview at `http://localhost:3000`.
+Build the static site with:
 
-## Troubleshooting
+```sh
+npm run build
+```
 
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
+The output is written to `dist/`.
 
-- [Mintlify documentation](https://mintlify.com/docs)
+## Repository layout
+
+- `src/content/docs/` — MDX documentation pages.
+- `src/content.config.ts` — Starlight content schema.
+- `astro.config.mjs` — site metadata and navigation.
+- `.github/workflows/docs.yml` — build, artifact, and Cloudflare Pages deployment.
+- `DEPLOYMENT.md` — one-time Cloudflare and GitHub setup.
+
+## MCP boundaries
+
+FidesLayer has two separate MCP services:
+
+- Global/customer MCP: `https://mcp.fideslayer.com/mcp`
+- Docs-only MCP: `https://docs.fideslayer.com/mcp`
+
+The global/customer service is backed by [`fideslayer/mcp-gateway`](https://github.com/fideslayer/mcp-gateway). The docs-only service is separate. Never combine their tool lists, credentials, or authorization assumptions.

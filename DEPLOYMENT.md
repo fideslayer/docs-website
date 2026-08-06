@@ -1,29 +1,61 @@
 # Deployment
 
-## Continuous integration
+## CI/CD contract
 
-GitHub Actions runs on every pull request and every push to `main`:
+Every pull request and every push to `main` runs `.github/workflows/docs.yml`.
 
-- `mint validate` validates the Mintlify configuration and content build.
-- `mint broken-links` checks internal documentation links.
+The workflow:
 
-Workflow: [`.github/workflows/docs.yml`](./.github/workflows/docs.yml).
+1. Installs the locked npm dependency tree with `npm ci`.
+2. Builds Astro/Starlight into `dist/`.
+3. Uploads the validated `dist/` directory as an artifact.
+4. On `main`, deploys that exact artifact to Cloudflare Pages with Wrangler.
 
-## Production deployment
+The deploy job does not rebuild. This keeps the production artifact identical to the one that passed CI.
 
-Mintlify deploys the connected repository automatically after a successful push to `main`. The deployment is managed by Mintlify rather than by a Cloudflare Pages workflow.
+## One-time Cloudflare setup
 
-One-time setup required outside this repository:
+Create a Cloudflare Pages project with the exact name:
 
-1. Install/connect the Mintlify GitHub App for the `fideslayer` organization.
-2. Create or connect a Mintlify deployment for `fideslayer/docs-website`.
-3. Add `docs.fideslayer.com` as the custom domain in Mintlify.
-4. Configure the DNS record Mintlify provides. For a dedicated subdomain this is normally:
+```text
+fideslayer-docs
+```
 
-   ```text
-   CNAME docs → cname.mintlify.builders
-   ```
+Attach the custom domain:
 
-5. Wait for DNS and TLS verification, then confirm the first deployment at `https://docs.fideslayer.com`.
+```text
+docs.fideslayer.com
+```
 
-Do not add Mintlify credentials to GitHub Actions. The GitHub App owns the deployment connection.
+Cloudflare owns DNS and TLS for the Pages site. Do not configure this domain through Mintlify.
+
+## GitHub setup
+
+Create a protected GitHub environment named `production` and add these secrets to that environment:
+
+- `CLOUDFLARE_API_TOKEN` — a custom token limited to `Account → Cloudflare Pages → Edit`.
+- `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare account ID; this is not a secret, but keep it in the environment for one source of truth.
+
+The workflow uses the `production` environment URL `https://docs.fideslayer.com`.
+
+## MCP services are separate
+
+Cloudflare Pages hosts only the static documentation site. It does not host either MCP service.
+
+| Service | Endpoint | Deployment boundary |
+| --- | --- | --- |
+| Global/customer MCP | `https://mcp.fideslayer.com/mcp` | `fideslayer/mcp-gateway`, deployed separately. |
+| Docs-only MCP | `https://docs.fideslayer.com/mcp` | Separate dynamic docs MCP service. |
+
+The same hostname namespace does not make the services the same MCP. Keep authentication, tool discovery, credentials, and authorization verification separate.
+
+## Verification checklist
+
+Before calling production ready, verify independently:
+
+- the Pages project exists with the exact name `fideslayer-docs`;
+- the GitHub `production` environment contains both secret names;
+- the production workflow succeeds;
+- `docs.fideslayer.com` resolves and serves the current `dist/` artifact over HTTPS;
+- `mcp.fideslayer.com/mcp` initializes and lists the global/customer tools;
+- `docs.fideslayer.com/mcp` initializes and lists only docs tools.

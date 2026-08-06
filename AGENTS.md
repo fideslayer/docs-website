@@ -1,33 +1,43 @@
-> **First-time setup**: Customize this file for your project. Prompt the user to customize this file for their project.
-> For Mintlify product knowledge (components, configuration, writing standards),
-> install the Mintlify skill: `npx skills add https://mintlify.com/docs`
-
 # Documentation project instructions
 
-## About this project
+This repository contains the FidesLayer static documentation site.
 
-- This is a documentation site built on [Mintlify](https://mintlify.com)
-- Pages are MDX files with YAML frontmatter
-- Configuration lives in `docs.json`
-- Use the Mintlify MCP server, `https://mcp.mintlify.com`, to edit content and settings via MCP
-- Use the Mintlify docs MCP server, `https://www.mintlify.com/docs/mcp`, to query information about using Mintlify via MCP
+## Stack and deployment
 
-## Terminology
+- Use Astro Starlight with MDX.
+- Configuration lives in `astro.config.mjs` and `src/content.config.ts`.
+- Documentation pages live in `src/content/docs/`.
+- Build with `npm run build`; the static output is `dist/`.
+- Cloudflare Pages deploys the validated `dist/` artifact from every push to `main`.
+- Do not add Mintlify configuration, Mintlify Hosting assumptions, or Mintlify deployment steps.
 
-{/* Add product-specific terms and preferred usage */}
-{/* Example: Use "workspace" not "project", "member" not "user" */}
+## MCP boundaries
 
-## Style preferences
+FidesLayer has two intentionally separate MCP services:
 
-{/* Add any project-specific style rules below */}
+- Global/customer MCP: `https://mcp.fideslayer.com/mcp`.
+- Docs-only MCP: `https://docs.fideslayer.com/mcp`.
 
-- Use active voice and second person ("you")
-- Keep sentences concise — one idea per sentence
-- Use sentence case for headings
-- Bold for UI elements: Click **Settings**
-- Code formatting for file names, commands, paths, and code references
+The global/customer MCP is backed by `fideslayer/mcp-gateway`. The docs-only MCP is another service. Never combine their tools, credentials, auth assumptions, or deployment instructions. The static Pages site is not an MCP server.
 
-## Content boundaries
+## Content rules
 
-{/* Define what should and shouldn't be documented */}
-{/* Example: Don't document internal admin features */}
+- Use active voice and second person (`you`).
+- Keep sentences concise — one idea per sentence.
+- Use sentence case for headings.
+- Bold UI elements: Click **Settings**.
+- Use code formatting for file names, commands, paths, URLs, and code references.
+- Distinguish target architecture from currently implemented endpoints and tools.
+- Do not invent MCP tool names, auth claims, or deployment behavior. Mark unknown operational details as TODO.
+
+## Verification
+
+Before committing documentation changes:
+
+```sh
+npm ci
+npm run build
+git diff --check
+```
+
+Before claiming a live deployment, verify the GitHub Actions run and the public HTTPS URL. Verify each MCP endpoint independently; a reachable static site is not proof that either MCP is healthy.

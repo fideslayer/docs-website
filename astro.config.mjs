@@ -1,0 +1,41 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+
+export default defineConfig({
+  site: 'https://docs.fideslayer.com',
+  integrations: [
+    starlight({
+      title: 'FidesLayer Documentation',
+      description: 'Evidence-driven validation for production systems.',
+      logo: {
+        replacesTitle: true,
+        src: './src/assets/fideslayer-mark.svg',
+      },
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/fideslayer' },
+      ],
+      sidebar: [
+        {
+          label: 'Start here',
+          items: [
+            { label: 'Introduction', slug: 'index' },
+            { label: 'Quickstart', slug: 'quickstart' },
+          ],
+        },
+        {
+          label: 'Concepts',
+          items: [{ label: 'Product concepts', slug: 'concepts' }],
+        },
+        {
+          label: 'Integrations',
+          items: [
+            { label: 'API reference', slug: 'api-reference' },
+            { label: 'MCP surfaces', slug: 'mcp' },
+          ],
+        },
+      ],
+      customCss: ['./src/styles/custom.css'],
+    }),
+  ],
+});

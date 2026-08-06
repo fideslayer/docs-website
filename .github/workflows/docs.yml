@@ -1,4 +1,4 @@
-name: Documentation CI
+name: Documentation CI/CD
 
 on:
   pull_request:
@@ -13,18 +13,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
-    name: Validate Mintlify docs
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
 
-      - name: Validate documentation build
-        run: npx --yes mint@latest validate
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Check internal links
-        run: npx --yes mint@latest broken-links
+      - name: Build documentation
+        run: npm run build
+
+      - name: Upload validated site
+        uses: actions/upload-artifact@v4
+        with:
+          name: fideslayer-docs-${{ github.sha }}
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://docs.fideslayer.com
+    steps:
+      - name: Download validated site
+        uses: actions/download-artifact@v4
+        with:
+          name: fideslayer-docs-${{ github.sha }}
+          path: dist
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name fideslayer-docs --branch main
