@@ -38,6 +38,9 @@ jobs:
       - name: Build documentation
         run: npm run build
 
+      - name: Validate WCAG AA with axe
+        run: npm run test:wcag
+
       - name: Upload validated site
         uses: actions/upload-artifact@v4
         with:
