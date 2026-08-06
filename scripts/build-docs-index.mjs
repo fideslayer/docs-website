@@ -45,7 +45,7 @@ for (const file of (await walk(root)).sort()) {
   const source = await readFile(file, 'utf8');
   const { metadata, body } = parseFrontmatter(source);
   const relativePath = relative(root, file).split(sep).join('/');
-  const slug = relativePath.replace(/\.mdx$/, '').replace(/\/index$/, '');
+  const slug = relativePath.replace(/\.mdx$/, '').replace(/(?:^|\/)index$/, '');
   const url = slug ? `/${slug}/` : '/';
   documents.push({
     slug: slug || 'index',
