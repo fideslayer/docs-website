@@ -4,12 +4,19 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "lint": "astro check",
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "build": "npm run generate:docs-index && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "prepare": "husky"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.41.7",
     "astro": "^7.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "husky": "^9.1.7",
+    "typescript": "^6.0.3"
   }
 }
