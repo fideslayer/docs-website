@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "lint": "astro check",
     "generate:docs-index": "node scripts/build-docs-index.mjs",
-    "build": "npm run generate:docs-index && astro build",
+    "sync:assets": "node scripts/sync-assets.mjs",
+    "build": "npm run sync:assets && npm run generate:docs-index && astro build",
     "test:wcag": "npm run build && playwright test",
     "preview": "astro preview",
     "prepare": "husky"
