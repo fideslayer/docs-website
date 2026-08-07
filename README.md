@@ -11,13 +11,16 @@ npm ci
 npm run dev
 ```
 
-Build the static site with:
+Build and validate the static site with:
 
 ```sh
 npm run build
+npm run test:wcag
+npm run screenshots:update
+npm run screenshots:test
 ```
 
-The output is written to `dist/`.
+The pre-push hook runs linting, the build, the WCAG browser audit, and screenshot generation plus validation for every documentation page in desktop and mobile viewports. Generated baselines are stored under `docs/screenshots/pre-push/` and must be committed when they change.
 
 ## Repository layout
 

@@ -10,4 +10,10 @@ npm run build
 printf '%s\n' 'Running WCAG browser audit...'
 npm run test:wcag
 
+printf '%s\n' 'Generating screenshots for every documentation page...'
+npm run screenshots:update
+
+printf '%s\n' 'Validating generated screenshots...'
+npm run screenshots:test
+
 git diff --check

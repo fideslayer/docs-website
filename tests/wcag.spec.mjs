@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { pages } from "./pages.mjs";
 
-const pages = ["/", "/quickstart/", "/concepts/", "/api-reference/", "/mcp/"];
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 for (const path of pages) {
