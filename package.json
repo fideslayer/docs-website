@@ -8,8 +8,8 @@
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "sync:assets": "node scripts/sync-assets.mjs",
     "build": "npm run sync:assets && npm run generate:docs-index && astro build",
-    "screenshots:update": "playwright test tests/screenshots --update-snapshots=all",
-    "screenshots:test": "playwright test tests/screenshots",
+    "screenshots:update": "playwright test --project=desktop --project=mobile --update-snapshots=all",
+    "screenshots:test": "playwright test --project=desktop --project=mobile",
     "test:wcag": "npm run build && playwright test tests/wcag.spec.mjs --project=wcag-desktop",
     "preview": "astro preview",
     "prepare": "husky"
