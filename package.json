@@ -8,6 +8,7 @@
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "sync:assets": "node scripts/sync-assets.mjs",
     "build": "npm run sync:assets && npm run generate:docs-index && astro build",
+    "test:wcag": "npm run build && playwright test",
     "preview": "astro preview",
     "prepare": "husky"
   },
@@ -17,6 +18,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@axe-core/playwright": "^4.12.1",
+    "@playwright/test": "^1.62.1",
     "husky": "^9.1.7",
     "typescript": "^6.0.3"
   }

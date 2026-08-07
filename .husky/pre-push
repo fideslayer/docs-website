@@ -7,4 +7,7 @@ npm run lint
 printf '%s\n' 'Running documentation build...'
 npm run build
 
+printf '%s\n' 'Running WCAG browser audit...'
+npm run test:wcag
+
 git diff --check
