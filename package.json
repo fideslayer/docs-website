@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "lint": "astro check",
+    "lint": "astro check && eslint .",
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "sync:assets": "node scripts/sync-assets.mjs",
     "build": "npm run sync:assets && npm run generate:docs-index && astro build",
@@ -20,6 +20,8 @@
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.12.1",
     "@playwright/test": "^1.62.1",
+    "eslint": "^9.39.5",
+    "eslint-config-agent": "^3.1.0",
     "husky": "^9.1.7",
     "typescript": "^6.0.3"
   }
