@@ -7,12 +7,18 @@ Every pull request and every push to `main` runs `.github/workflows/docs.yml`.
 The workflow:
 
 1. Installs the locked npm dependency tree with `npm ci`.
-2. Generates `public/docs-index.json`, `public/llms.txt`, and `public/llms-full.txt` from the MDX source.
-3. Builds Astro/Starlight into `dist/`.
-4. Uploads the validated `dist/` directory as an artifact.
-5. On `main`, deploys that exact artifact to Cloudflare Pages with Wrangler.
+2. Checks out the canonical `fideslayer/assets` repository.
+3. Synchronizes `logos/fideslayer-placeholder.svg` into the docs site.
+4. Generates `public/docs-index.json`, `public/llms.txt`, and `public/llms-full.txt` from the MDX source.
+5. Builds Astro/Starlight into `dist/`.
+6. Uploads the validated `dist/` directory as an artifact.
+7. On `main`, deploys that exact artifact to Cloudflare Pages with Wrangler.
 
 The deploy job does not rebuild. This keeps the production artifact identical to the one that passed CI.
+
+The workflow also accepts the `assets-updated` `repository_dispatch` event. Configure the
+assets repository to send that event when its `main` branch changes if logo updates should
+automatically rebuild and deploy the docs site.
 
 ## One-time Cloudflare setup
 
@@ -36,6 +42,11 @@ Create a protected GitHub environment named `production` and add these secrets t
 
 - `CLOUDFLARE_API_TOKEN` — a custom token limited to `Account → Cloudflare Pages → Edit`.
 - `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare account ID; this is not a secret, but keep it in the environment for one source of truth.
+
+Also add `ASSETS_REPO_TOKEN` as a repository secret. It must be a fine-grained token with
+read-only `Contents` access to `fideslayer/assets`; the default workflow token cannot read a
+different private repository. Pull requests can build with the checked-in fallback when this
+secret is unavailable, but `main` and `assets-updated` dispatches fail until it is configured.
 
 The workflow uses the `production` environment URL `https://docs.fideslayer.com`.
 
