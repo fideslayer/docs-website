@@ -20,7 +20,7 @@ npm run screenshots:update
 npm run screenshots:test
 ```
 
-The pre-push hook runs linting, the build, the WCAG browser audit, and screenshot generation plus validation for every documentation page in desktop and mobile viewports. Generated baselines are stored under `docs/screenshots/pre-push/` and must be committed when they change.
+The pre-push hook runs linting, the build, the WCAG browser audit, and screenshot generation plus validation for every documentation page in desktop and mobile viewports. Each page's baselines are colocated beside its MDX file under `src/content/docs/<page>.screenshots/` and must be committed when they change.
 
 ## Repository layout
 
