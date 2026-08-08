@@ -18,10 +18,10 @@ Runs are separate entities from Reports. A Run review is not a Release review.
 
 FidesLayer has two intentionally separate MCP services:
 
-| Service | Endpoint | Responsibility |
-| --- | --- | --- |
-| Global/customer MCP | `https://mcp.fideslayer.com/mcp` | Authenticated customer-agent access to approved product capabilities. |
-| Docs-only MCP | `https://docs.fideslayer.com/mcp` | Documentation search and retrieval only. |
+| Service             | Endpoint                          | Responsibility                                                        |
+| ------------------- | --------------------------------- | --------------------------------------------------------------------- |
+| Global/customer MCP | `https://mcp.fideslayer.com/mcp`  | Authenticated customer-agent access to approved product capabilities. |
+| Docs-only MCP       | `https://docs.fideslayer.com/mcp` | Documentation search and retrieval only.                              |
 
 The global/customer MCP is backed by [`fideslayer/mcp-gateway`](https://github.com/fideslayer/mcp-gateway). The docs-only MCP is a separate service. Neither endpoint is an alias for the other.
 

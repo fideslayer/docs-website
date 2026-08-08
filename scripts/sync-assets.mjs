@@ -1,27 +1,33 @@
-import { copyFile, mkdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
-import process from 'node:process';
-import { fileURLToPath } from 'node:url';
+import { copyFile, mkdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = process.env.ASSETS_REPO_DIR
   ? path.resolve(root, process.env.ASSETS_REPO_DIR)
-  : path.resolve(root, '../assets');
-const source = path.join(sourceRoot, 'logos', 'fideslayer-placeholder.svg');
-const destination = path.join(root, 'src', 'assets', 'fideslayer-mark.svg');
-const required = process.argv.includes('--required');
+  : path.resolve(root, "../assets");
+const source = path.join(sourceRoot, "logos", "fideslayer-placeholder.svg");
+const destination = path.join(root, "src", "assets", "fideslayer-mark.svg");
+const required = process.argv.includes("--required");
 
 try {
   await readFile(source);
 } catch (error) {
   if (required) {
-    throw new Error(`Canonical assets repository is unavailable at ${source}: ${error.message}`);
+    throw new Error(
+      `Canonical assets repository is unavailable at ${source}: ${error.message}`,
+    );
   }
 
-  console.warn(`Canonical assets repository not found at ${source}; keeping the checked-in logo fallback.`);
+  console.warn(
+    `Canonical assets repository not found at ${source}; keeping the checked-in logo fallback.`,
+  );
   process.exit(0);
 }
 
 await mkdir(path.dirname(destination), { recursive: true });
 await copyFile(source, destination);
-console.log(`Synchronized ${path.relative(root, source)} -> ${path.relative(root, destination)}`);
+console.log(
+  `Synchronized ${path.relative(root, source)} -> ${path.relative(root, destination)}`,
+);

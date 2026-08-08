@@ -6,7 +6,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
-  snapshotPathTemplate: "{testDir}/../src/content/docs/{testFileDir}/screenshots/{projectName}{ext}",
+  snapshotPathTemplate:
+    "{testDir}/../src/content/docs/{testFileDir}/screenshots/{projectName}{ext}",
   use: {
     baseURL: "http://127.0.0.1:4321",
     trace: "retain-on-failure",
