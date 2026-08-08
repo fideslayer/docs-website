@@ -5,6 +5,9 @@ printf '%s\n' 'Running documentation lint...'
 npm run lint
 
 printf '%s\n' 'Running documentation build...'
+printf '%s\n' 'Running documentation formatting check...'
+npm run format:check
+
 npm run build
 
 printf '%s\n' 'Running WCAG browser audit...'

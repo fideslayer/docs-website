@@ -20,11 +20,16 @@ for (const path of pages) {
       await page.keyboard.press("Tab");
       const control = await page.evaluate(() => {
         const element = document.activeElement;
-        if (!(element instanceof HTMLElement) || element === document.body) return null;
+        if (!(element instanceof HTMLElement) || element === document.body)
+          return null;
         const rect = element.getBoundingClientRect();
         const style = getComputedStyle(element);
         return {
-          visible: rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none",
+          visible:
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.visibility !== "hidden" &&
+            style.display !== "none",
           inViewport: rect.bottom >= 0 && rect.top <= window.innerHeight,
         };
       });

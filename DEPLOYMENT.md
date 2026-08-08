@@ -54,10 +54,10 @@ The workflow uses the `production` environment URL `https://docs.fideslayer.com`
 
 Cloudflare Pages hosts only the static documentation site. It does not host either MCP service.
 
-| Service | Endpoint | Deployment boundary |
-| --- | --- | --- |
-| Global/customer MCP | `https://mcp.fideslayer.com/mcp` | `fideslayer/mcp-gateway`, deployed separately. |
-| Docs-only MCP | `https://docs.fideslayer.com/mcp` | [`fideslayer/docs-mcp`](https://github.com/fideslayer/docs-mcp), deployed as a separate dynamic service. |
+| Service             | Endpoint                          | Deployment boundary                                                                                      |
+| ------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Global/customer MCP | `https://mcp.fideslayer.com/mcp`  | `fideslayer/mcp-gateway`, deployed separately.                                                           |
+| Docs-only MCP       | `https://docs.fideslayer.com/mcp` | [`fideslayer/docs-mcp`](https://github.com/fideslayer/docs-mcp), deployed as a separate dynamic service. |
 
 The same hostname namespace does not make the services the same MCP. Keep authentication, tool discovery, credentials, and authorization verification separate.
 
