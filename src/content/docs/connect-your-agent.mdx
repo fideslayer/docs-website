@@ -1,10 +1,10 @@
 ---
 title: Connect your agent
-description: Add the public FidesLayer documentation MCP to any compatible agent.
+description: Add the public FidesLayer documentation MCP to your compatible agent.
 audience: integrator
 ---
 
-Use the docs-only MCP when your agent needs to search and read FidesLayer documentation. It is public and uses stateless Streamable HTTP.
+Use the docs-only MCP when you want your agent to search and read FidesLayer documentation.
 
 ## Add the server
 
@@ -21,48 +21,10 @@ Copy this configuration into an MCP client that supports remote HTTP servers:
 }
 ```
 
-No token is required for the docs-only MCP. Do not use this endpoint for product mutations or product authorization.
+The docs-only MCP is public. You do not need a token.
 
-## Use a stateless client
+It only provides documentation search and retrieval. Do not use it for product mutations or product authorization.
 
-Every request is an independent `POST` to `https://docs.fideslayer.com/mcp`. Do not send, store, or expect an `Mcp-Session-Id` header.
+For the low-level Streamable HTTP request format, see [Connect your agent for developers](./connect-your-agent-for-developers/).
 
-This JavaScript example sends one stateless initialization request and handles the JSON response or the request-scoped SSE response returned by a compatible MCP server.
-
-```js
-const endpoint = "https://docs.fideslayer.com/mcp";
-let nextId = 1;
-
-async function mcpRequest(method, params = {}) {
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      Accept: "application/json, text/event-stream",
-      "Content-Type": "application/json",
-      "MCP-Protocol-Version": "2025-06-18",
-    },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: nextId++,
-      method,
-      params,
-    }),
-  });
-
-  if (!response.ok) throw new Error(`MCP request failed: ${response.status}`);
-
-  const body = await response.text();
-  const data = body.split("\n").find((line) => line.startsWith("data: "));
-  return JSON.parse(data ? data.slice(6) : body);
-}
-
-const initialized = await mcpRequest("initialize", {
-  protocolVersion: "2025-06-18",
-  capabilities: {},
-  clientInfo: { name: "my-agent", version: "1.0.0" },
-});
-
-console.log(initialized.result.serverInfo);
-```
-
-The server provides documentation search and retrieval only. To connect an authenticated personal agent to product capabilities, use the separate [global/customer MCP](./mcp/#globalcustomer-mcp) at `https://mcp.fideslayer.com/mcp`.
+To connect an authenticated personal agent to product capabilities, use the separate [global/customer MCP](./mcp/#globalcustomer-mcp) at `https://mcp.fideslayer.com/mcp`.
