@@ -47,6 +47,7 @@ export default defineConfig({
           label: "Integrations",
           items: [
             { label: "API reference", slug: "api-reference" },
+            { label: "Connect your agent", slug: "connect-your-agent" },
             { label: "MCP surfaces", slug: "mcp" },
           ],
         },
