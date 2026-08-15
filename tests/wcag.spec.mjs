@@ -4,7 +4,10 @@ import { pages } from "./pages.mjs";
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-for (const path of pages) {
+// Audit every built locale: the root (English) pages plus the /he RTL locale.
+const auditedPages = pages.flatMap((path) => [path, `/he${path}`]);
+
+for (const path of auditedPages) {
   test(`docs ${path} has no WCAG A/AA violations`, async ({ page }) => {
     await page.goto(path, { waitUntil: "networkidle" });
     const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
