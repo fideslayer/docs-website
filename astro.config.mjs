@@ -1,9 +1,13 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import rehypeScrollableTables from "./src/plugins/rehype-scrollable-tables.mjs";
 
 export default defineConfig({
   site: "https://docs.fideslayer.com",
+  markdown: {
+    rehypePlugins: [rehypeScrollableTables],
+  },
   integrations: [
     starlight({
       title: "FidesLayer Documentation",

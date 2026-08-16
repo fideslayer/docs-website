@@ -8,6 +8,14 @@ export const pages = [
   "/mcp/",
 ];
 
+/**
+ * The Hebrew locale renders the same routes right-to-left. It is audited for
+ * accessibility but intentionally excluded from screenshot baselines.
+ */
+export const localizedPages = pages.map((path) => `/he${path}`);
+
+export const auditedPages = [...pages, ...localizedPages];
+
 export function pageSlug(path) {
   return path === "/" ? "index" : path.replaceAll("/", "");
 }

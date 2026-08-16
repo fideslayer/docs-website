@@ -8,3 +8,27 @@
   --sl-color-accent: #7dd3fc;
   --sl-color-accent-high: #bae6fd;
 }
+
+/*
+ * Keyboard-scrollable tables (WCAG 2.1.1 Keyboard, level A).
+ *
+ * Starlight makes the `<table>` itself the scroll container via
+ * `display: block; overflow: auto`, which leaves the scrollable region
+ * unreachable by keyboard and drops native table semantics. The overflow moves
+ * to the focusable wrapper added by `rehype-scrollable-tables`, so the table
+ * keeps `display: table`.
+ */
+.sl-markdown-content .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.sl-markdown-content .table-scroll > table {
+  display: table;
+  overflow: visible;
+}
+
+.sl-markdown-content .table-scroll:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 2px;
+}
