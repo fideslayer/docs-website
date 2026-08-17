@@ -5,3 +5,4 @@ public/docs-index.json
 public/llms.txt
 public/llms-full.txt
 .DS_Store
+test-results/
