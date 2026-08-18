@@ -1,15 +1,19 @@
 import { defineConfig } from "@playwright/test";
 
+const environment = process.env;
+const previewPort = environment.PLAYWRIGHT_PORT || "4321";
+const previewUrl = `http://127.0.0.1:${previewPort}`;
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? "github" : "list",
+  forbidOnly: Boolean(environment.CI),
+  retries: environment.CI ? 2 : 0,
+  reporter: environment.CI ? "github" : "list",
   snapshotPathTemplate:
     "{testDir}/../src/content/docs/{testFileDir}/screenshots/{projectName}{ext}",
   use: {
-    baseURL: "http://127.0.0.1:4321",
+    baseURL: previewUrl,
     trace: "retain-on-failure",
   },
   projects: [
@@ -35,8 +39,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run preview -- --host 127.0.0.1 --port 4321",
-    url: "http://127.0.0.1:4321",
-    reuseExistingServer: !process.env.CI,
+    command: `npm run preview -- --host 127.0.0.1 --port ${previewPort}`,
+    url: previewUrl,
+    reuseExistingServer: !environment.CI,
   },
 });

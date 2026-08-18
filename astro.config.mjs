@@ -24,13 +24,7 @@ export default defineConfig({
         replacesTitle: true,
         src: "./src/assets/fideslayer-mark.svg",
       },
-      social: [
-        {
-          icon: "github",
-          label: "GitHub",
-          href: "https://github.com/fideslayer",
-        },
-      ],
+
       sidebar: [
         {
           label: "Start here",
@@ -52,7 +46,7 @@ export default defineConfig({
               label: "For developers",
               slug: "connect-your-agent-for-developers",
             },
-            { label: "MCP surfaces", slug: "mcp" },
+            { label: "Connect with MCP", slug: "mcp" },
           ],
         },
       ],

@@ -5,6 +5,27 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../src/content/docs/", import.meta.url));
 const output = fileURLToPath(new URL("../public/", import.meta.url));
 const localeDirectories = new Map([["he", "he"]]);
+const forbiddenPublicReferences = [
+  {
+    pattern: /https?:\/\/github\.com\/fideslayer\/[\w.-]+/i,
+    reason: "private FidesLayer repository URL",
+  },
+  {
+    pattern:
+      /\bfideslayer\/(?:assets|auth-service|docs-mcp|docs-website|email-management-service|infrastructure|mcp-gateway|registry|runtime|runtime-manager|user-facing-agent-runtime|web|workbench)\b/i,
+    reason: "private FidesLayer repository name",
+  },
+];
+
+function validatePublicContent(source, file) {
+  for (const { pattern, reason } of forbiddenPublicReferences) {
+    if (pattern.test(source)) {
+      throw new Error(
+        `${file} contains a ${reason}. Published docs must be user-facing.`,
+      );
+    }
+  }
+}
 
 function parseFrontmatter(source) {
   const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -44,6 +65,7 @@ async function walk(directory) {
 const documents = [];
 for (const file of (await walk(root)).sort()) {
   const source = await readFile(file, "utf8");
+  validatePublicContent(source, file);
   const { metadata, body } = parseFrontmatter(source);
   const relativePath = relative(root, file).split(sep).join("/");
   const slug = relativePath.replace(/\.mdx$/, "").replace(/(?:^|\/)index$/, "");
@@ -66,8 +88,7 @@ for (const file of (await walk(root)).sort()) {
 const bundle = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),
-  source:
-    "https://github.com/fideslayer/docs-website/tree/main/src/content/docs",
+  source: "https://docs.fideslayer.com/",
   documents,
 };
 
