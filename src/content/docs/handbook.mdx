@@ -1,16 +1,22 @@
 ---
-title: Project handbook
-description: Version-control the portable specification of a FidesLayer project.
+title: Project handbooks
+description: Manage each project's declarative specification through a GitOps workflow.
 audience: builder
 ---
 
-A FidesLayer project handbook is the portable specification of a project. Store
-it in the [`fideslayer/handbook`](https://github.com/fideslayer/handbook)
-repository as `main.json` and review it through Git.
+FidesLayer recommends a GitOps handbook for every project. A handbook is the
+project's own version-controlled repository—typically named `handbook`—for its
+declarative specification. Do not use one shared handbook for unrelated
+projects.
 
-A handbook export contains Registry-owned Systems, Flows, and system-scoped
-Environments. It is not a client-side database dump, a collection of secrets,
-or a replacement authorization system.
+Each handbook stores a `main.json` export containing the Registry-owned Systems,
+Flows, and system-scoped Environments that define that project. Git supplies
+review, approval, history, and promotion. Registry remains the product-state
+authority.
+
+The [`fideslayer/handbook`](https://github.com/fideslayer/handbook) repository
+is FidesLayer's own example. Create a separate handbook repository for each
+project you manage.
 
 ## Export and import
 
@@ -29,10 +35,10 @@ an import by issuing client-side resource mutations or editing opaque IDs.
 ## Use Git as the review layer
 
 1. Export the source workspace through Registry.
-2. Replace `main.json` in the handbook repository.
-3. Review and commit the JSON diff.
+2. Replace `main.json` in the owning project's handbook repository.
+3. Review and commit the JSON diff through the project's normal Git workflow.
 4. Import the committed document through Registry when you need to recreate or
-   reconcile the project specification.
+   reconcile that project's specification.
 
 Do not commit credentials, bearer tokens, service keys, runtime evidence, run
 history, or local database state. Auth Service remains the authorization

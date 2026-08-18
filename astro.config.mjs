@@ -43,7 +43,7 @@ export default defineConfig({
           label: "Concepts",
           items: [
             { label: "Product concepts", slug: "concepts" },
-            { label: "Project handbook", slug: "handbook" },
+            { label: "Project handbooks", slug: "handbook" },
           ],
         },
         {
