@@ -1,0 +1,43 @@
+---
+title: Project handbooks
+description: Manage each project's declarative specification through a GitOps workflow.
+audience: builder
+---
+
+FidesLayer recommends a GitOps handbook for every project. A handbook is the
+project's own version-controlled repository—typically named `handbook`—for its
+declarative specification. Do not use one shared handbook for unrelated
+projects.
+
+Each handbook stores a `main.json` export containing the Registry-owned Systems,
+Flows, and system-scoped Environments that define that project. Git supplies
+review, approval, history, and promotion. Registry remains the product-state
+authority.
+
+Create a separate handbook repository for each project you manage.
+
+## Export and import
+
+Registry owns the transfer lifecycle:
+
+- `GET /api/v1/workspaces/{workspace_id}/export` exports Registry-owned data
+  from a workspace you are authorized to access.
+- `POST /api/v1/workspaces/{workspace_id}/import` imports the document into an
+  authorized destination workspace.
+
+The current transfer document uses `version: 2`. Import resolves or creates
+Systems in the destination workspace, assigns server-owned resource identifiers
+for imported Flows, and validates system-scoped Environments. Do not recreate
+an import by issuing client-side resource mutations or editing opaque IDs.
+
+## Use Git as the review layer
+
+1. Export the source workspace through Registry.
+2. Replace `main.json` in the owning project's handbook repository.
+3. Review and commit the JSON diff through the project's normal Git workflow.
+4. Import the committed document through Registry when you need to recreate or
+   reconcile that project's specification.
+
+Do not commit credentials, bearer tokens, service keys, runtime evidence, run
+history, or local database state. Auth Service remains the authorization
+authority, and Registry remains the product-state authority.
