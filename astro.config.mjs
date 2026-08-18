@@ -1,9 +1,13 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import rehypeFocusableTables from "./src/plugins/rehype-focusable-tables.mjs";
 
 export default defineConfig({
   site: "https://docs.fideslayer.com",
+  markdown: {
+    rehypePlugins: [rehypeFocusableTables],
+  },
   integrations: [
     starlight({
       title: "FidesLayer Documentation",
