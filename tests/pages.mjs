@@ -2,6 +2,7 @@ export const pages = [
   "/",
   "/quickstart/",
   "/concepts/",
+  "/handbook/",
   "/api-reference/",
   "/connect-your-agent/",
   "/connect-your-agent-for-developers/",
