@@ -6,7 +6,7 @@ audience: integrator
 
 ## Validation resources
 
-The Product API is the authoritative application boundary for validation resources. Integrations should use the versioned API contract for Systems, Flows, Runs, Reports, and Evidence Bundles.
+Use the versioned Product API to integrate with Systems, Flows, Runs, Reports, and Evidence Bundles.
 
 The validation collection is available at:
 
@@ -16,14 +16,14 @@ The validation collection is available at:
 
 Active Flow versions are runnable. Older versions remain available for historical Runs. Editing a Flow creates a new version and links it to the prior version. Run inputs are snapshotted at execution time.
 
-## API and MCP are different entry points
+## Choose an integration
 
-The Product API and the MCP services are related but not interchangeable:
+Choose the interface that matches your use case:
 
-- The Product API is for application clients and owns resource authorization.
-- `https://mcp.fideslayer.com/mcp` is the global/customer MCP gateway.
-- `https://docs.fideslayer.com/mcp` is the docs-only MCP.
+- Use the Product API when you are building an application integration.
+- Use `https://mcp.fideslayer.com/mcp` when you want a compatible personal agent to work with your FidesLayer account.
+- Use `https://docs.fideslayer.com/mcp` when you only need public documentation search.
 
-Do not send product mutations to the docs-only MCP. Do not treat documentation retrieval as proof of Product API authorization.
+The Documentation MCP is read-only and cannot change your FidesLayer data.
 
-> Operational authentication, request schemas, and mutation availability are published with each service contract. This page intentionally does not invent credentials or undocumented tool names.
+> Authentication requirements, request schemas, and available operations are published with each public API contract.
