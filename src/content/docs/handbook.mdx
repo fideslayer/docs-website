@@ -1,0 +1,39 @@
+---
+title: Project handbook
+description: Version-control the portable specification of a FidesLayer project.
+audience: builder
+---
+
+A FidesLayer project handbook is the portable specification of a project. Store
+it in the [`fideslayer/handbook`](https://github.com/fideslayer/handbook)
+repository as `main.json` and review it through Git.
+
+A handbook export contains Registry-owned Systems, Flows, and system-scoped
+Environments. It is not a client-side database dump, a collection of secrets,
+or a replacement authorization system.
+
+## Export and import
+
+Registry owns the transfer lifecycle:
+
+- `GET /api/v1/workspaces/{workspace_id}/export` exports Registry-owned data
+  from a workspace you are authorized to access.
+- `POST /api/v1/workspaces/{workspace_id}/import` imports the document into an
+  authorized destination workspace.
+
+The current transfer document uses `version: 2`. Import resolves or creates
+Systems in the destination workspace, assigns server-owned resource identifiers
+for imported Flows, and validates system-scoped Environments. Do not recreate
+an import by issuing client-side resource mutations or editing opaque IDs.
+
+## Use Git as the review layer
+
+1. Export the source workspace through Registry.
+2. Replace `main.json` in the handbook repository.
+3. Review and commit the JSON diff.
+4. Import the committed document through Registry when you need to recreate or
+   reconcile the project specification.
+
+Do not commit credentials, bearer tokens, service keys, runtime evidence, run
+history, or local database state. Auth Service remains the authorization
+authority, and Registry remains the product-state authority.
