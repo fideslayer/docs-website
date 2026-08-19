@@ -7,7 +7,7 @@ This repository contains the FidesLayer static documentation site.
 - Use Astro Starlight with MDX.
 - Configuration lives in `astro.config.mjs` and `src/content.config.ts`.
 - Documentation pages live in `src/content/docs/`.
-- Build with `npm run build`; the static output is `dist/`.
+- Build with `pnpm run build`; the static output is `dist/`.
 - Cloudflare Pages deploys the validated `dist/` artifact from every push to `main`.
 - Do not add Mintlify configuration, Mintlify Hosting assumptions, or Mintlify deployment steps.
 
@@ -39,8 +39,8 @@ The global/customer MCP is backed by `fideslayer/mcp-gateway`. The docs-only MCP
 Before committing documentation changes:
 
 ```sh
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 git diff --check
 ```
 

@@ -39,7 +39,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run preview -- --host 127.0.0.1 --port ${previewPort}`,
+    command: `pnpm run preview --host 127.0.0.1 --port ${previewPort}`,
     url: previewUrl,
     reuseExistingServer: !environment.CI,
   },

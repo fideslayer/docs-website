@@ -7,20 +7,22 @@ The static site is deployed to Cloudflare Pages at `https://docs.fideslayer.com`
 ## Local development
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 Build and validate the static site with:
 
 ```sh
-npm run build
-npm run test:wcag
-npm run screenshots:update
-npm run screenshots:test
+pnpm run lint
+pnpm run spellcheck
+pnpm run build
+pnpm run test:wcag
+pnpm run screenshots:update
+pnpm run screenshots:test
 ```
 
-The pre-push hook runs linting, the build, the WCAG browser audit, and screenshot generation plus validation for every documentation page in desktop and mobile viewports. Each page's baselines are colocated beside its MDX file under `src/content/docs/<page>/screenshots/` and must be committed when they change.
+The pre-push hook runs linting, spellchecking, the build, the WCAG browser audit, and screenshot generation plus validation for every documentation page in desktop and mobile viewports. Each page's baselines are colocated beside its MDX file under `src/content/docs/<page>/screenshots/` and must be committed when they change.
 
 ## Repository layout
 

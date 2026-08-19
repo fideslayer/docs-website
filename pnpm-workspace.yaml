@@ -1,0 +1,8 @@
+# Keep the current locked dependency graph installable with pnpm 11.
+minimumReleaseAge: 0
+
+# These dependencies require their package build scripts at install time.
+allowBuilds:
+  core-js: true
+  esbuild: true
+  unrs-resolver: true
