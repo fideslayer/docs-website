@@ -8,6 +8,14 @@ audience: builder
 
 A **System** is the product boundary that owns validation workflows. A **Flow** is a versioned workflow definition that belongs to a System.
 
+## Standalone and composite Flows
+
+A Flow can describe one journey on its own. It can also compose other Flows.
+
+To call another Flow, include `/<flow-name>` in the Flow instruction. For example, `/login-email-otp` calls the Flow named `login-email-otp` before the next instruction. References run in the order they appear in the instruction.
+
+A slash reference is a Flow name, not a URL. Keep target URLs, hostnames, ports, credentials, and other target-specific access details in the selected Environment.
+
 ## Runs, Reports, and Evidence
 
 A **Run** is an execution of an existing Flow. A **Report** is the output of a Run. An **Evidence Bundle** contains the evidence that supports the Report.
