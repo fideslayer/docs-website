@@ -37,6 +37,7 @@ export default defineConfig({
           label: "Concepts",
           items: [
             { label: "Product concepts", slug: "concepts" },
+            { label: "Compose Flows", slug: "flow-composition" },
             { label: "Project handbooks", slug: "handbook" },
           ],
         },
