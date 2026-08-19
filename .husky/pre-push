@@ -2,21 +2,24 @@
 set -eu
 
 printf '%s\n' 'Running documentation lint...'
-npm run lint
+pnpm run lint
+
+printf '%s\n' 'Running documentation spellcheck...'
+pnpm run spellcheck
 
 printf '%s\n' 'Running documentation build...'
 printf '%s\n' 'Running documentation formatting check...'
-npm run format:check
+pnpm run format:check
 
-npm run build
+pnpm run build
 
 printf '%s\n' 'Running WCAG browser audit...'
-npm run test:wcag
+pnpm run test:wcag
 
 printf '%s\n' 'Generating screenshots for every documentation page...'
-npm run screenshots:update
+pnpm run screenshots:update
 
 printf '%s\n' 'Validating generated screenshots...'
-npm run screenshots:test
+pnpm run screenshots:test
 
 git diff --check

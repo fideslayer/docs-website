@@ -42,35 +42,43 @@ jobs:
           echo "ASSETS_REPO_TOKEN is required for main and repository_dispatch builds."
           exit 1
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Lint documentation source and generated types
-        run: npm run lint
+        run: pnpm run lint
+
+      - name: Spellcheck documentation source
+        run: pnpm run spellcheck
 
       - name: Synchronize canonical logo
         if: ${{ env.ASSETS_REPO_TOKEN != '' }}
         env:
           ASSETS_REPO_DIR: .assets
-        run: npm run sync:assets -- --required
+        run: pnpm run sync:assets -- --required
 
       - name: Build documentation bundle
-        run: npm run generate:docs-index
+        run: pnpm run generate:docs-index
 
       - name: Build documentation
-        run: npm run build
+        run: pnpm run build
 
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Validate WCAG AA with axe
-        run: npm run test:wcag
+        run: pnpm run test:wcag
 
       - name: Upload validated site
         uses: actions/upload-artifact@v4
