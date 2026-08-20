@@ -13,7 +13,7 @@
     "build": "pnpm run sync:assets && pnpm run generate:docs-index && astro build",
     "screenshots:update": "playwright test --project=desktop --project=mobile --update-snapshots=all",
     "screenshots:test": "playwright test --project=desktop --project=mobile",
-    "test:wcag": "pnpm run build && playwright test tests/wcag.spec.mjs --project=wcag-desktop",
+    "test:wcag": "pnpm run build && playwright test tests/wcag.spec.mjs --project=wcag-desktop --project=wcag-mobile",
     "preview": "astro preview",
     "prepare": "husky"
   },
