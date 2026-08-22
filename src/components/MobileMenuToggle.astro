@@ -1,0 +1,36 @@
+---
+// WCAG 2.2 SC 4.1.2 Name, Role, Value (Level A).
+//
+// Starlight's own MobileMenuToggle toggles `aria-expanded` on the
+// `<starlight-menu-button>` custom element — which carries no ARIA role and is
+// invisible to assistive technology — while the real `<button>` keeps the
+// static `aria-expanded="false"` it was rendered with. Screen readers therefore
+// announce the navigation menu as collapsed even while it is open, and axe
+// cannot detect it because the button's attribute is well formed, just never
+// updated.
+//
+// Upstream: @astrojs/starlight 0.41.7, components/MobileMenuToggle.astro.
+// This override only mirrors the host element's state onto the button, so it
+// degrades to a no-op if upstream starts keeping the two in sync.
+import Default from "@astrojs/starlight/components/MobileMenuToggle.astro";
+---
+
+<Default />
+
+<script>
+  for (const host of document.querySelectorAll("starlight-menu-button")) {
+    const button = host.querySelector("button");
+    if (!button) continue;
+    const sync = () => {
+      button.setAttribute(
+        "aria-expanded",
+        host.getAttribute("aria-expanded") ?? "false",
+      );
+    };
+    sync();
+    new MutationObserver(sync).observe(host, {
+      attributes: true,
+      attributeFilter: ["aria-expanded"],
+    });
+  }
+</script>

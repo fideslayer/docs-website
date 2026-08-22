@@ -19,12 +19,12 @@ export default defineConfig({
   projects: [
     {
       name: "wcag-desktop",
-      testMatch: "**/wcag.spec.mjs",
+      testMatch: "**/wcag*.spec.mjs",
       use: { viewport: { width: 1440, height: 1000 } },
     },
     {
       name: "wcag-mobile",
-      testMatch: "**/wcag.spec.mjs",
+      testMatch: "**/wcag*.spec.mjs",
       use: { viewport: { width: 390, height: 844 }, isMobile: true },
     },
     {
