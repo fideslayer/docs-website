@@ -16,13 +16,14 @@ Build and validate the static site with:
 ```sh
 pnpm run lint
 pnpm run spellcheck
+pnpm run format:check
 pnpm run build
 pnpm run test:wcag
 pnpm run screenshots:update
 pnpm run screenshots:test
 ```
 
-The pre-push hook runs linting, spellchecking, the build, the WCAG browser audit, and screenshot generation plus validation for every documentation page in desktop and mobile viewports. Each page's baselines are colocated beside its MDX file under `src/content/docs/<page>/screenshots/` and must be committed when they change.
+The pre-push hook runs linting, spellchecking, formatting checks, the build, the WCAG browser audit, and screenshot generation plus validation for every documentation page in desktop and mobile viewports, followed by `git diff --check`. Each page's baselines are colocated beside its MDX file under `src/content/docs/<page>/screenshots/` and must be committed when they change.
 
 ## Repository layout
 
