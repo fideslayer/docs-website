@@ -8,7 +8,8 @@ RUN corepack enable && pnpm install --frozen-lockfile
 COPY . ./
 RUN pnpm run build
 
-FROM nginx:1.29-alpine
+# Track the maintained NGINX mainline Alpine image for operating-system security fixes.
+FROM nginx:mainline-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/dist /usr/share/nginx/html
 EXPOSE 80
