@@ -62,6 +62,9 @@ jobs:
       - name: Spellcheck documentation source
         run: pnpm run spellcheck
 
+      - name: Check documentation formatting
+        run: pnpm run format:check
+
       - name: Synchronize canonical logo
         if: ${{ env.ASSETS_REPO_TOKEN != '' }}
         env:
@@ -79,6 +82,9 @@ jobs:
 
       - name: Validate WCAG AA with axe
         run: pnpm run test:wcag
+
+      - name: Validate documentation screenshots
+        run: pnpm run screenshots:test
 
       - name: Upload validated site
         uses: actions/upload-artifact@v4
