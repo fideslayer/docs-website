@@ -31,6 +31,10 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
+            {
+              label: "Review a Run report and evidence",
+              slug: "review-run-report-evidence",
+            },
           ],
         },
         {
@@ -46,6 +50,10 @@ export default defineConfig({
           items: [
             { label: "API reference", slug: "api-reference" },
             { label: "Connect your agent", slug: "connect-your-agent" },
+            {
+              label: "Connect the FidesLayer MCP",
+              slug: "mcp-account-access",
+            },
             {
               label: "For developers",
               slug: "connect-your-agent-for-developers",
