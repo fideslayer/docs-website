@@ -11,9 +11,8 @@ const forbiddenPublicReferences = [
     reason: "private FidesLayer repository URL",
   },
   {
-    pattern:
-      /\bfideslayer\/(?:assets|auth-service|docs-mcp|docs-website|email-management-service|infrastructure|mcp-gateway|registry|runtime|runtime-manager|user-facing-agent-runtime|web|workbench)\b/i,
-    reason: "private FidesLayer repository name",
+    pattern: /\bfideslayer\/[\w.-]+\b/i,
+    reason: "FidesLayer repository name",
   },
 ];
 
