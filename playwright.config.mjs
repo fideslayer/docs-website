@@ -41,6 +41,9 @@ export default defineConfig({
   webServer: {
     command: `pnpm run preview --host 127.0.0.1 --port ${previewPort}`,
     url: previewUrl,
-    reuseExistingServer: !environment.CI,
+    // Reusing an arbitrary local server can validate stale or unrelated docs.
+    // Opt in only when the caller knows that server was built from this checkout.
+    reuseExistingServer:
+      environment.PLAYWRIGHT_REUSE_EXISTING_SERVER === "true",
   },
 });
