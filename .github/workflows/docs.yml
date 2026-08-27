@@ -71,9 +71,6 @@ jobs:
           ASSETS_REPO_DIR: .assets
         run: pnpm run sync:assets -- --required
 
-      - name: Build documentation bundle
-        run: pnpm run generate:docs-index
-
       - name: Build documentation
         run: pnpm run build
 
