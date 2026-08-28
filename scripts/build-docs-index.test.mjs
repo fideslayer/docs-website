@@ -327,6 +327,37 @@ test("normalizes classic Mac line endings without frontmatter", async () => {
   }
 });
 
+test("normalizes a UTF-8 BOM without frontmatter in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "utf8-bom-body-fixture.md");
+  await writeFile(fixture, "\uFEFFBOM body.\n\nSecond paragraph.\n");
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.deepEqual(
+      bundle.documents.find(({ slug }) => slug === "utf8-bom-body-fixture"),
+      {
+        slug: "utf8-bom-body-fixture",
+        locale: "en",
+        canonicalSlug: "utf8-bom-body-fixture",
+        title: "utf8-bom-body-fixture",
+        description: "",
+        audience: null,
+        url: "https://docs.fideslayer.com/utf8-bom-body-fixture/",
+        markdown: "BOM body.\n\nSecond paragraph.",
+      },
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("assigns a localized root index its canonical documentation slug", async () => {
   const localeDirectory = join(docsRoot, "he");
   const localeDirectoryWasPresent = await readdir(localeDirectory).then(
