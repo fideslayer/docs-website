@@ -139,6 +139,15 @@ test("rejects nested HTML-entity repository references", () => {
   }
 });
 
+test("rejects deeply nested encoded repository references", () => {
+  const reference = "fides%252525256cayer%252525252fdocs-website";
+
+  assert.throws(
+    () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+    /FidesLayer repository name/,
+  );
+});
+
 test("rejects SSH FidesLayer repository URLs", () => {
   for (const reference of [
     `Clone ${["git@github.com:", "fideslayer/docs-website.git"].join("")}.`,
