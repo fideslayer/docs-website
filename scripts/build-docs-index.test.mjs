@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  rmdir,
+  writeFile,
+} from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -185,7 +192,11 @@ test("includes Markdown pages in the generated documentation bundle", async () =
 test("assigns configured locale directories their canonical documentation slug", async () => {
   const localeDirectory = join(docsRoot, "he");
   const fixture = join(localeDirectory, "index.mdx");
-  await mkdir(localeDirectory);
+  const original = await readFile(fixture).catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  const createdDirectory = await mkdir(localeDirectory, { recursive: true });
   await writeFile(
     fixture,
     "---\ntitle: Hebrew index fixture\ndescription: Verifies localized index metadata.\n---\n\nFixture body.\n",
@@ -211,7 +222,9 @@ test("assigns configured locale directories their canonical documentation slug",
       },
     );
   } finally {
-    await rm(localeDirectory, { force: true, recursive: true });
+    if (original) await writeFile(fixture, original);
+    else await rm(fixture, { force: true });
+    if (createdDirectory) await rmdir(localeDirectory);
     await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
       cwd: root,
     });
