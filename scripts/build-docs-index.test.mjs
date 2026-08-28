@@ -223,6 +223,32 @@ test("includes Markdown pages in the generated documentation bundle", async () =
   }
 });
 
+test("rejects Markdown files that resolve to the same documentation slug", async () => {
+  const markdownFixture = join(docsRoot, "duplicate-slug-fixture.md");
+  const mdxFixture = join(docsRoot, "duplicate-slug-fixture.mdx");
+  await Promise.all([
+    writeFile(markdownFixture, "Markdown fixture body.\n"),
+    writeFile(mdxFixture, "MDX fixture body.\n"),
+  ]);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /duplicate-slug-fixture\.md and duplicate-slug-fixture\.mdx resolve to the same slug: duplicate-slug-fixture/,
+    );
+  } finally {
+    await Promise.all([
+      rm(markdownFixture, { force: true }),
+      rm(mdxFixture, { force: true }),
+    ]);
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("parses UTF-8 BOM frontmatter in generated Markdown exports", async () => {
   const fixture = join(docsRoot, "utf8-bom-frontmatter-fixture.md");
   await writeFile(

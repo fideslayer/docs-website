@@ -46,6 +46,7 @@ async function walk(directory) {
 }
 
 const documents = [];
+const documentFilesBySlug = new Map();
 for (const file of (await walk(root)).sort()) {
   const source = await readFile(file, "utf8");
   validatePublicContent(source, file);
@@ -54,6 +55,13 @@ for (const file of (await walk(root)).sort()) {
   const slug = relativePath
     .replace(/\.(?:md|mdx)$/, "")
     .replace(/(?:^|\/)index$/, "");
+  const existingFile = documentFilesBySlug.get(slug);
+  if (existingFile) {
+    throw new Error(
+      `Documentation files ${existingFile} and ${relativePath} resolve to the same slug: ${slug || "index"}.`,
+    );
+  }
+  documentFilesBySlug.set(slug, relativePath);
   const [firstSegment, ...rest] = slug.split("/");
   const locale = localeDirectories.get(firstSegment) || "en";
   const canonicalSlug = locale === "en" ? slug : rest.join("/");
