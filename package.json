@@ -10,6 +10,7 @@
     "format:check": "prettier --check .",
     "test:public-content-policy": "node --test scripts/public-content-policy.test.mjs",
     "test:docs-index": "node --test scripts/build-docs-index.test.mjs",
+    "test:assets": "node --test scripts/sync-assets.test.mjs",
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "sync:assets": "node scripts/sync-assets.mjs",
     "build": "pnpm run sync:assets && pnpm run generate:docs-index && astro build",
