@@ -23,7 +23,7 @@ export const forbiddenPublicReferences = [
 
 export function validatePublicContent(source, file) {
   const normalizedSource = source
-    .replace(/&#(?:0*47|x0*2f);|&sol;/gi, "/")
+    .replace(/&#(?:0*47|x0*2f);?|&sol;/gi, "/")
     .replace(/%2f/gi, "/");
   for (const { pattern, reason } of forbiddenPublicReferences) {
     if (pattern.test(normalizedSource)) {

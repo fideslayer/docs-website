@@ -63,7 +63,7 @@ test("rejects Git-protocol FidesLayer repository URLs", () => {
 });
 
 test("rejects HTML-escaped FidesLayer repository references", () => {
-  for (const escapedSlash of ["&#47;", "&#x2f;", "&sol;"]) {
+  for (const escapedSlash of ["&#47;", "&#47", "&#x2f;", "&#x2f", "&sol;"]) {
     assert.throws(
       () =>
         validatePublicContent(
