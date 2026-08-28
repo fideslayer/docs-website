@@ -22,34 +22,32 @@ export const forbiddenPublicReferences = [
 ];
 
 export function validatePublicContent(source, file) {
-  let normalizedSource = source
-    .replace(/&#(?:0*47|x0*2f);?|&sol;/gi, "/")
-    .replace(
-      /&#(?:x([0-9a-f]+)|([0-9]+));?/gi,
-      (entity, hexadecimal, decimal) => {
-        const codePoint = Number.parseInt(
-          hexadecimal || decimal,
-          hexadecimal ? 16 : 10,
-        );
-        return Number.isInteger(codePoint) &&
-          codePoint >= 0 &&
-          codePoint <= 0x10ffff &&
-          !(codePoint >= 0xd800 && codePoint <= 0xdfff)
-          ? String.fromCodePoint(codePoint)
-          : entity;
-      },
-    );
+  let normalizedSource = source;
   for (let pass = 0; pass < 4; pass += 1) {
-    const decodedSource = normalizedSource.replace(
-      /(?:%[0-9a-f]{2})+/gi,
-      (encoded) => {
+    const decodedSource = normalizedSource
+      .replace(/&#(?:0*47|x0*2f);?|&sol;/gi, "/")
+      .replace(
+        /&#(?:x([0-9a-f]+)|([0-9]+));?/gi,
+        (entity, hexadecimal, decimal) => {
+          const codePoint = Number.parseInt(
+            hexadecimal || decimal,
+            hexadecimal ? 16 : 10,
+          );
+          return Number.isInteger(codePoint) &&
+            codePoint >= 0 &&
+            codePoint <= 0x10ffff &&
+            !(codePoint >= 0xd800 && codePoint <= 0xdfff)
+            ? String.fromCodePoint(codePoint)
+            : entity;
+        },
+      )
+      .replace(/(?:%[0-9a-f]{2})+/gi, (encoded) => {
         try {
           return decodeURIComponent(encoded);
         } catch {
           return encoded;
         }
-      },
-    );
+      });
     if (decodedSource === normalizedSource) break;
     normalizedSource = decodedSource;
   }
