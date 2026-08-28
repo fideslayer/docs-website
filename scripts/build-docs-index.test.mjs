@@ -190,6 +190,40 @@ test("includes Markdown pages in the generated documentation bundle", async () =
   }
 });
 
+test("parses CRLF frontmatter in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "crlf-frontmatter-fixture.md");
+  await writeFile(
+    fixture,
+    "---\r\ntitle: CRLF frontmatter fixture\r\ndescription: Verifies Windows-style frontmatter parsing.\r\n---\r\n\r\nFixture body.\r\n",
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.deepEqual(
+      bundle.documents.find(({ slug }) => slug === "crlf-frontmatter-fixture"),
+      {
+        slug: "crlf-frontmatter-fixture",
+        locale: "en",
+        canonicalSlug: "crlf-frontmatter-fixture",
+        title: "CRLF frontmatter fixture",
+        description: "Verifies Windows-style frontmatter parsing.",
+        audience: null,
+        url: "https://docs.fideslayer.com/crlf-frontmatter-fixture/",
+        markdown: "Fixture body.",
+      },
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("assigns a localized root index its canonical documentation slug", async () => {
   const localeDirectory = join(docsRoot, "he");
   const localeDirectoryWasPresent = await readdir(localeDirectory).then(
