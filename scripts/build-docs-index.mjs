@@ -1,30 +1,11 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validatePublicContent } from "./public-content-policy.mjs";
 
 const root = fileURLToPath(new URL("../src/content/docs/", import.meta.url));
 const output = fileURLToPath(new URL("../public/", import.meta.url));
 const localeDirectories = new Map([["he", "he"]]);
-const forbiddenPublicReferences = [
-  {
-    pattern: /https?:\/\/github\.com\/fideslayer\/[\w.-]+/i,
-    reason: "private FidesLayer repository URL",
-  },
-  {
-    pattern: /\bfideslayer\/[\w.-]+\b/i,
-    reason: "FidesLayer repository name",
-  },
-];
-
-function validatePublicContent(source, file) {
-  for (const { pattern, reason } of forbiddenPublicReferences) {
-    if (pattern.test(source)) {
-      throw new Error(
-        `${file} contains a ${reason}. Published docs must be user-facing.`,
-      );
-    }
-  }
-}
 
 function parseFrontmatter(source) {
   const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);

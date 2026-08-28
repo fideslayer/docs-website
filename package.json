@@ -8,6 +8,7 @@
     "lint": "astro check && eslint .",
     "spellcheck": "cspell lint --no-progress --config cspell.json README.md \"src/content/docs/**/*.{md,mdx}\"",
     "format:check": "prettier --check .",
+    "test:public-content-policy": "node --test scripts/public-content-policy.test.mjs",
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "sync:assets": "node scripts/sync-assets.mjs",
     "build": "pnpm run sync:assets && pnpm run generate:docs-index && astro build",
