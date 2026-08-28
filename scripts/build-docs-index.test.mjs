@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -176,6 +176,42 @@ test("includes Markdown pages in the generated documentation bundle", async () =
     );
   } finally {
     await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("assigns configured locale directories their canonical documentation slug", async () => {
+  const localeDirectory = join(docsRoot, "he");
+  const fixture = join(localeDirectory, "index.mdx");
+  await mkdir(localeDirectory);
+  await writeFile(
+    fixture,
+    "---\ntitle: Hebrew index fixture\ndescription: Verifies localized index metadata.\n---\n\nFixture body.\n",
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.deepEqual(
+      bundle.documents.find(({ slug }) => slug === "he"),
+      {
+        slug: "he",
+        locale: "he",
+        canonicalSlug: "index",
+        title: "Hebrew index fixture",
+        description: "Verifies localized index metadata.",
+        audience: null,
+        url: "https://docs.fideslayer.com/he/",
+        markdown: "Fixture body.",
+      },
+    );
+  } finally {
+    await rm(localeDirectory, { force: true, recursive: true });
     await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
       cwd: root,
     });
