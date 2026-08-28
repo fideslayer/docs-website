@@ -60,8 +60,10 @@ test("generates one complete, unique docs-index entry for every MDX page", async
       document.url,
       `https://docs.fideslayer.com/${document.slug === "index" ? "" : `${document.slug}/`}`,
     );
-    assert.equal(typeof document.title, "string");
-    assert.equal(typeof document.markdown, "string");
+    assert.match(document.title, /\S/);
+    assert.match(document.description, /\S/);
+    assert.match(document.markdown, /\S/);
+    assert.doesNotMatch(document.markdown, /^(?:---|import\s|export\s)/m);
     assert.match(
       summary,
       new RegExp(
