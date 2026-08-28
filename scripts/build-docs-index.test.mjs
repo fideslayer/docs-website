@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import test from "node:test";
+
+const execFileAsync = promisify(execFile);
+const root = fileURLToPath(new URL("../", import.meta.url));
+const docsRoot = fileURLToPath(
+  new URL("../src/content/docs/", import.meta.url),
+);
+const docsIndex = fileURLToPath(
+  new URL("../public/docs-index.json", import.meta.url),
+);
+
+async function countMdxFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const counts = await Promise.all(
+    entries.map(async (entry) => {
+      const path = join(directory, entry.name);
+      return entry.isDirectory()
+        ? countMdxFiles(path)
+        : Number(entry.name.endsWith(".mdx"));
+    }),
+  );
+  return counts.reduce((total, count) => total + count, 0);
+}
+
+test("generates one complete, unique docs-index entry for every MDX page", async () => {
+  await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+    cwd: root,
+  });
+
+  const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+  const expectedDocumentCount = await countMdxFiles(docsRoot);
+
+  assert.equal(bundle.schemaVersion, 1);
+  assert.equal(bundle.source, "https://docs.fideslayer.com/");
+  assert.equal(bundle.documents.length, expectedDocumentCount);
+  assert.equal(
+    new Set(bundle.documents.map((document) => document.slug)).size,
+    expectedDocumentCount,
+  );
+
+  for (const document of bundle.documents) {
+    assert.match(document.slug, /^(index|[a-z0-9-]+(?:\/[a-z0-9-]+)*)$/);
+    assert.equal(
+      document.url,
+      `https://docs.fideslayer.com/${document.slug === "index" ? "" : `${document.slug}/`}`,
+    );
+    assert.equal(typeof document.title, "string");
+    assert.equal(typeof document.markdown, "string");
+  }
+});
