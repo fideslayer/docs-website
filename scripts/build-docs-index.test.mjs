@@ -58,6 +58,15 @@ test("generates one complete, unique docs-index entry for every MDX page", async
     new Set(bundle.documents.map((document) => document.slug)).size,
     expectedDocumentCount,
   );
+  assert.equal(
+    new Set(
+      bundle.documents.map(
+        (document) => `${document.locale}:${document.canonicalSlug}`,
+      ),
+    ).size,
+    expectedDocumentCount,
+    "each locale must have at most one document for a canonical slug",
+  );
   assert.deepEqual(
     bundle.documents.map((document) => document.slug),
     bundle.documents.map((document) => document.slug).toSorted(),
@@ -97,6 +106,23 @@ test("generates one complete, unique docs-index entry for every MDX page", async
 
   for (const document of bundle.documents) {
     assert.match(document.slug, /^(index|[a-z0-9-]+(?:\/[a-z0-9-]+)*)$/);
+    assert.match(document.locale, /^[a-z]{2}$/);
+    assert.match(
+      document.canonicalSlug,
+      /^(index|[a-z0-9-]+(?:\/[a-z0-9-]+)*)$/,
+    );
+    let expectedCanonicalSlug = document.slug;
+    if (document.locale !== "en") {
+      assert.ok(
+        document.slug === document.locale ||
+          document.slug.startsWith(`${document.locale}/`),
+      );
+      expectedCanonicalSlug =
+        document.slug === document.locale
+          ? "index"
+          : document.slug.slice(document.locale.length + 1);
+    }
+    assert.equal(document.canonicalSlug, expectedCanonicalSlug);
     assert.equal(
       document.url,
       `https://docs.fideslayer.com/${document.slug === "index" ? "" : `${document.slug}/`}`,
