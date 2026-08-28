@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,5 +55,28 @@ test("fails instead of masking an unreadable canonical asset", async () => {
     });
 
     await assert.rejects(runSyncAssets(assetsRoot), /EISDIR/);
+  });
+});
+
+test("synchronizes an available canonical asset", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(root, "src", "assets", "fideslayer-mark.svg");
+    const original = await readFile(destination);
+
+    await mkdir(join(assetsRoot, "logos"), { recursive: true });
+    await writeFile(source, "<svg>canonical asset</svg>");
+
+    try {
+      const { stdout } = await runSyncAssets(assetsRoot);
+
+      assert.match(stdout, /Synchronized/);
+      assert.equal(
+        await readFile(destination, "utf8"),
+        "<svg>canonical asset</svg>",
+      );
+    } finally {
+      await writeFile(destination, original);
+    }
   });
 });
