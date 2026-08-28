@@ -190,6 +190,58 @@ test("includes Markdown pages in the generated documentation bundle", async () =
   }
 });
 
+test("assigns a localized root index its canonical documentation slug", async () => {
+  const localeDirectory = join(docsRoot, "he");
+  const localeDirectoryWasPresent = await readdir(localeDirectory).then(
+    () => true,
+    (error) => {
+      if (error.code === "ENOENT") return false;
+      throw error;
+    },
+  );
+  await mkdir(localeDirectory, { recursive: true });
+  const fixture = join(localeDirectory, "index.mdx");
+  const fixtureWasPresent = await readFile(fixture, "utf8").then(
+    () => true,
+    (error) => {
+      if (error.code === "ENOENT") return false;
+      throw error;
+    },
+  );
+  if (fixtureWasPresent) throw new Error(`Fixture already exists: ${fixture}`);
+  await writeFile(
+    fixture,
+    "---\ntitle: Hebrew root index fixture\ndescription: Verifies localized root index metadata.\n---\n\nFixture body.\n",
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.deepEqual(
+      bundle.documents.find(({ slug }) => slug === "he"),
+      {
+        slug: "he",
+        locale: "he",
+        canonicalSlug: "index",
+        title: "Hebrew root index fixture",
+        description: "Verifies localized root index metadata.",
+        audience: null,
+        url: "https://docs.fideslayer.com/he/",
+        markdown: "Fixture body.",
+      },
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    if (!localeDirectoryWasPresent) await rmdir(localeDirectory);
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("assigns localized nested indexes their canonical documentation slug", async () => {
   const localeDirectory = join(docsRoot, "he");
   const localeDirectoryWasPresent = await readdir(localeDirectory).then(
