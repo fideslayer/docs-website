@@ -74,9 +74,14 @@ const orderedDocuments = documents.toSorted((first, second) =>
   first.slug < second.slug ? -1 : Number(first.slug > second.slug),
 );
 
+const sourceDateEpoch = process.env.SOURCE_DATE_EPOCH;
+const generatedAt = sourceDateEpoch
+  ? new Date(Number(sourceDateEpoch) * 1_000).toISOString()
+  : new Date().toISOString();
+
 const bundle = {
   schemaVersion: 1,
-  generatedAt: new Date().toISOString(),
+  generatedAt,
   source: "https://docs.fideslayer.com/",
   documents: orderedDocuments,
 };

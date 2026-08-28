@@ -156,6 +156,22 @@ test("generates one complete, unique docs-index entry for every Markdown page", 
   }
 });
 
+test("uses SOURCE_DATE_EPOCH for reproducible documentation bundles", async () => {
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+      env: { ...process.env, SOURCE_DATE_EPOCH: "0" },
+    });
+
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+    assert.equal(bundle.generatedAt, "1970-01-01T00:00:00.000Z");
+  } finally {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("includes Markdown pages in the generated documentation bundle", async () => {
   const fixture = join(docsRoot, "markdown-index-fixture.md");
   await writeFile(
