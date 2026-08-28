@@ -27,6 +27,17 @@ test("rejects qualified FidesLayer repository URLs", () => {
   );
 });
 
+test("rejects www-qualified FidesLayer repository URLs", () => {
+  assert.throws(
+    () =>
+      validatePublicContent(
+        `See ${["https:", "//www.github.com/", "fideslayer/docs-website"].join("")}.`,
+        "guide.mdx",
+      ),
+    /private FidesLayer repository URL/,
+  );
+});
+
 test("rejects Git-protocol FidesLayer repository URLs", () => {
   assert.throws(
     () =>
