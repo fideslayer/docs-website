@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { validatePublicContent } from "./public-content-policy.mjs";
+
+test("rejects every qualified FidesLayer repository reference", () => {
+  for (const reference of [
+    "fideslayer/docs-website",
+    "fideslayer/.github",
+    "fideslayer/.centy",
+    "fideslayer/moadim",
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /FidesLayer repository name/,
+    );
+  }
+});
+
+test("rejects qualified FidesLayer repository URLs", () => {
+  assert.throws(
+    () =>
+      validatePublicContent(
+        `See ${["https:", "//github.com/", "fideslayer/docs-website"].join("")}.`,
+        "guide.mdx",
+      ),
+    /private FidesLayer repository URL/,
+  );
+});
+
+test("allows public product URLs", () => {
+  assert.doesNotThrow(() =>
+    validatePublicContent(
+      `Connect at ${["https://", "docs.fideslayer.com/mcp"].join("")}.`,
+      "guide.mdx",
+    ),
+  );
+});

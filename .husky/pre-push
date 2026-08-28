@@ -7,10 +7,13 @@ pnpm run lint
 printf '%s\n' 'Running documentation spellcheck...'
 pnpm run spellcheck
 
-printf '%s\n' 'Running documentation build...'
 printf '%s\n' 'Running documentation formatting check...'
 pnpm run format:check
 
+printf '%s\n' 'Testing public content policy...'
+pnpm run test:public-content-policy
+
+printf '%s\n' 'Running documentation build...'
 pnpm run build
 
 printf '%s\n' 'Running WCAG browser audit...'
