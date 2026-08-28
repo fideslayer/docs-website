@@ -8,7 +8,7 @@ const output = fileURLToPath(new URL("../public/", import.meta.url));
 const localeDirectories = new Map([["he", "he"]]);
 
 function parseFrontmatter(source) {
-  const normalizedSource = source.replace(/\r\n/g, "\n");
+  const normalizedSource = source.replace(/\r\n?/g, "\n");
   const match = normalizedSource.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!match) return { metadata: {}, body: source };
 
