@@ -24,6 +24,22 @@ export const forbiddenPublicReferences = [
 export function validatePublicContent(source, file) {
   const normalizedSource = source
     .replace(/&#(?:0*47|x0*2f);?|&sol;/gi, "/")
+    .replace(
+      /&#(?:x([0-9a-f]+)|([0-9]+));?/gi,
+      (entity, hexadecimal, decimal) => {
+        const codePoint = Number.parseInt(
+          hexadecimal || decimal,
+          hexadecimal ? 16 : 10,
+        );
+        return Number.isInteger(codePoint) &&
+          codePoint >= 0 &&
+          codePoint <= 0x10ffff &&
+          !(codePoint >= 0xd800 && codePoint <= 0xdfff)
+          ? String.fromCodePoint(codePoint)
+          : entity;
+      },
+    )
+    .replace(/&sol;/gi, "/")
     .replace(/%2f/gi, "/");
   for (const { pattern, reason } of forbiddenPublicReferences) {
     if (pattern.test(normalizedSource)) {
