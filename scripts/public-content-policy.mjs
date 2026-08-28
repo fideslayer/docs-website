@@ -22,7 +22,7 @@ export const forbiddenPublicReferences = [
 ];
 
 export function validatePublicContent(source, file) {
-  const normalizedSource = source
+  let normalizedSource = source
     .replace(/&#(?:0*47|x0*2f);?|&sol;/gi, "/")
     .replace(
       /&#(?:x([0-9a-f]+)|([0-9]+));?/gi,
@@ -38,14 +38,21 @@ export function validatePublicContent(source, file) {
           ? String.fromCodePoint(codePoint)
           : entity;
       },
-    )
-    .replace(/(?:%[0-9a-f]{2})+/gi, (encoded) => {
-      try {
-        return decodeURIComponent(encoded);
-      } catch {
-        return encoded;
-      }
-    });
+    );
+  for (let pass = 0; pass < 4; pass += 1) {
+    const decodedSource = normalizedSource.replace(
+      /(?:%[0-9a-f]{2})+/gi,
+      (encoded) => {
+        try {
+          return decodeURIComponent(encoded);
+        } catch {
+          return encoded;
+        }
+      },
+    );
+    if (decodedSource === normalizedSource) break;
+    normalizedSource = decodedSource;
+  }
   for (const { pattern, reason } of forbiddenPublicReferences) {
     if (pattern.test(normalizedSource)) {
       throw new Error(
