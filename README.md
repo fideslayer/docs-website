@@ -17,6 +17,8 @@ Build and validate the static site with:
 pnpm run lint
 pnpm run spellcheck
 pnpm run format:check
+pnpm run test:public-content-policy
+pnpm run test:docs-index
 pnpm run build
 pnpm run test:wcag
 pnpm run screenshots:test
