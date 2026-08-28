@@ -39,7 +39,6 @@ export function validatePublicContent(source, file) {
           : entity;
       },
     )
-    .replace(/&sol;/gi, "/")
     .replace(/%2f/gi, "/");
   for (const { pattern, reason } of forbiddenPublicReferences) {
     if (pattern.test(normalizedSource)) {
