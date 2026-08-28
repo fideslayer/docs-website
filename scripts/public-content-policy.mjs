@@ -1,3 +1,5 @@
+const maxNormalizationPasses = 8;
+
 export const forbiddenPublicReferences = [
   {
     pattern: /https?:\/\/(?:www\.)?github\.com(?::\d+)?\/fideslayer\/[\w.-]+/i,
@@ -23,7 +25,7 @@ export const forbiddenPublicReferences = [
 
 export function validatePublicContent(source, file) {
   let normalizedSource = source;
-  for (let pass = 0; pass < 4; pass += 1) {
+  for (let pass = 0; pass < maxNormalizationPasses; pass += 1) {
     const decodedSource = normalizedSource
       .replace(/&#(?:0*47|x0*2f);?|&sol;/gi, "/")
       .replace(
