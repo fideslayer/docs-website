@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import test from "node:test";
@@ -182,13 +189,17 @@ test("includes Markdown pages in the generated documentation bundle", async () =
   }
 });
 
-test("assigns configured locale directories their canonical documentation slug", async () => {
+test("assigns localized nested indexes their canonical documentation slug", async () => {
   const localeDirectory = join(docsRoot, "he");
-  const fixture = join(localeDirectory, "index.mdx");
-  await mkdir(localeDirectory);
+  await mkdir(localeDirectory, { recursive: true });
+  const fixtureDirectory = await mkdtemp(
+    join(localeDirectory, "localized-index-fixture-"),
+  );
+  const fixture = join(fixtureDirectory, "index.mdx");
+  const fixtureSlug = basename(fixtureDirectory);
   await writeFile(
     fixture,
-    "---\ntitle: Hebrew index fixture\ndescription: Verifies localized index metadata.\n---\n\nFixture body.\n",
+    "---\ntitle: Hebrew nested index fixture\ndescription: Verifies localized nested index metadata.\n---\n\nFixture body.\n",
   );
 
   try {
@@ -198,20 +209,20 @@ test("assigns configured locale directories their canonical documentation slug",
     const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
 
     assert.deepEqual(
-      bundle.documents.find(({ slug }) => slug === "he"),
+      bundle.documents.find(({ slug }) => slug === `he/${fixtureSlug}`),
       {
-        slug: "he",
+        slug: `he/${fixtureSlug}`,
         locale: "he",
-        canonicalSlug: "index",
-        title: "Hebrew index fixture",
-        description: "Verifies localized index metadata.",
+        canonicalSlug: fixtureSlug,
+        title: "Hebrew nested index fixture",
+        description: "Verifies localized nested index metadata.",
         audience: null,
-        url: "https://docs.fideslayer.com/he/",
+        url: `https://docs.fideslayer.com/he/${fixtureSlug}/`,
         markdown: "Fixture body.",
       },
     );
   } finally {
-    await rm(localeDirectory, { force: true, recursive: true });
+    await rm(fixtureDirectory, { force: true, recursive: true });
     await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
       cwd: root,
     });
