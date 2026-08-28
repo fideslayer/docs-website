@@ -68,6 +68,9 @@ jobs:
       - name: Test public content policy
         run: pnpm run test:public-content-policy
 
+      - name: Test generated documentation index
+        run: pnpm run test:docs-index
+
       - name: Synchronize canonical logo
         if: ${{ env.ASSETS_REPO_TOKEN != '' }}
         env:
