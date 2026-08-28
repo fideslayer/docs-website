@@ -33,9 +33,12 @@ function runSyncAssets(assetsRoot, { required = false } = {}) {
 
 test("keeps the checked-in fallback when the canonical asset is absent", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(root, "src", "assets", "fideslayer-mark.svg");
+    const original = await readFile(destination);
     const { stderr } = await runSyncAssets(assetsRoot);
 
     assert.match(stderr, /Canonical assets repository not found/);
+    assert.deepEqual(await readFile(destination), original);
   });
 });
 
