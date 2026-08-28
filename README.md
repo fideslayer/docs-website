@@ -24,7 +24,7 @@ pnpm run screenshots:test
 
 When you intentionally update a screenshot baseline, run `pnpm run screenshots:update` and review the resulting diff before committing it.
 
-The pre-push hook runs linting, spellchecking, formatting checks, the build, the WCAG browser audit, and screenshot generation plus validation for every documentation page in desktop and mobile viewports, followed by `git diff --check`. Each page's baselines are colocated beside its MDX file under `src/content/docs/<page>/screenshots/` and must be committed when they change.
+The pre-push hook runs linting, spellchecking, formatting checks, the public-content policy and generated-index tests, the build, the WCAG browser audit, and screenshot generation plus validation for every documentation page in desktop and mobile viewports, followed by `git diff --check`. Each page's baselines are colocated beside its MDX file under `src/content/docs/<page>/screenshots/` and must be committed when they change.
 
 ## Repository layout
 
