@@ -14,6 +14,12 @@ const docsRoot = fileURLToPath(
 const docsIndex = fileURLToPath(
   new URL("../public/docs-index.json", import.meta.url),
 );
+const llmsSummary = fileURLToPath(
+  new URL("../public/llms.txt", import.meta.url),
+);
+const llmsFull = fileURLToPath(
+  new URL("../public/llms-full.txt", import.meta.url),
+);
 
 async function countMdxFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -34,6 +40,10 @@ test("generates one complete, unique docs-index entry for every MDX page", async
   });
 
   const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+  const [summary, full] = await Promise.all([
+    readFile(llmsSummary, "utf8"),
+    readFile(llmsFull, "utf8"),
+  ]);
   const expectedDocumentCount = await countMdxFiles(docsRoot);
 
   assert.equal(bundle.schemaVersion, 1);
@@ -52,5 +62,17 @@ test("generates one complete, unique docs-index entry for every MDX page", async
     );
     assert.equal(typeof document.title, "string");
     assert.equal(typeof document.markdown, "string");
+    assert.match(
+      summary,
+      new RegExp(
+        `\\(${document.url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`,
+      ),
+    );
+    assert.match(
+      full,
+      new RegExp(
+        `Source: ${document.url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
+      ),
+    );
   }
 });
