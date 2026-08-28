@@ -6,6 +6,7 @@ import {
   readdir,
   readFile,
   rm,
+  rmdir,
   writeFile,
 } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -191,6 +192,13 @@ test("includes Markdown pages in the generated documentation bundle", async () =
 
 test("assigns localized nested indexes their canonical documentation slug", async () => {
   const localeDirectory = join(docsRoot, "he");
+  const localeDirectoryWasPresent = await readdir(localeDirectory).then(
+    () => true,
+    (error) => {
+      if (error.code === "ENOENT") return false;
+      throw error;
+    },
+  );
   await mkdir(localeDirectory, { recursive: true });
   const fixtureDirectory = await mkdtemp(
     join(localeDirectory, "localized-index-fixture-"),
@@ -223,6 +231,7 @@ test("assigns localized nested indexes their canonical documentation slug", asyn
     );
   } finally {
     await rm(fixtureDirectory, { force: true, recursive: true });
+    if (!localeDirectoryWasPresent) await rmdir(localeDirectory);
     await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
       cwd: root,
     });
