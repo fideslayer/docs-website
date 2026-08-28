@@ -63,20 +63,26 @@ test("generates one complete, unique docs-index entry for every MDX page", async
     bundle.documents.map((document) => document.slug).toSorted(),
     "docs-index entries must have a stable lexical order",
   );
-  const documentUrls = bundle.documents.map((document) => document.url);
-  assert.deepEqual(
-    [
-      ...summary.matchAll(/\]\((https:\/\/docs\.fideslayer\.com\/[^)]*)\)/g),
-    ].map(([, url]) => url),
-    documentUrls,
-    "llms.txt entries must follow docs-index order",
+  const documentMetadata = bundle.documents.map(
+    ({ title, url, description }) => ({ title, url, description }),
   );
   assert.deepEqual(
     [
-      ...full.matchAll(/^Source: (https:\/\/docs\.fideslayer\.com\/\S*)$/gm),
-    ].map(([, url]) => url),
-    documentUrls,
-    "llms-full.txt entries must follow docs-index order",
+      ...summary.matchAll(
+        /^- \[([^\]]+)\]\((https:\/\/docs\.fideslayer\.com\/[^)]*)\): (.+)$/gm,
+      ),
+    ].map(([, title, url, description]) => ({ title, url, description })),
+    documentMetadata,
+    "llms.txt entries must preserve docs-index metadata in order",
+  );
+  assert.deepEqual(
+    [
+      ...full.matchAll(
+        /^## ([^\n]+)\n\nSource: (https:\/\/docs\.fideslayer\.com\/\S*)$/gm,
+      ),
+    ].map(([, title, url]) => ({ title, url })),
+    bundle.documents.map(({ title, url }) => ({ title, url })),
+    "llms-full.txt document headers must preserve docs-index metadata in order",
   );
 
   for (const document of bundle.documents) {
