@@ -224,6 +224,42 @@ test("parses CRLF frontmatter in generated Markdown exports", async () => {
   }
 });
 
+test("parses classic Mac frontmatter in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "classic-mac-frontmatter-fixture.md");
+  await writeFile(
+    fixture,
+    "---\rtitle: Classic Mac frontmatter fixture\rdescription: Verifies classic Mac frontmatter parsing.\r---\r\rFixture body.\r",
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.deepEqual(
+      bundle.documents.find(
+        ({ slug }) => slug === "classic-mac-frontmatter-fixture",
+      ),
+      {
+        slug: "classic-mac-frontmatter-fixture",
+        locale: "en",
+        canonicalSlug: "classic-mac-frontmatter-fixture",
+        title: "Classic Mac frontmatter fixture",
+        description: "Verifies classic Mac frontmatter parsing.",
+        audience: null,
+        url: "https://docs.fideslayer.com/classic-mac-frontmatter-fixture/",
+        markdown: "Fixture body.",
+      },
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("assigns a localized root index its canonical documentation slug", async () => {
   const localeDirectory = join(docsRoot, "he");
   const localeDirectoryWasPresent = await readdir(localeDirectory).then(
