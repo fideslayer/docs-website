@@ -172,6 +172,18 @@ test("uses SOURCE_DATE_EPOCH for reproducible documentation bundles", async () =
   }
 });
 
+test("rejects invalid SOURCE_DATE_EPOCH values with a clear error", async () => {
+  for (const sourceDateEpoch of ["not-a-timestamp", "8640000000001"]) {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+        env: { ...process.env, SOURCE_DATE_EPOCH: sourceDateEpoch },
+      }),
+      /SOURCE_DATE_EPOCH must be a valid Unix timestamp in seconds/,
+    );
+  }
+});
+
 test("includes Markdown pages in the generated documentation bundle", async () => {
   const fixture = join(docsRoot, "markdown-index-fixture.md");
   await writeFile(
