@@ -53,6 +53,11 @@ test("generates one complete, unique docs-index entry for every MDX page", async
     new Set(bundle.documents.map((document) => document.slug)).size,
     expectedDocumentCount,
   );
+  assert.deepEqual(
+    bundle.documents.map((document) => document.slug),
+    bundle.documents.map((document) => document.slug).toSorted(),
+    "docs-index entries must have a stable lexical order",
+  );
 
   for (const document of bundle.documents) {
     assert.match(document.slug, /^(index|[a-z0-9-]+(?:\/[a-z0-9-]+)*)$/);

@@ -65,11 +65,15 @@ for (const file of (await walk(root)).sort()) {
   });
 }
 
+const orderedDocuments = documents.toSorted((first, second) =>
+  first.slug < second.slug ? -1 : Number(first.slug > second.slug),
+);
+
 const bundle = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),
   source: "https://docs.fideslayer.com/",
-  documents,
+  documents: orderedDocuments,
 };
 
 await mkdir(output, { recursive: true });
