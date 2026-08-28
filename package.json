@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "lint": "astro check && eslint .",
-    "spellcheck": "cspell lint --no-progress --config cspell.json README.md \"src/content/docs/**/*.{md,mdx}\"",
+    "spellcheck": "cspell lint --no-progress --config cspell.json --gitignore-root . README.md \"src/content/docs/**/*.{md,mdx}\"",
     "format:check": "prettier --check .",
     "test:public-content-policy": "node --test scripts/public-content-policy.test.mjs",
     "test:docs-index": "node --test scripts/build-docs-index.test.mjs",
