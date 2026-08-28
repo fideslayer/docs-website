@@ -80,7 +80,8 @@ const sourceDateMilliseconds = sourceDateEpoch
   : null;
 if (
   sourceDateEpoch &&
-  (!Number.isFinite(sourceDateMilliseconds) ||
+  (!Number.isInteger(Number(sourceDateEpoch)) ||
+    !Number.isFinite(sourceDateMilliseconds) ||
     Math.abs(sourceDateMilliseconds) > 8_640_000_000_000_000)
 ) {
   throw new Error(
