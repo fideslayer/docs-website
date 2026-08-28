@@ -48,6 +48,11 @@ test("generates one complete, unique docs-index entry for every MDX page", async
 
   assert.equal(bundle.schemaVersion, 1);
   assert.equal(bundle.source, "https://docs.fideslayer.com/");
+  assert.match(
+    bundle.generatedAt,
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/,
+  );
+  assert.equal(Number.isNaN(Date.parse(bundle.generatedAt)), false);
   assert.equal(bundle.documents.length, expectedDocumentCount);
   assert.equal(
     new Set(bundle.documents.map((document) => document.slug)).size,
