@@ -83,11 +83,11 @@ await writeFile(
 );
 await writeFile(
   join(output, "llms.txt"),
-  `# FidesLayer documentation\n\n${documents.map((doc) => `- [${doc.title}](${doc.url}): ${doc.description}`).join("\n")}\n`,
+  `# FidesLayer documentation\n\n${orderedDocuments.map((doc) => `- [${doc.title}](${doc.url}): ${doc.description}`).join("\n")}\n`,
 );
 await writeFile(
   join(output, "llms-full.txt"),
-  `# FidesLayer documentation\n\n${documents.map((doc) => `## ${doc.title}\n\nSource: ${doc.url}\n\n${doc.markdown}`).join("\n\n---\n\n")}\n`,
+  `# FidesLayer documentation\n\n${orderedDocuments.map((doc) => `## ${doc.title}\n\nSource: ${doc.url}\n\n${doc.markdown}`).join("\n\n---\n\n")}\n`,
 );
 
 console.log(`Generated documentation bundle for ${documents.length} pages.`);

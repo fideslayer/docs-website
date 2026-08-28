@@ -58,6 +58,21 @@ test("generates one complete, unique docs-index entry for every MDX page", async
     bundle.documents.map((document) => document.slug).toSorted(),
     "docs-index entries must have a stable lexical order",
   );
+  const documentUrls = bundle.documents.map((document) => document.url);
+  assert.deepEqual(
+    [
+      ...summary.matchAll(/\]\((https:\/\/docs\.fideslayer\.com\/[^)]*)\)/g),
+    ].map(([, url]) => url),
+    documentUrls,
+    "llms.txt entries must follow docs-index order",
+  );
+  assert.deepEqual(
+    [
+      ...full.matchAll(/^Source: (https:\/\/docs\.fideslayer\.com\/\S*)$/gm),
+    ].map(([, url]) => url),
+    documentUrls,
+    "llms-full.txt entries must follow docs-index order",
+  );
 
   for (const document of bundle.documents) {
     assert.match(document.slug, /^(index|[a-z0-9-]+(?:\/[a-z0-9-]+)*)$/);
