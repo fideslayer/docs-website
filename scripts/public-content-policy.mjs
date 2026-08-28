@@ -1,10 +1,10 @@
 export const forbiddenPublicReferences = [
   {
-    pattern: /https?:\/\/(?:www\.)?github\.com\/fideslayer\/[\w.-]+/i,
+    pattern: /https?:\/\/(?:www\.)?github\.com(?::\d+)?\/fideslayer\/[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
-    pattern: /git:\/\/github\.com\/fideslayer\/[\w.-]+/i,
+    pattern: /git:\/\/github\.com(?::\d+)?\/fideslayer\/[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
@@ -12,7 +12,7 @@ export const forbiddenPublicReferences = [
     reason: "private FidesLayer repository URL",
   },
   {
-    pattern: /ssh:\/\/(?:[^/@\s]+@)?github\.com\/fideslayer\/[\w.-]+/i,
+    pattern: /ssh:\/\/(?:[^/@\s]+@)?github\.com(?::\d+)?\/fideslayer\/[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
