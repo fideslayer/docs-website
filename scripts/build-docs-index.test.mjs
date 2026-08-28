@@ -190,6 +190,42 @@ test("includes Markdown pages in the generated documentation bundle", async () =
   }
 });
 
+test("parses UTF-8 BOM frontmatter in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "utf8-bom-frontmatter-fixture.md");
+  await writeFile(
+    fixture,
+    "\uFEFF---\ntitle: UTF-8 BOM frontmatter fixture\ndescription: Verifies UTF-8 BOM frontmatter parsing.\n---\n\nFixture body.\n",
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.deepEqual(
+      bundle.documents.find(
+        ({ slug }) => slug === "utf8-bom-frontmatter-fixture",
+      ),
+      {
+        slug: "utf8-bom-frontmatter-fixture",
+        locale: "en",
+        canonicalSlug: "utf8-bom-frontmatter-fixture",
+        title: "UTF-8 BOM frontmatter fixture",
+        description: "Verifies UTF-8 BOM frontmatter parsing.",
+        audience: null,
+        url: "https://docs.fideslayer.com/utf8-bom-frontmatter-fixture/",
+        markdown: "Fixture body.",
+      },
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("parses CRLF frontmatter in generated Markdown exports", async () => {
   const fixture = join(docsRoot, "crlf-frontmatter-fixture.md");
   await writeFile(
