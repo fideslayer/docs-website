@@ -173,7 +173,13 @@ test("uses SOURCE_DATE_EPOCH for reproducible documentation bundles", async () =
 });
 
 test("rejects invalid SOURCE_DATE_EPOCH values with a clear error", async () => {
-  for (const sourceDateEpoch of ["not-a-timestamp", "1.5", "8640000000001"]) {
+  for (const sourceDateEpoch of [
+    "not-a-timestamp",
+    "1.5",
+    "1e3",
+    "0x10",
+    "8640000000001",
+  ]) {
     await assert.rejects(
       execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
         cwd: root,

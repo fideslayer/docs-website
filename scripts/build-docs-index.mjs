@@ -79,7 +79,8 @@ const sourceDateSeconds = sourceDateEpoch ? Number(sourceDateEpoch) : null;
 const sourceDateMilliseconds = sourceDateSeconds * 1_000;
 if (
   sourceDateEpoch &&
-  (!Number.isInteger(sourceDateSeconds) ||
+  (!/^\d+$/.test(sourceDateEpoch) ||
+    !Number.isInteger(sourceDateSeconds) ||
     !Number.isFinite(sourceDateMilliseconds) ||
     Math.abs(sourceDateMilliseconds) > 8_640_000_000_000_000)
 ) {
