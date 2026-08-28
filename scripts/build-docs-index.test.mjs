@@ -60,16 +60,16 @@ test("generates one complete, unique docs-index entry for every MDX page", async
   );
   const documentUrls = bundle.documents.map((document) => document.url);
   assert.deepEqual(
-    [...summary.matchAll(/\]\((https:\/\/docs\.fideslayer\.com\/[^)]*)\)/g)].map(
-      ([, url]) => url,
-    ),
+    [
+      ...summary.matchAll(/\]\((https:\/\/docs\.fideslayer\.com\/[^)]*)\)/g),
+    ].map(([, url]) => url),
     documentUrls,
     "llms.txt entries must follow docs-index order",
   );
   assert.deepEqual(
-    [...full.matchAll(/^Source: (https:\/\/docs\.fideslayer\.com\/\S*)$/gm)].map(
-      ([, url]) => url,
-    ),
+    [
+      ...full.matchAll(/^Source: (https:\/\/docs\.fideslayer\.com\/\S*)$/gm),
+    ].map(([, url]) => url),
     documentUrls,
     "llms-full.txt entries must follow docs-index order",
   );
