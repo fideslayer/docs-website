@@ -296,6 +296,37 @@ test("parses classic Mac frontmatter in generated Markdown exports", async () =>
   }
 });
 
+test("normalizes classic Mac line endings without frontmatter", async () => {
+  const fixture = join(docsRoot, "classic-mac-body-fixture.md");
+  await writeFile(fixture, "Classic Mac body.\r\rSecond paragraph.\r");
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.deepEqual(
+      bundle.documents.find(({ slug }) => slug === "classic-mac-body-fixture"),
+      {
+        slug: "classic-mac-body-fixture",
+        locale: "en",
+        canonicalSlug: "classic-mac-body-fixture",
+        title: "classic-mac-body-fixture",
+        description: "",
+        audience: null,
+        url: "https://docs.fideslayer.com/classic-mac-body-fixture/",
+        markdown: "Classic Mac body.\n\nSecond paragraph.",
+      },
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("assigns a localized root index its canonical documentation slug", async () => {
   const localeDirectory = join(docsRoot, "he");
   const localeDirectoryWasPresent = await readdir(localeDirectory).then(

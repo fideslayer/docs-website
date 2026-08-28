@@ -12,7 +12,7 @@ function parseFrontmatter(source) {
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n");
   const match = normalizedSource.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  if (!match) return { metadata: {}, body: source };
+  if (!match) return { metadata: {}, body: normalizedSource };
 
   const metadata = {};
   for (const line of match[1].split("\n")) {
