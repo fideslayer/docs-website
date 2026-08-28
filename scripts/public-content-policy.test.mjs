@@ -62,6 +62,19 @@ test("rejects Git-protocol FidesLayer repository URLs", () => {
   );
 });
 
+test("rejects HTML-escaped FidesLayer repository references", () => {
+  for (const escapedSlash of ["&#47;", "&#x2f;", "&sol;"]) {
+    assert.throws(
+      () =>
+        validatePublicContent(
+          `See fideslayer${escapedSlash}docs-website.`,
+          "guide.mdx",
+        ),
+      /FidesLayer repository name/,
+    );
+  }
+});
+
 test("rejects SSH FidesLayer repository URLs", () => {
   for (const reference of [
     `Clone ${["git@github.com:", "fideslayer/docs-website.git"].join("")}.`,
