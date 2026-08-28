@@ -27,6 +27,17 @@ test("rejects qualified FidesLayer repository URLs", () => {
   );
 });
 
+test("rejects SSH FidesLayer repository URLs", () => {
+  assert.throws(
+    () =>
+      validatePublicContent(
+        `Clone ${["git@github.com:", "fideslayer/docs-website.git"].join("")}.`,
+        "guide.mdx",
+      ),
+    /private FidesLayer repository URL/,
+  );
+});
+
 test("allows public product URLs", () => {
   assert.doesNotThrow(() =>
     validatePublicContent(
