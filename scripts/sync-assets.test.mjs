@@ -20,11 +20,15 @@ async function withTemporaryAssets(callback) {
   }
 }
 
-function runSyncAssets(assetsRoot) {
-  return execFileAsync(process.execPath, [script], {
-    cwd: root,
-    env: { ...process.env, ASSETS_REPO_DIR: assetsRoot },
-  });
+function runSyncAssets(assetsRoot, { required = false } = {}) {
+  return execFileAsync(
+    process.execPath,
+    [script, ...(required ? ["--required"] : [])],
+    {
+      cwd: root,
+      env: { ...process.env, ASSETS_REPO_DIR: assetsRoot },
+    },
+  );
 }
 
 test("keeps the checked-in fallback when the canonical asset is absent", async () => {
@@ -32,6 +36,15 @@ test("keeps the checked-in fallback when the canonical asset is absent", async (
     const { stderr } = await runSyncAssets(assetsRoot);
 
     assert.match(stderr, /Canonical assets repository not found/);
+  });
+});
+
+test("requires the canonical asset when --required is set", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { required: true }),
+      /Canonical assets repository is unavailable/,
+    );
   });
 });
 
