@@ -36,12 +36,23 @@ The global/customer MCP is backed by `fideslayer/mcp-gateway`. The docs-only MCP
 
 ## Verification
 
-Before committing documentation changes:
+Before committing documentation changes, run the full local validation gate:
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm run lint
+pnpm run spellcheck
+pnpm run format:check
+pnpm run test:public-content-policy
+pnpm run test:docs-index
+pnpm run test:assets
 pnpm run build
+pnpm run test:wcag
+pnpm run screenshots:update
+pnpm run screenshots:test
 git diff --check
 ```
+
+The pre-push hook runs this same gate. Commit the reviewed screenshot baselines when `screenshots:update` changes them.
 
 Before claiming a live deployment, verify the GitHub Actions run and the public HTTPS URL. Verify each MCP endpoint independently; a reachable static site is not proof that either MCP is healthy.
