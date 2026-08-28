@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -21,20 +21,22 @@ const llmsFull = fileURLToPath(
   new URL("../public/llms-full.txt", import.meta.url),
 );
 
-async function countMdxFiles(directory) {
+async function countDocumentationFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const counts = await Promise.all(
     entries.map(async (entry) => {
       const path = join(directory, entry.name);
       return entry.isDirectory()
-        ? countMdxFiles(path)
-        : Number(entry.name.endsWith(".mdx"));
+        ? countDocumentationFiles(path)
+        : Number(
+            [".md", ".mdx"].some((extension) => entry.name.endsWith(extension)),
+          );
     }),
   );
   return counts.reduce((total, count) => total + count, 0);
 }
 
-test("generates one complete, unique docs-index entry for every MDX page", async () => {
+test("generates one complete, unique docs-index entry for every Markdown page", async () => {
   await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
     cwd: root,
   });
@@ -44,7 +46,7 @@ test("generates one complete, unique docs-index entry for every MDX page", async
     readFile(llmsSummary, "utf8"),
     readFile(llmsFull, "utf8"),
   ]);
-  const expectedDocumentCount = await countMdxFiles(docsRoot);
+  const expectedDocumentCount = await countDocumentationFiles(docsRoot);
 
   assert.equal(bundle.schemaVersion, 1);
   assert.equal(bundle.source, "https://docs.fideslayer.com/");
@@ -143,5 +145,39 @@ test("generates one complete, unique docs-index entry for every MDX page", async
         `Source: ${document.url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
       ),
     );
+  }
+});
+
+test("includes Markdown pages in the generated documentation bundle", async () => {
+  const fixture = join(docsRoot, "markdown-index-fixture.md");
+  await writeFile(
+    fixture,
+    "---\ntitle: Markdown index fixture\ndescription: Verifies Markdown export coverage.\n---\n\nFixture body.\n",
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.deepEqual(
+      bundle.documents.find(({ slug }) => slug === "markdown-index-fixture"),
+      {
+        slug: "markdown-index-fixture",
+        locale: "en",
+        canonicalSlug: "markdown-index-fixture",
+        title: "Markdown index fixture",
+        description: "Verifies Markdown export coverage.",
+        audience: null,
+        url: "https://docs.fideslayer.com/markdown-index-fixture/",
+        markdown: "Fixture body.",
+      },
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
   }
 });

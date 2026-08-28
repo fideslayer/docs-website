@@ -37,7 +37,7 @@ async function walk(directory) {
   for (const entry of entries) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) files.push(...(await walk(path)));
-    else if (extname(entry.name) === ".mdx") files.push(path);
+    else if ([".md", ".mdx"].includes(extname(entry.name))) files.push(path);
   }
   return files;
 }
@@ -48,7 +48,9 @@ for (const file of (await walk(root)).sort()) {
   validatePublicContent(source, file);
   const { metadata, body } = parseFrontmatter(source);
   const relativePath = relative(root, file).split(sep).join("/");
-  const slug = relativePath.replace(/\.mdx$/, "").replace(/(?:^|\/)index$/, "");
+  const slug = relativePath
+    .replace(/\.(?:md|mdx)$/, "")
+    .replace(/(?:^|\/)index$/, "");
   const [firstSegment, ...rest] = slug.split("/");
   const locale = localeDirectories.get(firstSegment) || "en";
   const canonicalSlug = locale === "en" ? slug : rest.join("/");
