@@ -75,8 +75,20 @@ const orderedDocuments = documents.toSorted((first, second) =>
 );
 
 const sourceDateEpoch = process.env.SOURCE_DATE_EPOCH;
+const sourceDateMilliseconds = sourceDateEpoch
+  ? Number(sourceDateEpoch) * 1_000
+  : null;
+if (
+  sourceDateEpoch &&
+  (!Number.isFinite(sourceDateMilliseconds) ||
+    Math.abs(sourceDateMilliseconds) > 8_640_000_000_000_000)
+) {
+  throw new Error(
+    "SOURCE_DATE_EPOCH must be a valid Unix timestamp in seconds.",
+  );
+}
 const generatedAt = sourceDateEpoch
-  ? new Date(Number(sourceDateEpoch) * 1_000).toISOString()
+  ? new Date(sourceDateMilliseconds).toISOString()
   : new Date().toISOString();
 
 const bundle = {
