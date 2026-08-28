@@ -84,6 +84,16 @@ test("generates one complete, unique docs-index entry for every MDX page", async
     bundle.documents.map(({ title, url }) => ({ title, url })),
     "llms-full.txt document headers must preserve docs-index metadata in order",
   );
+  assert.equal(
+    full,
+    `# FidesLayer documentation\n\n${bundle.documents
+      .map(
+        (document) =>
+          `## ${document.title}\n\nSource: ${document.url}\n\n${document.markdown}`,
+      )
+      .join("\n\n---\n\n")}\n`,
+    "llms-full.txt must preserve each generated document body in order",
+  );
 
   for (const document of bundle.documents) {
     assert.match(document.slug, /^(index|[a-z0-9-]+(?:\/[a-z0-9-]+)*)$/);
