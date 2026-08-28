@@ -22,6 +22,7 @@ pnpm run test:docs-index
 pnpm run test:assets
 pnpm run build
 pnpm run test:wcag
+pnpm run screenshots:update
 pnpm run screenshots:test
 ```
 
