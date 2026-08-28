@@ -20,25 +20,33 @@ async function withTemporaryAssets(callback) {
   }
 }
 
-function runSyncAssets(assetsRoot, { required = false } = {}) {
+function runSyncAssets(assetsRoot, { destination, required = false } = {}) {
   return execFileAsync(
     process.execPath,
     [script, ...(required ? ["--required"] : [])],
     {
       cwd: root,
-      env: { ...process.env, ASSETS_REPO_DIR: assetsRoot },
+      env: {
+        ...process.env,
+        ...(destination ? { ASSETS_DESTINATION: destination } : {}),
+        ASSETS_REPO_DIR: assetsRoot,
+      },
     },
   );
 }
 
 test("keeps the checked-in fallback when the canonical asset is absent", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
-    const destination = join(root, "src", "assets", "fideslayer-mark.svg");
-    const original = await readFile(destination);
-    const { stderr } = await runSyncAssets(assetsRoot);
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    await mkdir(join(assetsRoot, "output"), { recursive: true });
+    await writeFile(destination, "<svg>fallback asset</svg>");
+    const { stderr } = await runSyncAssets(assetsRoot, { destination });
 
     assert.match(stderr, /Canonical assets repository not found/);
-    assert.deepEqual(await readFile(destination), original);
+    assert.equal(
+      await readFile(destination, "utf8"),
+      "<svg>fallback asset</svg>",
+    );
   });
 });
 
@@ -64,22 +72,17 @@ test("fails instead of masking an unreadable canonical asset", async () => {
 test("synchronizes an available canonical asset", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
-    const destination = join(root, "src", "assets", "fideslayer-mark.svg");
-    const original = await readFile(destination);
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
 
     await mkdir(join(assetsRoot, "logos"), { recursive: true });
     await writeFile(source, "<svg>canonical asset</svg>");
 
-    try {
-      const { stdout } = await runSyncAssets(assetsRoot);
+    const { stdout } = await runSyncAssets(assetsRoot, { destination });
 
-      assert.match(stdout, /Synchronized/);
-      assert.equal(
-        await readFile(destination, "utf8"),
-        "<svg>canonical asset</svg>",
-      );
-    } finally {
-      await writeFile(destination, original);
-    }
+    assert.match(stdout, /Synchronized/);
+    assert.equal(
+      await readFile(destination, "utf8"),
+      "<svg>canonical asset</svg>",
+    );
   });
 });
