@@ -1,6 +1,6 @@
 # FidesLayer documentation
 
-Documentation website for FidesLayer, built with Astro Starlight and authored in MDX.
+Documentation website for FidesLayer, built with Astro Starlight and authored in Markdown or MDX.
 
 The static site documents FidesLayer at `https://docs.fideslayer.com`. The docs MCP at `https://docs.fideslayer.com/mcp` is a separate dynamic service; it is not implemented by the static site.
 
@@ -31,7 +31,7 @@ The pre-push hook runs linting, spellchecking, formatting checks, the public-con
 
 ## Repository layout
 
-- `src/content/docs/` — MDX documentation pages.
+- `src/content/docs/` — Markdown and MDX documentation pages.
 - `scripts/build-docs-index.mjs` — generates the machine-readable docs bundle consumed by the docs MCP.
 - `public/docs-index.json` — generated document metadata and Markdown.
 - `public/llms.txt` and `public/llms-full.txt` — generated documentation exports.
