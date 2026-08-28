@@ -39,7 +39,13 @@ export function validatePublicContent(source, file) {
           : entity;
       },
     )
-    .replace(/%2f/gi, "/");
+    .replace(/(?:%[0-9a-f]{2})+/gi, (encoded) => {
+      try {
+        return decodeURIComponent(encoded);
+      } catch {
+        return encoded;
+      }
+    });
   for (const { pattern, reason } of forbiddenPublicReferences) {
     if (pattern.test(normalizedSource)) {
       throw new Error(

@@ -101,6 +101,19 @@ test("rejects percent-escaped FidesLayer repository references", () => {
   }
 });
 
+test("rejects percent-encoded repository name characters", () => {
+  for (const reference of [
+    "fides%6cayer/docs-website",
+    "fideslayer%2fdocs-website",
+    "fides%6cayer%2fdocs-website",
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /FidesLayer repository name/,
+    );
+  }
+});
+
 test("rejects SSH FidesLayer repository URLs", () => {
   for (const reference of [
     `Clone ${["git@github.com:", "fideslayer/docs-website.git"].join("")}.`,
