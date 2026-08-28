@@ -14,6 +14,7 @@ const required = process.argv.includes("--required");
 try {
   await readFile(source);
 } catch (error) {
+  if (error.code !== "ENOENT") throw error;
   if (required) {
     throw new Error(
       `Canonical assets repository is unavailable at ${source}: ${error.message}`,
