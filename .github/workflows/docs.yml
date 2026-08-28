@@ -71,6 +71,9 @@ jobs:
       - name: Test generated documentation index
         run: pnpm run test:docs-index
 
+      - name: Test documentation asset synchronization
+        run: pnpm run test:assets
+
       - name: Synchronize canonical logo
         if: ${{ env.ASSETS_REPO_TOKEN != '' }}
         env:
