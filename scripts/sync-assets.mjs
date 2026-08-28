@@ -8,7 +8,9 @@ const sourceRoot = process.env.ASSETS_REPO_DIR
   ? path.resolve(root, process.env.ASSETS_REPO_DIR)
   : path.resolve(root, "../assets");
 const source = path.join(sourceRoot, "logos", "fideslayer-placeholder.svg");
-const destination = path.join(root, "src", "assets", "fideslayer-mark.svg");
+const destination = process.env.ASSETS_DESTINATION
+  ? path.resolve(root, process.env.ASSETS_DESTINATION)
+  : path.join(root, "src", "assets", "fideslayer-mark.svg");
 const required = process.argv.includes("--required");
 
 try {
