@@ -23,6 +23,14 @@ try {
     );
   }
 
+  try {
+    await readFile(destination);
+  } catch (fallbackError) {
+    throw new Error(
+      `Checked-in logo fallback is unavailable at ${destination}: ${fallbackError.message}`,
+    );
+  }
+
   console.warn(
     `Canonical assets repository not found at ${source}; keeping the checked-in logo fallback.`,
   );

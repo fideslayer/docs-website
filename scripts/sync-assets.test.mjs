@@ -50,6 +50,17 @@ test("keeps the checked-in fallback when the canonical asset is absent", async (
   });
 });
 
+test("fails when neither the canonical asset nor fallback exists", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Checked-in logo fallback is unavailable/,
+    );
+  });
+});
+
 test("requires the canonical asset when --required is set", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     await assert.rejects(
