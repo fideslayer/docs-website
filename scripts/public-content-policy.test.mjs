@@ -187,6 +187,18 @@ test("rejects references encoded through every normalization pass", () => {
   );
 });
 
+test("rejects references that exceed the normalization pass limit", () => {
+  const reference = Array.from({ length: 9 }, () => null).reduce(
+    (encoded) => encodeURIComponent(encoded),
+    "fideslayer/docs-website",
+  );
+
+  assert.throws(
+    () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+    /exceeds the supported nested encoding limit/,
+  );
+});
+
 test("rejects SSH FidesLayer repository URLs", () => {
   for (const reference of [
     `Clone ${["git@github.com:", "fideslayer/docs-website.git"].join("")}.`,
