@@ -13,8 +13,9 @@ const destination = process.env.ASSETS_DESTINATION
   : path.join(root, "src", "assets", "fideslayer-mark.svg");
 const required = process.argv.includes("--required");
 
+let canonical;
 try {
-  await readFile(source);
+  canonical = await readFile(source);
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
   if (required) {
@@ -39,6 +40,10 @@ try {
     `Canonical assets repository not found at ${source}; keeping the checked-in logo fallback.`,
   );
   process.exit(0);
+}
+
+if (canonical.length === 0) {
+  throw new Error(`Canonical logo asset is empty at ${source}.`);
 }
 
 await mkdir(path.dirname(destination), { recursive: true });
