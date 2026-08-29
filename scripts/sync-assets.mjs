@@ -51,6 +51,16 @@ if (isBlankAsset(canonical)) {
 }
 
 await mkdir(path.dirname(destination), { recursive: true });
+const existingDestination = await readFile(destination).catch((error) => {
+  if (error.code === "ENOENT") return null;
+  throw error;
+});
+if (existingDestination?.equals(canonical)) {
+  console.log(
+    `Logo asset is already synchronized at ${path.relative(root, destination)}`,
+  );
+  process.exit(0);
+}
 await copyFile(source, destination);
 console.log(
   `Synchronized ${path.relative(root, source)} -> ${path.relative(root, destination)}`,

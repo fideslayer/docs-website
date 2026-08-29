@@ -124,3 +124,23 @@ test("synchronizes an available canonical asset", async () => {
     );
   });
 });
+
+test("does not rewrite a synchronized canonical asset", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    const canonicalAsset = "<svg>canonical asset</svg>";
+
+    await mkdir(join(assetsRoot, "logos"), { recursive: true });
+    await mkdir(join(assetsRoot, "output"), { recursive: true });
+    await Promise.all([
+      writeFile(source, canonicalAsset),
+      writeFile(destination, canonicalAsset),
+    ]);
+
+    const { stdout } = await runSyncAssets(assetsRoot, { destination });
+
+    assert.match(stdout, /Logo asset is already synchronized/);
+    assert.equal(await readFile(destination, "utf8"), canonicalAsset);
+  });
+});
