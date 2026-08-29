@@ -128,6 +128,18 @@ test("rejects percent-escaped FidesLayer repository references", () => {
   }
 });
 
+test("rejects backslash-separated FidesLayer repository references", () => {
+  for (const reference of [
+    "fideslayer\\docs-website",
+    "https://github.com\\fideslayer\\docs-website",
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /FidesLayer repository name|private FidesLayer repository URL/,
+    );
+  }
+});
+
 test("rejects percent-encoded repository name characters", () => {
   for (const reference of [
     "fides%6cayer/docs-website",
