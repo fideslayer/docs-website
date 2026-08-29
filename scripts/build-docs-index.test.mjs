@@ -250,6 +250,34 @@ test("rejects Markdown files that resolve to the same documentation slug", async
   }
 });
 
+test("rejects a page and nested index that resolve to the same documentation slug", async () => {
+  const page = join(docsRoot, "nested-index-slug-fixture.mdx");
+  const indexDirectory = join(docsRoot, "nested-index-slug-fixture");
+  const index = join(indexDirectory, "index.mdx");
+  await Promise.all([
+    writeFile(page, "Page fixture body.\n"),
+    mkdir(indexDirectory),
+  ]);
+  await writeFile(index, "Index fixture body.\n");
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /nested-index-slug-fixture\.mdx and nested-index-slug-fixture\/index\.mdx resolve to the same slug: nested-index-slug-fixture/,
+    );
+  } finally {
+    await Promise.all([
+      rm(page, { force: true }),
+      rm(indexDirectory, { force: true, recursive: true }),
+    ]);
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects Markdown paths that would generate non-URL-safe slugs", async () => {
   const fixture = join(docsRoot, "invalid_slug_fixture.mdx");
   await writeFile(fixture, "Fixture body.\n");
