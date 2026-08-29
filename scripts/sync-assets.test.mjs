@@ -342,6 +342,35 @@ test("rejects a symlinked logo destination directory without following it", asyn
   });
 });
 
+test("rejects a symlinked synchronized logo destination parent", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    const outsideDestination = join(
+      assetsRoot,
+      "outside",
+      "fideslayer-mark.svg",
+    );
+    const canonicalAsset = "<svg>canonical asset</svg>";
+
+    await Promise.all([
+      mkdir(join(assetsRoot, "logos"), { recursive: true }),
+      mkdir(join(assetsRoot, "outside"), { recursive: true }),
+    ]);
+    await Promise.all([
+      writeFile(source, canonicalAsset),
+      writeFile(outsideDestination, canonicalAsset),
+      symlink(join(assetsRoot, "outside"), join(assetsRoot, "output")),
+    ]);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Logo destination directory must be a real directory/,
+    );
+    assert.equal(await readFile(outsideDestination, "utf8"), canonicalAsset);
+  });
+});
+
 test("does not rewrite a synchronized canonical asset", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
