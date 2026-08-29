@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -155,6 +162,31 @@ test("fails with a portable error when the logo destination is not a regular fil
       runSyncAssets(assetsRoot, { destination }),
       /Logo destination must be a regular file/,
     );
+  });
+});
+
+test("rejects a symlinked logo destination without following it", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    const target = join(assetsRoot, "outside", "target.svg");
+
+    await Promise.all([
+      mkdir(join(assetsRoot, "logos"), { recursive: true }),
+      mkdir(join(assetsRoot, "output"), { recursive: true }),
+      mkdir(join(assetsRoot, "outside"), { recursive: true }),
+    ]);
+    await Promise.all([
+      writeFile(source, "<svg>canonical asset</svg>"),
+      writeFile(target, "<svg>outside asset</svg>"),
+      symlink(target, destination),
+    ]);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Logo destination must be a regular file/,
+    );
+    assert.equal(await readFile(target, "utf8"), "<svg>outside asset</svg>");
   });
 });
 
