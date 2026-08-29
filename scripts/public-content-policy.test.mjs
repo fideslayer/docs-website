@@ -175,6 +175,18 @@ test("rejects deeply nested encoded repository references", () => {
   );
 });
 
+test("rejects references encoded through every normalization pass", () => {
+  const reference = Array.from({ length: 8 }, () => null).reduce(
+    (encoded) => encodeURIComponent(encoded),
+    "fideslayer/docs-website",
+  );
+
+  assert.throws(
+    () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+    /FidesLayer repository name/,
+  );
+});
+
 test("rejects SSH FidesLayer repository URLs", () => {
   for (const reference of [
     `Clone ${["git@github.com:", "fideslayer/docs-website.git"].join("")}.`,
