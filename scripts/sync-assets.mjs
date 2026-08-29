@@ -23,12 +23,16 @@ try {
     );
   }
 
+  let fallback;
   try {
-    await readFile(destination);
+    fallback = await readFile(destination);
   } catch (fallbackError) {
     throw new Error(
       `Checked-in logo fallback is unavailable at ${destination}: ${fallbackError.message}`,
     );
+  }
+  if (fallback.length === 0) {
+    throw new Error(`Checked-in logo fallback is empty at ${destination}.`);
   }
 
   console.warn(
