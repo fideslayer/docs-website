@@ -37,7 +37,7 @@ try {
 
   let fallback;
   try {
-    fallback = await readFile(destination);
+    fallback = await readRegularFile(destination, "Checked-in logo fallback");
   } catch (fallbackError) {
     throw new Error(
       `Checked-in logo fallback is unavailable at ${destination}: ${fallbackError.message}`,

@@ -61,6 +61,18 @@ test("fails when neither the canonical asset nor fallback exists", async () => {
   });
 });
 
+test("fails with a portable error when the checked-in fallback is not a regular file", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    await mkdir(destination, { recursive: true });
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Checked-in logo fallback must be a regular file/,
+    );
+  });
+});
+
 test("fails when the checked-in fallback is blank", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
