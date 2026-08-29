@@ -17,7 +17,25 @@ function isBlankAsset(asset) {
   return asset.toString("utf8").trim().length === 0;
 }
 
+async function ensureRealDirectory(directory, description) {
+  const { root } = path.parse(directory);
+  let currentDirectory = root;
+  for (const segment of directory.slice(root.length).split(path.sep)) {
+    if (!segment) continue;
+    currentDirectory = path.join(currentDirectory, segment);
+    if (!(await lstat(currentDirectory)).isDirectory()) {
+      throw new Error(
+        `${description} must be a real directory at ${currentDirectory}.`,
+      );
+    }
+  }
+}
+
 async function readRegularFile(file, description) {
+  await ensureRealDirectory(
+    path.dirname(file),
+    `${description} parent directory`,
+  );
   if (!(await lstat(file)).isFile()) {
     throw new Error(`${description} must be a regular file at ${file}.`);
   }
