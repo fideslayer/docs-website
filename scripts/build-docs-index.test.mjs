@@ -607,10 +607,12 @@ test("assigns localized nested indexes their canonical documentation slug", asyn
 });
 
 test("rejects symbolic links in documentation source directories", async () => {
-  const target = join(root, "symlinked-doc-source-target.mdx");
-  const fixture = join(docsRoot, "symlinked-doc-source-fixture.mdx");
+  const targetDirectory = join(root, "symlinked-doc-source-target");
+  const target = join(targetDirectory, "outside.mdx");
+  const fixture = join(docsRoot, "symlinked-doc-source-fixture");
+  await mkdir(targetDirectory);
   await writeFile(target, "Outside documentation source.\n");
-  await symlink(target, fixture);
+  await symlink(targetDirectory, fixture);
 
   try {
     await assert.rejects(
@@ -621,8 +623,8 @@ test("rejects symbolic links in documentation source directories", async () => {
     );
   } finally {
     await Promise.all([
-      rm(fixture, { force: true }),
-      rm(target, { force: true }),
+      rm(fixture, { force: true, recursive: true }),
+      rm(targetDirectory, { force: true, recursive: true }),
     ]);
     await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
       cwd: root,
