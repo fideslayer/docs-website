@@ -362,6 +362,41 @@ test("preserves angle brackets inside fenced code blocks in generated Markdown e
   }
 });
 
+test("preserves angle brackets in inline code in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "inline-code-angle-brackets-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Inline code export fixture",
+      "description: Verifies inline code remains intact.",
+      "---",
+      "",
+      "Pass `<Widget value={1} />` to render the example.",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "inline-code-angle-brackets-fixture",
+      )?.markdown,
+      "Pass `<Widget value={1} />` to render the example.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves angle brackets when a fenced code block uses a longer closing fence", async () => {
   const fixture = join(docsRoot, "extended-closing-code-fence-fixture.mdx");
   await writeFile(

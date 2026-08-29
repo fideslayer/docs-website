@@ -25,13 +25,18 @@ function parseFrontmatter(source) {
 }
 
 function cleanMarkdown(body) {
-  const codeBlocks = [];
+  const protectedSegments = [];
   const markdown = body.replace(
     /^ {0,3}(?<fence>(?<marker>`|~)\k<marker>{2,})[^\n]*\n[\s\S]*?^ {0,3}\k<fence>\k<marker>*[\t ]*$/gm,
-    (codeBlock) => `\u0000${codeBlocks.push(codeBlock) - 1}\u0000`,
+    (codeBlock) => `\u0000${protectedSegments.push(codeBlock) - 1}\u0000`,
+  );
+  const protectedInlineCode = markdown.replace(
+    /(?<delimiter>`+)[\s\S]*?\k<delimiter>/g,
+    (inlineCodeSpan) =>
+      `\u0000${protectedSegments.push(inlineCodeSpan) - 1}\u0000`,
   );
 
-  return markdown
+  return protectedInlineCode
     .replace(/^import .*$/gm, "")
     .replace(/^export .*$/gm, "")
     .replace(/<!--[\s\S]*?-->/g, "")
@@ -45,7 +50,10 @@ function cleanMarkdown(body) {
     .replace(/<[^>]+>/g, "")
     .replace(/\n[\t ]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
-    .replace(/\u0000(\d+)\u0000/g, (_, index) => codeBlocks[Number(index)])
+    .replace(
+      /\u0000(\d+)\u0000/g,
+      (_, index) => protectedSegments[Number(index)],
+    )
     .trim();
 }
 
