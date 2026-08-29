@@ -51,6 +51,21 @@ test("rejects FidesLayer repository URLs with explicit GitHub ports", () => {
   }
 });
 
+test("rejects FidesLayer repository URLs with trailing-dot GitHub hosts", () => {
+  for (const reference of [
+    "https://github.com./fideslayer/docs-website",
+    "https://www.github.com./fideslayer/docs-website",
+    "git://github.com./fideslayer/docs-website.git",
+    "git@github.com.:fideslayer/docs-website.git",
+    "ssh://git@github.com./fideslayer/docs-website.git",
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /private FidesLayer repository URL/,
+    );
+  }
+});
+
 test("rejects Git-protocol FidesLayer repository URLs", () => {
   assert.throws(
     () =>
