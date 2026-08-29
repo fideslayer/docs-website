@@ -288,6 +288,43 @@ test("preserves Card titles and content in generated Markdown exports", async ()
   }
 });
 
+test("omits HTML comment content from generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "html-comment-export-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: HTML comment export fixture",
+      "description: Verifies HTML comments are not exported.",
+      "---",
+      "",
+      "Visible introduction.",
+      "<!-- Internal note: preserve a > b comparison. -->",
+      "Visible conclusion.",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "html-comment-export-fixture",
+      )?.markdown,
+      "Visible introduction.\n\nVisible conclusion.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects Markdown files that resolve to the same documentation slug", async () => {
   const markdownFixture = join(docsRoot, "duplicate-slug-fixture.md");
   const mdxFixture = join(docsRoot, "duplicate-slug-fixture.mdx");
