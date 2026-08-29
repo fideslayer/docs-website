@@ -39,6 +39,11 @@ async function walk(directory) {
   const files = [];
   for (const entry of entries) {
     const path = join(directory, entry.name);
+    if (entry.isSymbolicLink()) {
+      throw new Error(
+        `Documentation source must not contain symbolic links: ${relative(root, path)}.`,
+      );
+    }
     if (entry.isDirectory()) files.push(...(await walk(path)));
     else if ([".md", ".mdx"].includes(extname(entry.name))) files.push(path);
   }
