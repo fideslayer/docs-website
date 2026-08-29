@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, stat } from "node:fs/promises";
+import { copyFile, lstat, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -18,7 +18,7 @@ function isBlankAsset(asset) {
 }
 
 async function readRegularFile(file, description) {
-  if (!(await stat(file)).isFile()) {
+  if (!(await lstat(file)).isFile()) {
     throw new Error(`${description} must be a regular file at ${file}.`);
   }
   return readFile(file);
