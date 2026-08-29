@@ -25,7 +25,13 @@ function parseFrontmatter(source) {
 }
 
 function cleanMarkdown(body) {
-  return body
+  const codeBlocks = [];
+  const markdown = body.replace(
+    /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[\t ]*$/gm,
+    (codeBlock) => `\u0000${codeBlocks.push(codeBlock) - 1}\u0000`,
+  );
+
+  return markdown
     .replace(/^import .*$/gm, "")
     .replace(/^export .*$/gm, "")
     .replace(/<!--[\s\S]*?-->/g, "")
@@ -39,6 +45,7 @@ function cleanMarkdown(body) {
     .replace(/<[^>]+>/g, "")
     .replace(/\n[\t ]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
+    .replace(/\u0000(\d+)\u0000/g, (_, index) => codeBlocks[Number(index)])
     .trim();
 }
 

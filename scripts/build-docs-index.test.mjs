@@ -325,6 +325,43 @@ test("omits HTML comment content from generated Markdown exports", async () => {
   }
 });
 
+test("preserves angle brackets inside fenced code blocks in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "code-fence-angle-brackets-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Code fence export fixture",
+      "description: Verifies fenced code remains intact.",
+      "---",
+      "",
+      "```tsx",
+      "const node = <Widget value={1} />;",
+      "```",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "code-fence-angle-brackets-fixture",
+      )?.markdown,
+      "```tsx\nconst node = <Widget value={1} />;\n```",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects Markdown files that resolve to the same documentation slug", async () => {
   const markdownFixture = join(docsRoot, "duplicate-slug-fixture.md");
   const mdxFixture = join(docsRoot, "duplicate-slug-fixture.mdx");
