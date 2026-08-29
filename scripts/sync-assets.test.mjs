@@ -61,6 +61,19 @@ test("fails when neither the canonical asset nor fallback exists", async () => {
   });
 });
 
+test("fails when the checked-in fallback is empty", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    await mkdir(join(assetsRoot, "output"), { recursive: true });
+    await writeFile(destination, "");
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Checked-in logo fallback is empty/,
+    );
+  });
+});
+
 test("requires the canonical asset when --required is set", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     await assert.rejects(
