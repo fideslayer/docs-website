@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import {
+  link,
   mkdir,
   mkdtemp,
   readFile,
@@ -162,6 +163,31 @@ test("fails with a portable error when the logo destination is not a regular fil
       runSyncAssets(assetsRoot, { destination }),
       /Logo destination must be a regular file/,
     );
+  });
+});
+
+test("rejects a hard-linked logo destination without rewriting its peer", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    const peer = join(assetsRoot, "outside", "peer.svg");
+
+    await Promise.all([
+      mkdir(join(assetsRoot, "logos"), { recursive: true }),
+      mkdir(join(assetsRoot, "output"), { recursive: true }),
+      mkdir(join(assetsRoot, "outside"), { recursive: true }),
+    ]);
+    await Promise.all([
+      writeFile(source, "<svg>canonical asset</svg>"),
+      writeFile(peer, "<svg>peer asset</svg>"),
+    ]);
+    await link(peer, destination);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Logo destination must not be a hard link/,
+    );
+    assert.equal(await readFile(peer, "utf8"), "<svg>peer asset</svg>");
   });
 });
 

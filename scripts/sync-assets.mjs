@@ -24,9 +24,16 @@ async function readRegularFile(file, description) {
   return readFile(file);
 }
 
-async function readOptionalRegularFile(file, description) {
+async function readOptionalWritableDestination(file) {
   try {
-    return await readRegularFile(file, description);
+    const stats = await lstat(file);
+    if (!stats.isFile()) {
+      throw new Error(`Logo destination must be a regular file at ${file}.`);
+    }
+    if (stats.nlink > 1) {
+      throw new Error(`Logo destination must not be a hard link at ${file}.`);
+    }
+    return readFile(file);
   } catch (error) {
     if (error.code === "ENOENT") return null;
     throw error;
@@ -67,10 +74,7 @@ if (isBlankAsset(canonical)) {
 }
 
 await mkdir(path.dirname(destination), { recursive: true });
-const existingDestination = await readOptionalRegularFile(
-  destination,
-  "Logo destination",
-);
+const existingDestination = await readOptionalWritableDestination(destination);
 if (existingDestination?.equals(canonical)) {
   console.log(
     `Logo asset is already synchronized at ${path.relative(root, destination)}`,
