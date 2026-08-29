@@ -399,6 +399,43 @@ test("preserves angle brackets when a fenced code block uses a longer closing fe
   }
 });
 
+test("preserves angle brackets when a tilde-fenced code block uses a longer closing fence", async () => {
+  const fixture = join(docsRoot, "extended-tilde-code-fence-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Extended tilde code fence export fixture",
+      "description: Verifies tilde-fenced code remains intact.",
+      "---",
+      "",
+      "~~~~tsx",
+      "const node = <Widget value={1} />;",
+      "~~~~~",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "extended-tilde-code-fence-fixture",
+      )?.markdown,
+      "~~~~tsx\nconst node = <Widget value={1} />;\n~~~~~",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves angle brackets inside indented fenced code blocks in generated Markdown exports", async () => {
   const fixture = join(
     docsRoot,
