@@ -216,7 +216,7 @@ test("includes Markdown pages in the generated documentation bundle", async () =
   const fixture = join(docsRoot, "markdown-index-fixture.md");
   await writeFile(
     fixture,
-    "---\ntitle: Markdown index fixture\ndescription: Verifies Markdown export coverage.\n---\n\nFixture body.\n",
+    "---\ntitle: Markdown index fixture\ndescription: Verifies Markdown export coverage.\naudience: integrator\n---\n\nFixture body.\n",
   );
 
   try {
@@ -233,7 +233,7 @@ test("includes Markdown pages in the generated documentation bundle", async () =
         canonicalSlug: "markdown-index-fixture",
         title: "Markdown index fixture",
         description: "Verifies Markdown export coverage.",
-        audience: null,
+        audience: "integrator",
         url: "https://docs.fideslayer.com/markdown-index-fixture/",
         markdown: "Fixture body.",
       },
