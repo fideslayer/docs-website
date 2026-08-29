@@ -43,6 +43,7 @@ async function readRegularFile(file, description) {
 }
 
 async function readOptionalWritableDestination(file) {
+  await ensureRealDirectory(path.dirname(file), "Logo destination directory");
   try {
     const stats = await lstat(file);
     if (!stats.isFile()) {
