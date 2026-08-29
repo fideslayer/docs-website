@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -17,9 +17,16 @@ function isBlankAsset(asset) {
   return asset.toString("utf8").trim().length === 0;
 }
 
+async function readRegularFile(file, description) {
+  if (!(await stat(file)).isFile()) {
+    throw new Error(`${description} must be a regular file at ${file}.`);
+  }
+  return readFile(file);
+}
+
 let canonical;
 try {
-  canonical = await readFile(source);
+  canonical = await readRegularFile(source, "Canonical logo asset");
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
   if (required) {
