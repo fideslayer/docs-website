@@ -45,7 +45,14 @@ async function walk(directory) {
       );
     }
     if (entry.isDirectory()) files.push(...(await walk(path)));
-    else if ([".md", ".mdx"].includes(extname(entry.name))) files.push(path);
+    else if ([".md", ".mdx"].includes(extname(entry.name))) {
+      if (!entry.isFile()) {
+        throw new Error(
+          `Documentation source must be a regular file: ${relative(root, path)}.`,
+        );
+      }
+      files.push(path);
+    }
   }
   return files;
 }

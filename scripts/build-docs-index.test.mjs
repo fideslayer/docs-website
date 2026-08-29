@@ -542,3 +542,22 @@ test("rejects symbolic links in documentation source directories", async () => {
     });
   }
 });
+
+test("rejects non-regular Markdown sources before attempting to read them", async () => {
+  const fixture = join(docsRoot, "special-doc-source-fixture.mdx");
+  await execFileAsync("mkfifo", [fixture]);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must be a regular file: special-doc-source-fixture\.mdx/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
