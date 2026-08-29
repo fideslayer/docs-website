@@ -58,7 +58,10 @@ if (isBlankAsset(canonical)) {
 }
 
 await mkdir(path.dirname(destination), { recursive: true });
-const existingDestination = await readFile(destination).catch((error) => {
+const existingDestination = await readRegularFile(
+  destination,
+  "Existing logo destination",
+).catch((error) => {
   if (error.code === "ENOENT") return null;
   throw error;
 });
