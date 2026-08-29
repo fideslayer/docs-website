@@ -343,6 +343,43 @@ test("preserves Card titles and content in generated Markdown exports", async ()
   }
 });
 
+test("preserves Card titles containing angle brackets in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "card-title-angle-bracket-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Card title angle bracket fixture",
+      "description: Verifies Card titles preserve angle brackets.",
+      "---",
+      "",
+      '<Card title="Review > approve" icon="check">',
+      "  Card body.",
+      "</Card>",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "card-title-angle-bracket-fixture",
+      )?.markdown,
+      "## Review > approve\n\nCard body.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("omits HTML comment content from generated Markdown exports", async () => {
   const fixture = join(docsRoot, "html-comment-export-fixture.mdx");
   await writeFile(
