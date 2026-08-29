@@ -174,6 +174,7 @@ test("uses SOURCE_DATE_EPOCH for reproducible documentation bundles", async () =
 
 test("rejects invalid SOURCE_DATE_EPOCH values with a clear error", async () => {
   for (const sourceDateEpoch of [
+    "",
     "not-a-timestamp",
     "1.5",
     "0x10",
