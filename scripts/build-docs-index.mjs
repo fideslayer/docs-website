@@ -6,6 +6,7 @@ import { validatePublicContent } from "./public-content-policy.mjs";
 const root = fileURLToPath(new URL("../src/content/docs/", import.meta.url));
 const output = fileURLToPath(new URL("../public/", import.meta.url));
 const localeDirectories = new Map([["he", "he"]]);
+const documentationSlugPattern = /^(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/;
 
 function parseFrontmatter(source) {
   const normalizedSource = source
@@ -67,6 +68,11 @@ for (const file of (await walk(root)).sort()) {
   const slug = relativePath
     .replace(/\.(?:md|mdx)$/, "")
     .replace(/(?:^|\/)index$/, "");
+  if (!documentationSlugPattern.test(slug)) {
+    throw new Error(
+      `Documentation path must resolve to a URL-safe slug: ${relativePath}.`,
+    );
+  }
   const existingFile = documentFilesBySlug.get(slug);
   if (existingFile) {
     throw new Error(

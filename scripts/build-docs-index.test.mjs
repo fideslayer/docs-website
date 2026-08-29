@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import {
   mkdir,
-  mkdtemp,
   readdir,
   readFile,
   rm,
@@ -10,7 +9,7 @@ import {
   symlink,
   writeFile,
 } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import test from "node:test";
@@ -251,6 +250,25 @@ test("rejects Markdown files that resolve to the same documentation slug", async
   }
 });
 
+test("rejects Markdown paths that would generate non-URL-safe slugs", async () => {
+  const fixture = join(docsRoot, "invalid_slug_fixture.mdx");
+  await writeFile(fixture, "Fixture body.\n");
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation path must resolve to a URL-safe slug: invalid_slug_fixture\.mdx/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("parses UTF-8 BOM frontmatter in generated Markdown exports", async () => {
   const fixture = join(docsRoot, "utf8-bom-frontmatter-fixture.md");
   await writeFile(
@@ -481,11 +499,10 @@ test("assigns localized nested indexes their canonical documentation slug", asyn
     },
   );
   await mkdir(localeDirectory, { recursive: true });
-  const fixtureDirectory = await mkdtemp(
-    join(localeDirectory, "localized-index-fixture-"),
-  );
+  const fixtureSlug = "localized-index-fixture";
+  const fixtureDirectory = join(localeDirectory, fixtureSlug);
+  await mkdir(fixtureDirectory);
   const fixture = join(fixtureDirectory, "index.mdx");
-  const fixtureSlug = basename(fixtureDirectory);
   await writeFile(
     fixture,
     "---\ntitle: Hebrew nested index fixture\ndescription: Verifies localized nested index metadata.\n---\n\nFixture body.\n",
