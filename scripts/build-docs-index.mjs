@@ -44,7 +44,7 @@ function cleanMarkdown(body) {
     )
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(
-      /<Card\b(?=[^>]*\btitle=["']([^"']+)["'])[^>]*>\s*([\s\S]*?)\s*<\/Card>/g,
+      /<Card\b(?=(?:[^>"']+|"[^"]*"|'[^']*')*\btitle=["']([^"']+)["'])(?:[^>"']+|"[^"]*"|'[^']*')*>\s*([\s\S]*?)\s*<\/Card>/g,
       (_, title, content) =>
         `\n\n## ${title}\n\n${content.replace(/^ {4}/gm, "").trim()}\n\n`,
     )
