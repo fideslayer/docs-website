@@ -487,6 +487,43 @@ test("preserves escaped backticks without consuming later inline code in generat
   }
 });
 
+test("preserves inline code when its delimiters follow even backslash runs", async () => {
+  const fixture = join(docsRoot, "even-backslash-inline-code-fixture.mdx");
+  const evenBackslashes = "\\".repeat(2);
+  const inlineCode = `${evenBackslashes}\`<Widget value={1} />${evenBackslashes}\``;
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Even backslash inline code export fixture",
+      "description: Verifies even backslashes do not hide inline code.",
+      "---",
+      "",
+      `Use ${inlineCode} exactly.`,
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "even-backslash-inline-code-fixture",
+      )?.markdown,
+      `Use ${inlineCode} exactly.`,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves angle brackets when a fenced code block uses a longer closing fence", async () => {
   const fixture = join(docsRoot, "extended-closing-code-fence-fixture.mdx");
   await writeFile(

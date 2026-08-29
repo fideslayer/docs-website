@@ -31,7 +31,7 @@ function cleanMarkdown(body) {
     (codeBlock) => `\u0000${protectedSegments.push(codeBlock) - 1}\u0000`,
   );
   const protectedInlineCode = markdown.replace(
-    /(?<!\\)(?<delimiter>`+)[\s\S]*?(?<!\\)\k<delimiter>/g,
+    /(?<!\\)(?<prefix>(?:\\\\)*)(?<delimiter>`+)[\s\S]*?(?<!\\)(?:\\\\)*\k<delimiter>/g,
     (inlineCodeSpan) =>
       `\u0000${protectedSegments.push(inlineCodeSpan) - 1}\u0000`,
   );
