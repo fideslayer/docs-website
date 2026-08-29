@@ -44,9 +44,14 @@ function cleanMarkdown(body) {
     )
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(
-      /<Card\b(?=(?:[^>"']+|"[^"]*"|'[^']*')*\btitle=(?:["']([^"']+)["']|\{["']([^"']+)["']\}))(?:[^>"']+|"[^"]*"|'[^']*')*>\s*([\s\S]*?)\s*<\/Card>/g,
-      (_, quotedTitle, staticExpressionTitle, content) => {
-        const title = quotedTitle || staticExpressionTitle;
+      /<Card\b(?=(?:[^>"']+|"[^"]*"|'[^']*')*\btitle=(?:["']([^"']+)["']|\{["']([^"']+)["']\}|\{\u0000(\d+)\u0000\}))(?:[^>"']+|"[^"]*"|'[^']*')*>\s*([\s\S]*?)\s*<\/Card>/g,
+      (_, quotedTitle, staticExpressionTitle, staticTemplateIndex, content) => {
+        const staticTemplateTitle =
+          staticTemplateIndex === undefined
+            ? undefined
+            : protectedSegments[Number(staticTemplateIndex)].slice(1, -1);
+        const title =
+          quotedTitle || staticExpressionTitle || staticTemplateTitle;
         return `\n\n## ${title}\n\n${content.replace(/^ {4}/gm, "").trim()}\n\n`;
       },
     )
