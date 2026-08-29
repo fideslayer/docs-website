@@ -82,11 +82,12 @@ const orderedDocuments = documents.toSorted((first, second) =>
   first.slug < second.slug ? -1 : Number(first.slug > second.slug),
 );
 
+const hasSourceDateEpoch = Object.hasOwn(process.env, "SOURCE_DATE_EPOCH");
 const sourceDateEpoch = process.env.SOURCE_DATE_EPOCH;
-const sourceDateSeconds = sourceDateEpoch ? Number(sourceDateEpoch) : null;
+const sourceDateSeconds = hasSourceDateEpoch ? Number(sourceDateEpoch) : null;
 const sourceDateMilliseconds = sourceDateSeconds * 1_000;
 if (
-  sourceDateEpoch &&
+  hasSourceDateEpoch &&
   (!/^\d+$/.test(sourceDateEpoch) ||
     !Number.isInteger(sourceDateSeconds) ||
     !Number.isFinite(sourceDateMilliseconds) ||
@@ -96,7 +97,7 @@ if (
     "SOURCE_DATE_EPOCH must be a valid Unix timestamp in seconds.",
   );
 }
-const generatedAt = sourceDateEpoch
+const generatedAt = hasSourceDateEpoch
   ? new Date(sourceDateMilliseconds).toISOString()
   : new Date().toISOString();
 
