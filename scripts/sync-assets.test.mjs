@@ -61,11 +61,11 @@ test("fails when neither the canonical asset nor fallback exists", async () => {
   });
 });
 
-test("fails when the checked-in fallback is empty", async () => {
+test("fails when the checked-in fallback is blank", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
     await mkdir(join(assetsRoot, "output"), { recursive: true });
-    await writeFile(destination, "");
+    await writeFile(destination, " \n\t ");
 
     await assert.rejects(
       runSyncAssets(assetsRoot, { destination }),
@@ -93,12 +93,12 @@ test("fails instead of masking an unreadable canonical asset", async () => {
   });
 });
 
-test("fails when the canonical asset is empty", async () => {
+test("fails when the canonical asset is blank", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
 
     await mkdir(join(assetsRoot, "logos"), { recursive: true });
-    await writeFile(source, "");
+    await writeFile(source, " \n\t ");
 
     await assert.rejects(
       runSyncAssets(assetsRoot),

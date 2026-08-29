@@ -13,6 +13,10 @@ const destination = process.env.ASSETS_DESTINATION
   : path.join(root, "src", "assets", "fideslayer-mark.svg");
 const required = process.argv.includes("--required");
 
+function isBlankAsset(asset) {
+  return asset.toString("utf8").trim().length === 0;
+}
+
 let canonical;
 try {
   canonical = await readFile(source);
@@ -32,7 +36,7 @@ try {
       `Checked-in logo fallback is unavailable at ${destination}: ${fallbackError.message}`,
     );
   }
-  if (fallback.length === 0) {
+  if (isBlankAsset(fallback)) {
     throw new Error(`Checked-in logo fallback is empty at ${destination}.`);
   }
 
@@ -42,7 +46,7 @@ try {
   process.exit(0);
 }
 
-if (canonical.length === 0) {
+if (isBlankAsset(canonical)) {
   throw new Error(`Canonical logo asset is empty at ${source}.`);
 }
 
