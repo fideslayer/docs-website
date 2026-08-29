@@ -140,7 +140,7 @@ test("generates one complete, unique docs-index entry for every Markdown page", 
     assert.match(document.title, /\S/);
     assert.match(document.description, /\S/);
     assert.match(document.markdown, /\S/);
-    assert.doesNotMatch(document.markdown, /^(?:---|import\s|export\s)/m);
+    assert.doesNotMatch(document.markdown, /^---/m);
     assert.match(
       summary,
       new RegExp(
@@ -253,6 +253,45 @@ test("includes Markdown pages in the generated documentation bundle", async () =
         url: "https://docs.fideslayer.com/markdown-index-fixture/",
         markdown: "Fixture body.",
       },
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("preserves prose beginning with import or export while omitting MDX modules", async () => {
+  const fixture = join(docsRoot, "import-export-prose-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Import and export prose fixture",
+      "description: Verifies prose is not treated as an MDX module.",
+      "---",
+      "",
+      'import { Card } from "@astrojs/starlight/components";',
+      'export const pageType = "fixture";',
+      "",
+      "import reports into your workspace.",
+      "export reports after review.",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "import-export-prose-fixture",
+      )?.markdown,
+      "import reports into your workspace.\nexport reports after review.",
     );
   } finally {
     await rm(fixture, { force: true });

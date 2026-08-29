@@ -37,8 +37,11 @@ function cleanMarkdown(body) {
   );
 
   return protectedInlineCode
-    .replace(/^import .*$/gm, "")
-    .replace(/^export .*$/gm, "")
+    .replace(/^import\s+(?:(?:[^\n]+\s+from\s+)?["'][^"']+["'])\s*;?\s*$/gm, "")
+    .replace(
+      /^export\s+(?:(?:\*|\{[^}\n]*\})\s+from\s+["'][^"']+["']|(?:default\s+)?(?:async\s+)?(?:const|let|var|function|class)\b.*)$/gm,
+      "",
+    )
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(
       /<Card\b(?=[^>]*\btitle=["']([^"']+)["'])[^>]*>\s*([\s\S]*?)\s*<\/Card>/g,
