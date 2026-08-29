@@ -41,11 +41,19 @@ async function readOptionalWritableDestination(file) {
 }
 
 async function ensureWritableDestinationDirectory(directory) {
-  await mkdir(directory, { recursive: true });
-  if (!(await lstat(directory)).isDirectory()) {
-    throw new Error(
-      `Logo destination directory must be a real directory at ${directory}.`,
-    );
+  const { root } = path.parse(directory);
+  let currentDirectory = root;
+  for (const segment of directory.slice(root.length).split(path.sep)) {
+    if (!segment) continue;
+    currentDirectory = path.join(currentDirectory, segment);
+    await mkdir(currentDirectory).catch((error) => {
+      if (error.code !== "EEXIST") throw error;
+    });
+    if (!(await lstat(currentDirectory)).isDirectory()) {
+      throw new Error(
+        `Logo destination directory must be a real directory at ${currentDirectory}.`,
+      );
+    }
   }
 }
 

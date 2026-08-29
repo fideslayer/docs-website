@@ -5,12 +5,13 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  realpath,
   rm,
   symlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import test from "node:test";
@@ -28,7 +29,14 @@ async function withTemporaryAssets(callback) {
   }
 }
 
-function runSyncAssets(assetsRoot, { destination, required = false } = {}) {
+async function runSyncAssets(
+  assetsRoot,
+  { destination, required = false } = {},
+) {
+  const resolvedAssetsRoot = await realpath(assetsRoot);
+  const resolvedDestination = destination
+    ? join(resolvedAssetsRoot, relative(assetsRoot, destination))
+    : undefined;
   return execFileAsync(
     process.execPath,
     [script, ...(required ? ["--required"] : [])],
@@ -36,8 +44,10 @@ function runSyncAssets(assetsRoot, { destination, required = false } = {}) {
       cwd: root,
       env: {
         ...process.env,
-        ...(destination ? { ASSETS_DESTINATION: destination } : {}),
-        ASSETS_REPO_DIR: assetsRoot,
+        ...(resolvedDestination
+          ? { ASSETS_DESTINATION: resolvedDestination }
+          : {}),
+        ASSETS_REPO_DIR: resolvedAssetsRoot,
       },
     },
   );
@@ -239,6 +249,43 @@ test("rejects a symlinked logo destination without following it", async () => {
       /Logo destination must be a regular file/,
     );
     assert.equal(await readFile(target, "utf8"), "<svg>outside asset</svg>");
+  });
+});
+
+test("rejects a nested symlinked logo destination parent without following it", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(
+      assetsRoot,
+      "output",
+      "nested",
+      "fideslayer-mark.svg",
+    );
+    const outsideDestination = join(
+      assetsRoot,
+      "outside",
+      "nested",
+      "fideslayer-mark.svg",
+    );
+
+    await Promise.all([
+      mkdir(join(assetsRoot, "logos"), { recursive: true }),
+      mkdir(join(assetsRoot, "output"), { recursive: true }),
+      mkdir(join(assetsRoot, "outside"), { recursive: true }),
+    ]);
+    await Promise.all([
+      writeFile(source, "<svg>canonical asset</svg>"),
+      symlink(
+        join(assetsRoot, "outside"),
+        join(assetsRoot, "output", "nested"),
+      ),
+    ]);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Logo destination directory must be a real directory/,
+    );
+    await assert.rejects(readFile(outsideDestination, "utf8"), /ENOENT/);
   });
 });
 
