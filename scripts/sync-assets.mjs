@@ -40,6 +40,15 @@ async function readOptionalWritableDestination(file) {
   }
 }
 
+async function ensureWritableDestinationDirectory(directory) {
+  await mkdir(directory, { recursive: true });
+  if (!(await lstat(directory)).isDirectory()) {
+    throw new Error(
+      `Logo destination directory must be a real directory at ${directory}.`,
+    );
+  }
+}
+
 let canonical;
 try {
   canonical = await readRegularFile(source, "Canonical logo asset");
@@ -73,7 +82,7 @@ if (isBlankAsset(canonical)) {
   throw new Error(`Canonical logo asset is empty at ${source}.`);
 }
 
-await mkdir(path.dirname(destination), { recursive: true });
+await ensureWritableDestinationDirectory(path.dirname(destination));
 const existingDestination = await readOptionalWritableDestination(destination);
 if (existingDestination?.equals(canonical)) {
   console.log(
