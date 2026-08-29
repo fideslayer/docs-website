@@ -88,6 +88,18 @@ test("rejects character-escaped FidesLayer repository references", () => {
   }
 });
 
+test("rejects zero-padded character-escaped repository references", () => {
+  for (const reference of [
+    "fidesl&#000097yer&#000047docs-website",
+    "fidesl&#x000061yer&#x00002fdocs-website",
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /FidesLayer repository name/,
+    );
+  }
+});
+
 test("rejects percent-escaped FidesLayer repository references", () => {
   for (const escapedSlash of ["%2F", "%2f"]) {
     assert.throws(
