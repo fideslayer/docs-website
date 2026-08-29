@@ -172,6 +172,22 @@ test("uses SOURCE_DATE_EPOCH for reproducible documentation bundles", async () =
   }
 });
 
+test("supports pre-epoch SOURCE_DATE_EPOCH timestamps", async () => {
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+      env: { ...process.env, SOURCE_DATE_EPOCH: "-1" },
+    });
+
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+    assert.equal(bundle.generatedAt, "1969-12-31T23:59:59.000Z");
+  } finally {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects invalid SOURCE_DATE_EPOCH values with a clear error", async () => {
   for (const sourceDateEpoch of [
     "",
