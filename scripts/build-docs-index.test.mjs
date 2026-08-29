@@ -397,6 +397,41 @@ test("preserves angle brackets in inline code in generated Markdown exports", as
   }
 });
 
+test("preserves escaped backticks without consuming later inline code in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "escaped-inline-backticks-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Escaped inline backticks export fixture",
+      "description: Verifies escaped backticks do not consume inline code.",
+      "---",
+      "",
+      "Use \\`<literal /> and real `<Widget value={1} />` markup.",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "escaped-inline-backticks-fixture",
+      )?.markdown,
+      "Use \\` and real `<Widget value={1} />` markup.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves angle brackets when a fenced code block uses a longer closing fence", async () => {
   const fixture = join(docsRoot, "extended-closing-code-fence-fixture.mdx");
   await writeFile(
