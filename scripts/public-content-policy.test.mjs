@@ -130,8 +130,8 @@ test("rejects percent-escaped FidesLayer repository references", () => {
 
 test("rejects backslash-separated FidesLayer repository references", () => {
   for (const reference of [
-    "fideslayer\\docs-website",
-    "https://github.com\\fideslayer\\docs-website",
+    String.raw`fideslayer\docs-website`,
+    String.raw`https://github.com\fideslayer\docs-website`,
   ]) {
     assert.throws(
       () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
@@ -172,7 +172,7 @@ test("rejects nested HTML-entity repository references", () => {
     "fidesl&#38;#97;yer/docs-website",
   ]) {
     assert.throws(
-      () => validatePublicContent("See " + reference + ".", "guide.mdx"),
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
       /FidesLayer repository name/,
     );
   }
