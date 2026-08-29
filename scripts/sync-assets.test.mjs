@@ -210,6 +210,28 @@ test("synchronizes an available canonical asset", async () => {
   });
 });
 
+test("creates missing destination parent directories for an available canonical asset", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(
+      assetsRoot,
+      "output",
+      "nested",
+      "fideslayer-mark.svg",
+    );
+
+    await mkdir(join(assetsRoot, "logos"), { recursive: true });
+    await writeFile(source, "<svg>canonical asset</svg>");
+
+    await runSyncAssets(assetsRoot, { destination });
+
+    assert.equal(
+      await readFile(destination, "utf8"),
+      "<svg>canonical asset</svg>",
+    );
+  });
+});
+
 test("fails with a portable error when the logo destination is not a regular file", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
