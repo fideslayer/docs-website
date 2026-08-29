@@ -27,7 +27,7 @@ function parseFrontmatter(source) {
 function cleanMarkdown(body) {
   const codeBlocks = [];
   const markdown = body.replace(
-    /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[\t ]*$/gm,
+    /^ {0,3}(?<fence>(?<marker>`|~)\k<marker>{2,})[^\n]*\n[\s\S]*?^ {0,3}\k<fence>\k<marker>*[\t ]*$/gm,
     (codeBlock) => `\u0000${codeBlocks.push(codeBlock) - 1}\u0000`,
   );
 
