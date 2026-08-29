@@ -24,6 +24,7 @@ pnpm run build
 pnpm run test:wcag
 pnpm run screenshots:update
 pnpm run screenshots:test
+git diff --check
 ```
 
 When you intentionally update a screenshot baseline, run `pnpm run screenshots:update` and review the resulting diff before committing it.
