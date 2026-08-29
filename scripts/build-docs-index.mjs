@@ -28,9 +28,15 @@ function cleanMarkdown(body) {
   return body
     .replace(/^import .*$/gm, "")
     .replace(/^export .*$/gm, "")
+    .replace(
+      /<Card\b(?=[^>]*\btitle=["']([^"']+)["'])[^>]*>\s*([\s\S]*?)\s*<\/Card>/g,
+      (_, title, content) =>
+        `\n\n## ${title}\n\n${content.replace(/^ {4}/gm, "").trim()}\n\n`,
+    )
     .replace(/<Card(?:Grid)?[^>]*>/g, "")
     .replace(/<\/Card(?:Grid)?>/g, "")
     .replace(/<[^>]+>/g, "")
+    .replace(/\n[\t ]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

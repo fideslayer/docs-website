@@ -224,6 +224,48 @@ test("includes Markdown pages in the generated documentation bundle", async () =
   }
 });
 
+test("preserves Card titles and content in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "card-export-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Card export fixture",
+      "description: Verifies Card export coverage.",
+      "---",
+      "",
+      "<CardGrid>",
+      '  <Card title="First card" icon="puzzle">',
+      "    First card body.",
+      "  </Card>",
+      '  <Card icon="rocket" title="Second card">',
+      "    Second card body continues on the next line.",
+      "    It must not keep Card indentation.",
+      "  </Card>",
+      "</CardGrid>",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(({ slug }) => slug === "card-export-fixture")
+        ?.markdown,
+      "## First card\n\nFirst card body.\n\n## Second card\n\nSecond card body continues on the next line.\nIt must not keep Card indentation.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects Markdown files that resolve to the same documentation slug", async () => {
   const markdownFixture = join(docsRoot, "duplicate-slug-fixture.md");
   const mdxFixture = join(docsRoot, "duplicate-slug-fixture.mdx");
