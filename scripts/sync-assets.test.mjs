@@ -93,6 +93,20 @@ test("fails instead of masking an unreadable canonical asset", async () => {
   });
 });
 
+test("fails when the canonical asset is empty", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+
+    await mkdir(join(assetsRoot, "logos"), { recursive: true });
+    await writeFile(source, "");
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot),
+      /Canonical logo asset is empty/,
+    );
+  });
+});
+
 test("synchronizes an available canonical asset", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
