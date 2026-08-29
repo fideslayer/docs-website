@@ -28,6 +28,7 @@ function cleanMarkdown(body) {
   return body
     .replace(/^import .*$/gm, "")
     .replace(/^export .*$/gm, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
     .replace(
       /<Card\b(?=[^>]*\btitle=["']([^"']+)["'])[^>]*>\s*([\s\S]*?)\s*<\/Card>/g,
       (_, title, content) =>
