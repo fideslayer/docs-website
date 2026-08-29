@@ -24,6 +24,15 @@ async function readRegularFile(file, description) {
   return readFile(file);
 }
 
+async function readOptionalRegularFile(file, description) {
+  try {
+    return await readRegularFile(file, description);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
 let canonical;
 try {
   canonical = await readRegularFile(source, "Canonical logo asset");
@@ -58,10 +67,10 @@ if (isBlankAsset(canonical)) {
 }
 
 await mkdir(path.dirname(destination), { recursive: true });
-const existingDestination = await readFile(destination).catch((error) => {
-  if (error.code === "ENOENT") return null;
-  throw error;
-});
+const existingDestination = await readOptionalRegularFile(
+  destination,
+  "Logo destination",
+);
 if (existingDestination?.equals(canonical)) {
   console.log(
     `Logo asset is already synchronized at ${path.relative(root, destination)}`,

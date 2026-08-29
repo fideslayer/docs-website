@@ -140,6 +140,24 @@ test("synchronizes an available canonical asset", async () => {
   });
 });
 
+test("fails with a portable error when the logo destination is not a regular file", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+
+    await mkdir(join(assetsRoot, "logos"), { recursive: true });
+    await Promise.all([
+      writeFile(source, "<svg>canonical asset</svg>"),
+      mkdir(destination, { recursive: true }),
+    ]);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Logo destination must be a regular file/,
+    );
+  });
+});
+
 test("does not rewrite a synchronized canonical asset", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
