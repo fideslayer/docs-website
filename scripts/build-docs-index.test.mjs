@@ -190,6 +190,28 @@ test("rejects invalid SOURCE_DATE_EPOCH values with a clear error", async () => 
   }
 });
 
+test("rejects Markdown pages with no exportable content", async () => {
+  const fixture = join(docsRoot, "empty-markdown-body-fixture.md");
+  await writeFile(
+    fixture,
+    "---\ntitle: Empty Markdown body fixture\ndescription: Verifies empty body rejection.\n---\n\n \t\n",
+  );
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must contain exportable Markdown: empty-markdown-body-fixture\.md/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("includes Markdown pages in the generated documentation bundle", async () => {
   const fixture = join(docsRoot, "markdown-index-fixture.md");
   await writeFile(

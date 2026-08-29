@@ -90,6 +90,12 @@ for (const file of (await walk(root)).sort()) {
   const locale = localeDirectories.get(firstSegment) || "en";
   const canonicalSlug = locale === "en" ? slug : rest.join("/");
   const url = slug ? `/${slug}/` : "/";
+  const markdown = cleanMarkdown(body);
+  if (!markdown) {
+    throw new Error(
+      `Documentation source must contain exportable Markdown: ${relativePath}.`,
+    );
+  }
   documents.push({
     slug: slug || "index",
     locale,
@@ -98,7 +104,7 @@ for (const file of (await walk(root)).sort()) {
     description: metadata.description || "",
     audience: metadata.audience || null,
     url: `https://docs.fideslayer.com${url}`,
-    markdown: cleanMarkdown(body),
+    markdown,
   });
 }
 
