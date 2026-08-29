@@ -83,13 +83,16 @@ test("requires the canonical asset when --required is set", async () => {
   });
 });
 
-test("fails instead of masking an unreadable canonical asset", async () => {
+test("fails with a portable error when the canonical asset is not a regular file", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     await mkdir(join(assetsRoot, "logos", "fideslayer-placeholder.svg"), {
       recursive: true,
     });
 
-    await assert.rejects(runSyncAssets(assetsRoot), /EISDIR/);
+    await assert.rejects(
+      runSyncAssets(assetsRoot),
+      /Canonical logo asset must be a regular file/,
+    );
   });
 });
 
