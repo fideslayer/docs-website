@@ -7,6 +7,7 @@ import {
   readFile,
   rm,
   rmdir,
+  symlink,
   writeFile,
 } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -512,6 +513,30 @@ test("assigns localized nested indexes their canonical documentation slug", asyn
   } finally {
     await rm(fixtureDirectory, { force: true, recursive: true });
     if (!localeDirectoryWasPresent) await rmdir(localeDirectory);
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("rejects symbolic links in documentation source directories", async () => {
+  const target = join(root, "symlinked-doc-source-target.mdx");
+  const fixture = join(docsRoot, "symlinked-doc-source-fixture.mdx");
+  await writeFile(target, "Outside documentation source.\n");
+  await symlink(target, fixture);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must not contain symbolic links/,
+    );
+  } finally {
+    await Promise.all([
+      rm(fixture, { force: true }),
+      rm(target, { force: true }),
+    ]);
     await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
       cwd: root,
     });
