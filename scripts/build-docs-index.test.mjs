@@ -2,13 +2,16 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import {
   mkdir,
+  mkdtemp,
   readdir,
   readFile,
+  rename,
   rm,
   rmdir,
   symlink,
   writeFile,
 } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -19,6 +22,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const docsRoot = fileURLToPath(
   new URL("../src/content/docs/", import.meta.url),
 );
+const output = join(root, "public");
 const docsIndex = fileURLToPath(
   new URL("../public/docs-index.json", import.meta.url),
 );
@@ -153,6 +157,36 @@ test("generates one complete, unique docs-index entry for every Markdown page", 
         `Source: ${document.url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
       ),
     );
+  }
+});
+
+test("rejects a symlinked generated documentation output directory", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-output-"),
+  );
+  const outputBackup = join(temporaryRoot, "public");
+  const redirectedOutput = join(temporaryRoot, "redirected");
+
+  await mkdir(output, { recursive: true });
+  await rename(output, outputBackup);
+  await mkdir(redirectedOutput);
+  await symlink(redirectedOutput, output);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Generated documentation output must be a real directory/,
+    );
+    assert.deepEqual(await readdir(redirectedOutput), []);
+  } finally {
+    await rm(output, { force: true, recursive: true });
+    await rename(outputBackup, output);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
   }
 });
 

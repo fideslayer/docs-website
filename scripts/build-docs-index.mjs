@@ -1,10 +1,10 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validatePublicContent } from "./public-content-policy.mjs";
 
 const root = fileURLToPath(new URL("../src/content/docs/", import.meta.url));
-const output = fileURLToPath(new URL("../public/", import.meta.url));
+const output = fileURLToPath(new URL("../public", import.meta.url));
 const localeDirectories = new Map([["he", "he"]]);
 const documentationSlugPattern = /^(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/;
 
@@ -82,6 +82,15 @@ function cleanMarkdown(body) {
       (_, index) => protectedSegments[Number(index)],
     )
     .trim();
+}
+
+async function ensureGeneratedOutputDirectory(directory) {
+  await mkdir(directory, { recursive: true });
+  if (!(await lstat(directory)).isDirectory()) {
+    throw new Error(
+      `Generated documentation output must be a real directory: ${directory}.`,
+    );
+  }
 }
 
 async function walk(directory) {
@@ -181,7 +190,7 @@ const bundle = {
   documents: orderedDocuments,
 };
 
-await mkdir(output, { recursive: true });
+await ensureGeneratedOutputDirectory(output);
 await writeFile(
   join(output, "docs-index.json"),
   `${JSON.stringify(bundle, null, 2)}\n`,
