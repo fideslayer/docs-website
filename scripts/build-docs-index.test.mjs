@@ -190,6 +190,40 @@ test("rejects a symlinked generated documentation output directory", async () =>
   }
 });
 
+test("rejects a symlinked generated documentation output file", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-output-file-symlink-"),
+  );
+  const outputBackup = join(temporaryRoot, "public");
+  const redirectedOutput = join(temporaryRoot, "redirected-docs-index.json");
+
+  await mkdir(output, { recursive: true });
+  await rename(output, outputBackup);
+  await mkdir(output);
+  await writeFile(redirectedOutput, "outside generated output\n");
+  await symlink(redirectedOutput, docsIndex);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Generated documentation output must be an unlinked regular file: docs-index\.json/,
+    );
+    assert.equal(
+      await readFile(redirectedOutput, "utf8"),
+      "outside generated output\n",
+    );
+  } finally {
+    await rm(output, { force: true, recursive: true });
+    await rename(outputBackup, output);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects a regular file at the generated documentation output path", async () => {
   const temporaryRoot = await mkdtemp(
     join(tmpdir(), "fideslayer-docs-output-file-"),
