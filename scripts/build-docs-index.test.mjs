@@ -870,6 +870,42 @@ test("preserves angle brackets inside fenced code blocks in generated Markdown e
   }
 });
 
+test("preserves unterminated fenced code blocks in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "unterminated-code-fence-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Unterminated code fence export fixture",
+      "description: Verifies an unterminated fenced code block remains intact.",
+      "---",
+      "",
+      "```tsx",
+      "const node = <Widget value={1} />;",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "unterminated-code-fence-fixture",
+      )?.markdown,
+      "```tsx\nconst node = <Widget value={1} />;",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves angle brackets in inline code in generated Markdown exports", async () => {
   const fixture = join(docsRoot, "inline-code-angle-brackets-fixture.mdx");
   await writeFile(

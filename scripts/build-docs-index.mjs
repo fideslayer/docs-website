@@ -45,7 +45,7 @@ function parseFrontmatter(source) {
 function cleanMarkdown(body) {
   const protectedSegments = [];
   const markdown = body.replace(
-    /^ {0,3}(?<fence>(?<marker>`|~)\k<marker>{2,})[^\n]*\n[\s\S]*?^ {0,3}\k<fence>\k<marker>*[\t ]*$/gm,
+    /^ {0,3}(?<fence>(?<marker>`|~)\k<marker>{2,})[^\n]*(?:\n[\s\S]*?^ {0,3}\k<fence>\k<marker>*[\t ]*$|[\s\S]*$(?![\s\S]))/gm,
     (codeBlock) => `\u0000${protectedSegments.push(codeBlock) - 1}\u0000`,
   );
   const protectedInlineCode = markdown.replace(
