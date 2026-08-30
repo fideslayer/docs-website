@@ -7,7 +7,9 @@ import {
   readFile,
   realpath,
   rm,
+  stat,
   symlink,
+  utimes,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -426,6 +428,7 @@ test("does not rewrite a synchronized canonical asset", async () => {
     const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
     const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
     const canonicalAsset = "<svg>canonical asset</svg>";
+    const expectedTimestamp = new Date("2001-01-01T00:00:00.000Z");
 
     await mkdir(join(assetsRoot, "logos"), { recursive: true });
     await mkdir(join(assetsRoot, "output"), { recursive: true });
@@ -433,10 +436,16 @@ test("does not rewrite a synchronized canonical asset", async () => {
       writeFile(source, canonicalAsset),
       writeFile(destination, canonicalAsset),
     ]);
+    await utimes(destination, expectedTimestamp, expectedTimestamp);
 
     const { stdout } = await runSyncAssets(assetsRoot, { destination });
 
     assert.match(stdout, /Logo asset is already synchronized/);
     assert.equal(await readFile(destination, "utf8"), canonicalAsset);
+    assert.equal(
+      (await stat(destination)).mtime.toISOString(),
+      expectedTimestamp.toISOString(),
+      "a synchronized destination must not be rewritten",
+    );
   });
 });
