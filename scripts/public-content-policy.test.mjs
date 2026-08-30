@@ -8,6 +8,7 @@ test("rejects every qualified FidesLayer repository reference", () => {
     "fideslayer/.github",
     "fideslayer/.centy",
     "fideslayer/moadim",
+    "fideslayer/arbitrary-private-repository",
   ]) {
     assert.throws(
       () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
