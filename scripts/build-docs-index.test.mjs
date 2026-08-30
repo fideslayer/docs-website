@@ -228,6 +228,36 @@ test("rejects Markdown pages with no exportable content", async () => {
   }
 });
 
+test("rejects Markdown pages whose only body content is an HTML comment", async () => {
+  const fixture = join(docsRoot, "comment-only-markdown-body-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Comment-only Markdown body fixture",
+      "description: Verifies comment-only body rejection.",
+      "---",
+      "",
+      "<!-- This must not become exported documentation. -->",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must contain exportable Markdown: comment-only-markdown-body-fixture\.mdx/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("includes Markdown pages in the generated documentation bundle", async () => {
   const fixture = join(docsRoot, "markdown-index-fixture.md");
   await writeFile(
