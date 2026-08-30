@@ -1481,6 +1481,32 @@ test("rejects symbolic links that look like Markdown sources", async () => {
   }
 });
 
+test("rejects symbolic links regardless of their file extension", async () => {
+  const targetDirectory = join(root, "symlinked-non-markdown-source-target");
+  const target = join(targetDirectory, "outside.txt");
+  const fixture = join(docsRoot, "symlinked-non-markdown-source-fixture.txt");
+  await mkdir(targetDirectory);
+  await writeFile(target, "Outside documentation source.\n");
+  await symlink(target, fixture);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must not contain symbolic links: symlinked-non-markdown-source-fixture\.txt/,
+    );
+  } finally {
+    await Promise.all([
+      rm(fixture, { force: true }),
+      rm(targetDirectory, { force: true, recursive: true }),
+    ]);
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects non-regular Markdown sources before attempting to read them", async () => {
   const fixture = join(docsRoot, "special-doc-source-fixture.mdx");
   await execFileAsync("mkfifo", [fixture]);
