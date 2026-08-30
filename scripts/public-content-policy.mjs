@@ -5,24 +5,25 @@ const unresolvedEncodingPattern =
 export const forbiddenPublicReferences = [
   {
     pattern:
-      /https?:\/\/(?:www\.)?github\.com\.?(?::\d+)?\/fideslayer\/[\w.-]+/i,
-    reason: "private FidesLayer repository URL",
-  },
-  {
-    pattern: /git:\/\/(?:www\.)?github\.com\.?(?::\d+)?\/fideslayer\/[\w.-]+/i,
-    reason: "private FidesLayer repository URL",
-  },
-  {
-    pattern: /(?:[^@\s]+@)?github\.com\.?:fideslayer\/[\w.-]+/i,
+      /https?:\/\/(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
     pattern:
-      /ssh:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/fideslayer\/[\w.-]+/i,
+      /git:\/\/(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
-    pattern: /\bfideslayer\/[\w.-]+\b/i,
+    pattern: /(?:[^@\s]+@)?github\.com\.?:fideslayer\/+[\w.-]+/i,
+    reason: "private FidesLayer repository URL",
+  },
+  {
+    pattern:
+      /ssh:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
+    reason: "private FidesLayer repository URL",
+  },
+  {
+    pattern: /\bfideslayer\/+[\w.-]+\b/i,
     reason: "FidesLayer repository name",
   },
 ];
