@@ -26,6 +26,11 @@ function parseFrontmatter(source) {
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n");
   const match = normalizedSource.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!match && normalizedSource.startsWith("---\n")) {
+    throw new Error(
+      "Documentation frontmatter must end with a closing delimiter.",
+    );
+  }
   if (!match) return { metadata: {}, body: normalizedSource };
 
   const metadata = {};
