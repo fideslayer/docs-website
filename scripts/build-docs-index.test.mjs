@@ -195,6 +195,7 @@ test("rejects invalid SOURCE_DATE_EPOCH values with a clear error", async () => 
     "1.5",
     "0x10",
     "8640000000001",
+    "-8640000000001",
   ]) {
     await assert.rejects(
       execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
