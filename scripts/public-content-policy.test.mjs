@@ -28,6 +28,20 @@ test("rejects qualified FidesLayer repository URLs", () => {
   );
 });
 
+test("rejects FidesLayer repository URLs with duplicate path separators", () => {
+  for (const reference of [
+    "https://github.com/fideslayer//docs-website",
+    "git://github.com//fideslayer//docs-website.git",
+    "git@github.com:fideslayer//docs-website.git",
+    "ssh://git@github.com//fideslayer//docs-website.git",
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /private FidesLayer repository URL/,
+    );
+  }
+});
+
 test("rejects www-qualified FidesLayer repository URLs", () => {
   assert.throws(
     () =>
