@@ -134,8 +134,7 @@ async function walk(directory) {
         `Documentation source must not contain symbolic links: ${relative(root, path)}.`,
       );
     }
-    if (entry.isDirectory()) files.push(...(await walk(path)));
-    else if ([".md", ".mdx"].includes(extname(entry.name))) {
+    if ([".md", ".mdx"].includes(extname(entry.name))) {
       const stats = await lstat(path);
       if (!stats.isFile()) {
         throw new Error(
@@ -148,7 +147,7 @@ async function walk(directory) {
         );
       }
       files.push(path);
-    }
+    } else if (entry.isDirectory()) files.push(...(await walk(path)));
   }
   return files;
 }
