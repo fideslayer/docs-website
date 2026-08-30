@@ -191,6 +191,33 @@ test("rejects a missing documentation source root with a clear error", async () 
   }
 });
 
+test("rejects a regular file at the documentation source root", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-file-source-root-"),
+  );
+  const sourceBackup = join(temporaryRoot, "docs");
+  const documentationSourceRoot = join(root, "src", "content", "docs");
+
+  await rename(documentationSourceRoot, sourceBackup);
+  await writeFile(documentationSourceRoot, "not a directory");
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source root must be a real directory/,
+    );
+  } finally {
+    await rm(documentationSourceRoot, { force: true });
+    await rename(sourceBackup, documentationSourceRoot);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects a symlinked documentation source root", async () => {
   const temporaryRoot = await mkdtemp(
     join(tmpdir(), "fideslayer-docs-source-root-"),
