@@ -159,6 +159,38 @@ test("generates one complete, unique docs-index entry for every Markdown page", 
   }
 });
 
+test("rejects a missing documentation source root with a clear error", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-missing-source-root-"),
+  );
+  const sourceBackup = join(temporaryRoot, "docs");
+  const documentationSourceRoot = join(root, "src", "content", "docs");
+
+  await rename(documentationSourceRoot, sourceBackup);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      (error) => {
+        assert.equal(error.name, "Error");
+        assert.match(
+          error.stderr,
+          /\nError: Documentation source root must be a real directory\.\n/,
+        );
+        return true;
+      },
+    );
+  } finally {
+    await rename(sourceBackup, documentationSourceRoot);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects a symlinked documentation source root", async () => {
   const temporaryRoot = await mkdtemp(
     join(tmpdir(), "fideslayer-docs-source-root-"),
