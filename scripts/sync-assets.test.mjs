@@ -128,6 +128,29 @@ test("rejects a hard-linked checked-in fallback without reading its peer", async
   });
 });
 
+test("rejects a symlinked checked-in fallback without following it", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    const target = join(assetsRoot, "outside", "fallback.svg");
+    const fallback = "<svg>fallback asset</svg>";
+
+    await Promise.all([
+      mkdir(join(assetsRoot, "output"), { recursive: true }),
+      mkdir(join(assetsRoot, "outside"), { recursive: true }),
+    ]);
+    await Promise.all([
+      writeFile(target, fallback),
+      symlink(target, destination),
+    ]);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Checked-in logo fallback must be a regular file/,
+    );
+    assert.equal(await readFile(target, "utf8"), fallback);
+  });
+});
+
 test("requires the canonical asset when --required is set", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     await assert.rejects(
