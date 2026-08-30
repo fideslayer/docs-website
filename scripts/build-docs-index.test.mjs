@@ -460,6 +460,43 @@ test("preserves Card titles written as static JSX expressions in generated Markd
   }
 });
 
+test("omits dynamic Card titles from generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "card-dynamic-template-title-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Dynamic Card title fixture",
+      "description: Verifies dynamic Card titles are not exported.",
+      "---",
+      "",
+      '<Card title={`Run ${runId}`} icon="check">',
+      "  Card body.",
+      "</Card>",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "card-dynamic-template-title-fixture",
+      )?.markdown,
+      "Card body.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("omits HTML comment content from generated Markdown exports", async () => {
   const fixture = join(docsRoot, "html-comment-export-fixture.mdx");
   await writeFile(
