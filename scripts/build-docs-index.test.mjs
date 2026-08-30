@@ -53,6 +53,7 @@ async function countDocumentationFiles(directory) {
 test("generates one complete, unique docs-index entry for every Markdown page", async () => {
   await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
     cwd: root,
+    env: { ...process.env, SOURCE_DATE_EPOCH: "0" },
   });
 
   const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
@@ -64,11 +65,7 @@ test("generates one complete, unique docs-index entry for every Markdown page", 
 
   assert.equal(bundle.schemaVersion, 1);
   assert.equal(bundle.source, "https://docs.fideslayer.com/");
-  assert.match(
-    bundle.generatedAt,
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/,
-  );
-  assert.equal(Number.isNaN(Date.parse(bundle.generatedAt)), false);
+  assert.equal(bundle.generatedAt, "1970-01-01T00:00:00.000Z");
   assert.equal(bundle.documents.length, expectedDocumentCount);
   assert.equal(
     new Set(bundle.documents.map((document) => document.slug)).size,
