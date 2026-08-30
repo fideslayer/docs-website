@@ -92,6 +92,9 @@ jobs:
       - name: Validate documentation screenshots
         run: pnpm run screenshots:test
 
+      - name: Require committed generated artifacts
+        run: git diff --check && git diff --exit-code
+
       - name: Upload validated site
         uses: actions/upload-artifact@v4
         with:
