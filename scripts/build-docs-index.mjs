@@ -63,8 +63,13 @@ function cleanMarkdown(body) {
           singleQuotedTitle ||
           doubleStaticExpressionTitle ||
           singleStaticExpressionTitle ||
-          staticTemplateTitle;
-        return `\n\n## ${title}\n\n${content.replace(/^ {4}/gm, "").trim()}\n\n`;
+          (staticTemplateTitle?.includes("${")
+            ? undefined
+            : staticTemplateTitle);
+        const markdown = content.replace(/^ {4}/gm, "").trim();
+        return title
+          ? `\n\n## ${title}\n\n${markdown}\n\n`
+          : `\n\n${markdown}\n\n`;
       },
     )
     .replace(/<Card(?:Grid)?[^>]*>/g, "")
