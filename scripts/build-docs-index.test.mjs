@@ -33,6 +33,7 @@ const llmsSummary = fileURLToPath(
 const llmsFull = fileURLToPath(
   new URL("../public/llms-full.txt", import.meta.url),
 );
+const generatedOutputFiles = ["docs-index.json", "llms.txt", "llms-full.txt"];
 
 async function countDocumentationFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -225,27 +226,34 @@ test("rejects a symlinked generated documentation output file", async () => {
   }
 });
 
-test("rejects a hard-linked generated documentation output file", async () => {
+test("rejects hard-linked generated documentation output files", async () => {
   const temporaryRoot = await mkdtemp(
     join(tmpdir(), "fideslayer-docs-output-file-hardlink-"),
   );
   const outputBackup = join(temporaryRoot, "public");
-  const peer = join(temporaryRoot, "peer-docs-index.json");
 
   await mkdir(output, { recursive: true });
   await rename(output, outputBackup);
-  await mkdir(output);
-  await writeFile(peer, "outside generated output\n");
-  await link(peer, docsIndex);
 
   try {
-    await assert.rejects(
-      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
-        cwd: root,
-      }),
-      /Generated documentation output must be an unlinked regular file: docs-index\.json/,
-    );
-    assert.equal(await readFile(peer, "utf8"), "outside generated output\n");
+    for (const fileName of generatedOutputFiles) {
+      const peer = join(temporaryRoot, `peer-${fileName}`);
+
+      await mkdir(output);
+      await writeFile(peer, "outside generated output\n");
+      await link(peer, join(output, fileName));
+
+      await assert.rejects(
+        execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+          cwd: root,
+        }),
+        new RegExp(
+          `Generated documentation output must be an unlinked regular file: ${fileName.replace(".", "\\.")}`,
+        ),
+      );
+      assert.equal(await readFile(peer, "utf8"), "outside generated output\n");
+      await rm(output, { force: true, recursive: true });
+    }
   } finally {
     await rm(output, { force: true, recursive: true });
     await rename(outputBackup, output);
