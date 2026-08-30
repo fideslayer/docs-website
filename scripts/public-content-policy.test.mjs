@@ -219,6 +219,8 @@ test("rejects SSH FidesLayer repository URLs", () => {
     `Clone ${["ssh://git@github.com/", "fideslayer/docs-website.git"].join("")}.`,
     `Clone ${["ssh://deploy@github.com/", "fideslayer/docs-website.git"].join("")}.`,
     `Clone ${["ssh://github.com/", "fideslayer/docs-website.git"].join("")}.`,
+    `Clone ${["ssh://git@www.github.com/", "fideslayer/docs-website.git"].join("")}.`,
+    `Clone ${["git:", "//www.github.com/", "fideslayer/docs-website.git"].join("")}.`,
   ]) {
     assert.throws(
       () => validatePublicContent(reference, "guide.mdx"),
