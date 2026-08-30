@@ -31,6 +31,10 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
+            {
+              label: "Prepare a System for validation",
+              slug: "prepare-a-system-for-validation",
+            },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
             {
               label: "Review a Run report and evidence",

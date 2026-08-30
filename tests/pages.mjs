@@ -1,6 +1,7 @@
 export const pages = [
   "/",
   "/quickstart/",
+  "/prepare-a-system-for-validation/",
   "/run-a-saved-flow/",
   "/concepts/",
   "/flow-composition/",
