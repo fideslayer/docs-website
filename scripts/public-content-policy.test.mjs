@@ -58,6 +58,7 @@ test("rejects FidesLayer repository URLs with explicit GitHub ports", () => {
     "https://github.com:443/fideslayer/docs-website",
     "git://github.com:9418/fideslayer/docs-website.git",
     "ssh://git@github.com:22/fideslayer/docs-website.git",
+    "ssh://github.com:22/fideslayer/docs-website.git",
   ]) {
     assert.throws(
       () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
