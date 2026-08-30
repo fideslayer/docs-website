@@ -123,9 +123,15 @@ async function walk(directory) {
     }
     if (entry.isDirectory()) files.push(...(await walk(path)));
     else if ([".md", ".mdx"].includes(extname(entry.name))) {
-      if (!entry.isFile()) {
+      const stats = await lstat(path);
+      if (!stats.isFile()) {
         throw new Error(
           `Documentation source must be a regular file: ${relative(root, path)}.`,
+        );
+      }
+      if (stats.nlink > 1) {
+        throw new Error(
+          `Documentation source must be an unlinked regular file: ${relative(root, path)}.`,
         );
       }
       files.push(path);
