@@ -31,12 +31,12 @@ async function withTemporaryAssets(callback) {
 
 async function runSyncAssets(
   assetsRoot,
-  { destination, required = false } = {},
+  { destination, environment = {}, required = false } = {},
 ) {
   const resolvedAssetsRoot = await realpath(assetsRoot);
   const resolvedDestination = destination
     ? join(resolvedAssetsRoot, relative(assetsRoot, destination))
-    : undefined;
+    : join(resolvedAssetsRoot, "output", "fideslayer-mark.svg");
   return execFileAsync(
     process.execPath,
     [script, ...(required ? ["--required"] : [])],
@@ -44,6 +44,7 @@ async function runSyncAssets(
       cwd: root,
       env: {
         ...process.env,
+        ...environment,
         ...(resolvedDestination
           ? { ASSETS_DESTINATION: resolvedDestination }
           : {}),
@@ -207,6 +208,33 @@ test("synchronizes an available canonical asset", async () => {
       await readFile(destination, "utf8"),
       "<svg>canonical asset</svg>",
     );
+  });
+});
+
+test("isolates the default destination from inherited test environment", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const defaultDestination = join(
+      assetsRoot,
+      "output",
+      "fideslayer-mark.svg",
+    );
+    const inheritedDestination = join(
+      assetsRoot,
+      "inherited",
+      "fideslayer-mark.svg",
+    );
+    const canonicalAsset = "<svg>canonical asset</svg>";
+
+    await mkdir(join(assetsRoot, "logos"), { recursive: true });
+    await writeFile(source, canonicalAsset);
+
+    await runSyncAssets(assetsRoot, {
+      environment: { ASSETS_DESTINATION: inheritedDestination },
+    });
+
+    assert.equal(await readFile(defaultDestination, "utf8"), canonicalAsset);
+    await assert.rejects(readFile(inheritedDestination, "utf8"), /ENOENT/);
   });
 });
 
