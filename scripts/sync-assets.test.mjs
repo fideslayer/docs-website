@@ -153,10 +153,13 @@ test("rejects a symlinked checked-in fallback without following it", async () =>
 
 test("requires the canonical asset when --required is set", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+
     await assert.rejects(
-      runSyncAssets(assetsRoot, { required: true }),
+      runSyncAssets(assetsRoot, { destination, required: true }),
       /Canonical assets repository is unavailable/,
     );
+    await assert.rejects(readFile(destination, "utf8"), /ENOENT/);
   });
 });
 
