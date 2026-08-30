@@ -190,6 +190,33 @@ test("rejects a symlinked generated documentation output directory", async () =>
   }
 });
 
+test("rejects a regular file at the generated documentation output path", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-output-file-"),
+  );
+  const outputBackup = join(temporaryRoot, "public");
+
+  await mkdir(output, { recursive: true });
+  await rename(output, outputBackup);
+  await writeFile(output, "not a directory\n");
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Generated documentation output must be a real directory/,
+    );
+  } finally {
+    await rm(output, { force: true });
+    await rename(outputBackup, output);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("uses SOURCE_DATE_EPOCH for reproducible documentation bundles", async () => {
   try {
     await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {

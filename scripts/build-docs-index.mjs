@@ -85,7 +85,11 @@ function cleanMarkdown(body) {
 }
 
 async function ensureGeneratedOutputDirectory(directory) {
-  await mkdir(directory, { recursive: true });
+  try {
+    await mkdir(directory, { recursive: true });
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  }
   if (!(await lstat(directory)).isDirectory()) {
     throw new Error(
       `Generated documentation output must be a real directory: ${directory}.`,
