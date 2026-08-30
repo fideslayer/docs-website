@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import {
+  link,
   mkdir,
   mkdtemp,
   readdir,
@@ -214,6 +215,37 @@ test("rejects a symlinked generated documentation output file", async () => {
       await readFile(redirectedOutput, "utf8"),
       "outside generated output\n",
     );
+  } finally {
+    await rm(output, { force: true, recursive: true });
+    await rename(outputBackup, output);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("rejects a hard-linked generated documentation output file", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-output-file-hardlink-"),
+  );
+  const outputBackup = join(temporaryRoot, "public");
+  const peer = join(temporaryRoot, "peer-docs-index.json");
+
+  await mkdir(output, { recursive: true });
+  await rename(output, outputBackup);
+  await mkdir(output);
+  await writeFile(peer, "outside generated output\n");
+  await link(peer, docsIndex);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Generated documentation output must be an unlinked regular file: docs-index\.json/,
+    );
+    assert.equal(await readFile(peer, "utf8"), "outside generated output\n");
   } finally {
     await rm(output, { force: true, recursive: true });
     await rename(outputBackup, output);
