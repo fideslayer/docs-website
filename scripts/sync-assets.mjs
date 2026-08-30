@@ -36,8 +36,12 @@ async function readRegularFile(file, description) {
     path.dirname(file),
     `${description} parent directory`,
   );
-  if (!(await lstat(file)).isFile()) {
+  const stats = await lstat(file);
+  if (!stats.isFile()) {
     throw new Error(`${description} must be a regular file at ${file}.`);
+  }
+  if (stats.nlink > 1) {
+    throw new Error(`${description} must not be a hard link at ${file}.`);
   }
   return readFile(file);
 }
