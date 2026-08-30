@@ -289,6 +289,35 @@ test("rejects a symlinked canonical assets root without following it", async () 
   });
 });
 
+test("rejects a canonical assets root that is not a directory", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const assetsRootFile = join(assetsRoot, "canonical-assets-file");
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+
+    await Promise.all([
+      writeFile(assetsRootFile, "not a directory"),
+      mkdir(join(assetsRoot, "output"), { recursive: true }),
+    ]);
+    await writeFile(destination, "<svg>fallback asset</svg>");
+
+    await assert.rejects(
+      execFileAsync(process.execPath, [script], {
+        cwd: root,
+        env: {
+          ...process.env,
+          ASSETS_DESTINATION: destination,
+          ASSETS_REPO_DIR: assetsRootFile,
+        },
+      }),
+      /Canonical logo asset parent directory must be a real directory/,
+    );
+    assert.equal(
+      await readFile(destination, "utf8"),
+      "<svg>fallback asset</svg>",
+    );
+  });
+});
+
 test("synchronizes an available canonical asset", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
