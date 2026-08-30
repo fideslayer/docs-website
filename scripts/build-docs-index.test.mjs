@@ -457,6 +457,35 @@ test("rejects invalid SOURCE_DATE_EPOCH values with a clear error", async () => 
   }
 });
 
+test("rejects unterminated frontmatter instead of exporting it as Markdown", async () => {
+  const fixture = join(docsRoot, "unterminated-frontmatter-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Unterminated frontmatter fixture",
+      "description: Verifies the frontmatter delimiter is required.",
+      "",
+      "Fixture body.",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation frontmatter must end with a closing delimiter/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects Markdown pages with no exportable content", async () => {
   const fixture = join(docsRoot, "empty-markdown-body-fixture.md");
   await writeFile(
