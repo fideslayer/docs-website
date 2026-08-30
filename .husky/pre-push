@@ -32,3 +32,4 @@ printf '%s\n' 'Validating generated screenshots...'
 pnpm run screenshots:test
 
 git diff --check
+git diff --exit-code
