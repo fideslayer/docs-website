@@ -188,6 +188,22 @@ test("supports pre-epoch SOURCE_DATE_EPOCH timestamps", async () => {
   }
 });
 
+test("supports the earliest valid SOURCE_DATE_EPOCH timestamp", async () => {
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+      env: { ...process.env, SOURCE_DATE_EPOCH: "-8640000000000" },
+    });
+
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+    assert.equal(bundle.generatedAt, "-271821-04-20T00:00:00.000Z");
+  } finally {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects invalid SOURCE_DATE_EPOCH values with a clear error", async () => {
   for (const sourceDateEpoch of [
     "",
