@@ -97,6 +97,20 @@ async function ensureGeneratedOutputDirectory(directory) {
   }
 }
 
+async function writeGeneratedOutput(file, contents) {
+  try {
+    const stats = await lstat(file);
+    if (!stats.isFile() || stats.nlink > 1) {
+      throw new Error(
+        `Generated documentation output must be an unlinked regular file: ${relative(output, file)}.`,
+      );
+    }
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  await writeFile(file, contents);
+}
+
 async function walk(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
@@ -195,15 +209,15 @@ const bundle = {
 };
 
 await ensureGeneratedOutputDirectory(output);
-await writeFile(
+await writeGeneratedOutput(
   join(output, "docs-index.json"),
   `${JSON.stringify(bundle, null, 2)}\n`,
 );
-await writeFile(
+await writeGeneratedOutput(
   join(output, "llms.txt"),
   `# FidesLayer documentation\n\n${orderedDocuments.map((doc) => `- [${doc.title}](${doc.url}): ${doc.description}`).join("\n")}\n`,
 );
-await writeFile(
+await writeGeneratedOutput(
   join(output, "llms-full.txt"),
   `# FidesLayer documentation\n\n${orderedDocuments.map((doc) => `## ${doc.title}\n\nSource: ${doc.url}\n\n${doc.markdown}`).join("\n\n---\n\n")}\n`,
 );
