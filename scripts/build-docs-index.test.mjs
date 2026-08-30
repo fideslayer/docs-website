@@ -452,6 +452,25 @@ test("rejects Markdown pages with no exportable content", async () => {
   }
 });
 
+test("rejects a directory named like a Markdown page", async () => {
+  const fixture = join(docsRoot, "directory-named-markdown-page.mdx");
+  await mkdir(fixture);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must be a regular file: directory-named-markdown-page\.mdx/,
+    );
+  } finally {
+    await rm(fixture, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects Markdown pages whose only body content is an HTML comment", async () => {
   const fixture = join(docsRoot, "comment-only-markdown-body-fixture.mdx");
   await writeFile(
