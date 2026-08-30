@@ -147,7 +147,13 @@ async function walk(directory) {
         );
       }
       files.push(path);
-    } else if (entry.isDirectory()) files.push(...(await walk(path)));
+    } else if (entry.isDirectory()) {
+      files.push(...(await walk(path)));
+    } else if (!entry.isFile()) {
+      throw new Error(
+        `Documentation source must be a regular file or directory: ${relative(root, path)}.`,
+      );
+    }
   }
   return files;
 }

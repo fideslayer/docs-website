@@ -1525,3 +1525,22 @@ test("rejects non-regular Markdown sources before attempting to read them", asyn
     });
   }
 });
+
+test("rejects non-regular non-Markdown sources instead of silently skipping them", async () => {
+  const fixture = join(docsRoot, "special-doc-source-fixture.txt");
+  await execFileAsync("mkfifo", [fixture]);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must be a regular file or directory: special-doc-source-fixture\.txt/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
