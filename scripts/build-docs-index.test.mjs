@@ -1300,6 +1300,33 @@ test("assigns localized nested indexes their canonical documentation slug", asyn
   }
 });
 
+test("rejects hard-linked Markdown sources before indexing duplicate content", async () => {
+  const targetDirectory = join(root, "hardlinked-doc-source-target");
+  const target = join(targetDirectory, "outside.mdx");
+  const fixture = join(docsRoot, "hardlinked-doc-source-fixture.mdx");
+
+  await mkdir(targetDirectory);
+  await writeFile(target, "Outside documentation source.\n");
+  await link(target, fixture);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must be an unlinked regular file: hardlinked-doc-source-fixture\.mdx/,
+    );
+  } finally {
+    await Promise.all([
+      rm(fixture, { force: true }),
+      rm(targetDirectory, { force: true, recursive: true }),
+    ]);
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects symbolic links in documentation source directories", async () => {
   const targetDirectory = join(root, "symlinked-doc-source-target");
   const target = join(targetDirectory, "outside.mdx");
