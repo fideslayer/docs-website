@@ -3,10 +3,14 @@ import { extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validatePublicContent } from "./public-content-policy.mjs";
 
-const root = fileURLToPath(new URL("../src/content/docs/", import.meta.url));
+const root = fileURLToPath(new URL("../src/content/docs", import.meta.url));
 const output = fileURLToPath(new URL("../public", import.meta.url));
 const localeDirectories = new Map([["he", "he"]]);
 const documentationSlugPattern = /^(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/;
+
+if (!(await lstat(root)).isDirectory()) {
+  throw new Error("Documentation source root must be a real directory.");
+}
 
 function parseFrontmatter(source) {
   const normalizedSource = source
