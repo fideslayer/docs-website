@@ -8,7 +8,16 @@ const output = fileURLToPath(new URL("../public", import.meta.url));
 const localeDirectories = new Map([["he", "he"]]);
 const documentationSlugPattern = /^(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/;
 
-if (!(await lstat(root)).isDirectory()) {
+let sourceRootStats;
+try {
+  sourceRootStats = await lstat(root);
+} catch (error) {
+  if (error.code === "ENOENT") {
+    throw new Error("Documentation source root must be a real directory.");
+  }
+  throw error;
+}
+if (!sourceRootStats.isDirectory()) {
   throw new Error("Documentation source root must be a real directory.");
 }
 
