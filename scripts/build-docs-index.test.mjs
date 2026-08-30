@@ -304,6 +304,7 @@ test("preserves prose beginning with import or export while omitting MDX modules
       "",
       'import { Card } from "@astrojs/starlight/components";',
       'export const pageType = "fixture";',
+      'export type { PublicDocument } from "./types";',
       "",
       "import reports into your workspace.",
       "export reports after review.",
