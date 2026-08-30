@@ -305,6 +305,32 @@ test("rejects a hard-linked logo destination without rewriting its peer", async 
   });
 });
 
+test("rejects a synchronized hard-linked logo destination without rewriting its peer", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    const peer = join(assetsRoot, "outside", "peer.svg");
+    const canonicalAsset = "<svg>canonical asset</svg>";
+
+    await Promise.all([
+      mkdir(join(assetsRoot, "logos"), { recursive: true }),
+      mkdir(join(assetsRoot, "output"), { recursive: true }),
+      mkdir(join(assetsRoot, "outside"), { recursive: true }),
+    ]);
+    await Promise.all([
+      writeFile(source, canonicalAsset),
+      writeFile(peer, canonicalAsset),
+    ]);
+    await link(peer, destination);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Logo destination must not be a hard link/,
+    );
+    assert.equal(await readFile(peer, "utf8"), canonicalAsset);
+  });
+});
+
 test("rejects a symlinked logo destination without following it", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
