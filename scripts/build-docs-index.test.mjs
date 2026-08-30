@@ -394,6 +394,10 @@ test("preserves Card titles written as static JSX expressions in generated Markd
       "  Card body.",
       "</Card>",
       "",
+      '<Card title="Team\'s review status" icon="check">',
+      "  Apostrophe title card body.",
+      "</Card>",
+      "",
       "<Card title={'Second review status'} icon=\"check\">",
       "  Second card body.",
       "</Card>",
@@ -415,7 +419,7 @@ test("preserves Card titles written as static JSX expressions in generated Markd
       bundle.documents.find(
         ({ slug }) => slug === "card-static-expression-title-fixture",
       )?.markdown,
-      "## Review status\n\nCard body.\n\n## Second review status\n\nSecond card body.\n\n## Template literal title\n\nTemplate literal card body.",
+      "## Review status\n\nCard body.\n\n## Team's review status\n\nApostrophe title card body.\n\n## Second review status\n\nSecond card body.\n\n## Template literal title\n\nTemplate literal card body.",
     );
   } finally {
     await rm(fixture, { force: true });
