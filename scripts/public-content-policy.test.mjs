@@ -208,6 +208,18 @@ test("rejects nested HTML-entity repository references", () => {
   }
 });
 
+test("rejects ampersand-escaped HTML-entity repository references", () => {
+  for (const reference of [
+    "fideslayer&amp;#x2f;docs-website",
+    "fidesl&amp;#97;yer/docs-website",
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /FidesLayer repository name/,
+    );
+  }
+});
+
 test("rejects deeply nested encoded repository references", () => {
   const reference = "fides%252525256cayer%252525252fdocs-website";
 
