@@ -22,6 +22,14 @@ if (!sourceRootStats.isDirectory()) {
   throw new Error("Documentation source root must be a real directory.");
 }
 
+function decodeDocumentationSource(source, file) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(source);
+  } catch {
+    throw new Error(`Documentation source must be valid UTF-8: ${file}.`);
+  }
+}
+
 function parseFrontmatter(source) {
   const normalizedSource = source
     .replace(/^\uFEFF/, "")
@@ -172,10 +180,10 @@ async function walk(directory) {
 const documents = [];
 const documentFilesBySlug = new Map();
 for (const file of (await walk(root)).sort()) {
-  const source = await readFile(file, "utf8");
+  const relativePath = relative(root, file).split(sep).join("/");
+  const source = decodeDocumentationSource(await readFile(file), relativePath);
   validatePublicContent(source, file);
   const { metadata, body } = parseFrontmatter(source);
-  const relativePath = relative(root, file).split(sep).join("/");
   const slug = relativePath
     .replace(/\.(?:md|mdx)$/, "")
     .replace(/(?:^|\/)index$/, "");

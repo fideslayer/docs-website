@@ -1653,6 +1653,32 @@ test("assigns localized nested indexes their canonical documentation slug", asyn
   }
 });
 
+test("rejects invalid UTF-8 documentation sources before generating exports", async () => {
+  const fixture = join(docsRoot, "invalid-utf8-source-fixture.mdx");
+  await writeFile(
+    fixture,
+    Buffer.from([
+      0x2d, 0x2d, 0x2d, 0x0a, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x3a, 0x20, 0xff,
+      0x0a, 0x2d, 0x2d, 0x2d, 0x0a, 0x46, 0x69, 0x78, 0x74, 0x75, 0x72, 0x65,
+      0x20, 0x62, 0x6f, 0x64, 0x79, 0x2e, 0x0a,
+    ]),
+  );
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must be valid UTF-8: invalid-utf8-source-fixture\.mdx/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects hard-linked Markdown sources before indexing duplicate content", async () => {
   const targetDirectory = join(root, "hardlinked-doc-source-target");
   const target = join(targetDirectory, "outside.mdx");
