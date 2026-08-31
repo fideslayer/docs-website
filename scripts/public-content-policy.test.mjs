@@ -28,6 +28,19 @@ test("rejects qualified FidesLayer repository URLs", () => {
   );
 });
 
+test("rejects FidesLayer repository URLs with HTTP user info", () => {
+  for (const reference of [
+    "https://token@github.com/fideslayer/docs-website",
+    "https://user:token@www.github.com/fideslayer/docs-website",
+    "git://token@github.com/fideslayer/docs-website.git",
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /private FidesLayer repository URL/,
+    );
+  }
+});
+
 test("rejects percent-encoded FidesLayer repository URLs", () => {
   for (const reference of [
     "https%3A%2F%2Fgithub.com%2Ffideslayer%2Fdocs-website",
