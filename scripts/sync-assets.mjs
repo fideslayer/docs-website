@@ -1,11 +1,11 @@
 import {
-  copyFile,
   lstat,
   mkdir,
   mkdtemp,
   readFile,
   rename,
   rm,
+  writeFile,
 } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -88,7 +88,7 @@ async function ensureWritableDestinationDirectory(directory) {
   }
 }
 
-async function replaceDestinationAtomically(sourceFile, destinationFile) {
+async function replaceDestinationAtomically(asset, destinationFile) {
   const destinationDirectory = path.dirname(destinationFile);
   const temporaryDirectory = await mkdtemp(
     path.join(destinationDirectory, ".fideslayer-logo-"),
@@ -96,7 +96,7 @@ async function replaceDestinationAtomically(sourceFile, destinationFile) {
   const temporaryFile = path.join(temporaryDirectory, "fideslayer-mark.svg");
 
   try {
-    await copyFile(sourceFile, temporaryFile);
+    await writeFile(temporaryFile, asset);
     await rename(temporaryFile, destinationFile);
   } finally {
     await rm(temporaryDirectory, { force: true, recursive: true });
@@ -144,7 +144,7 @@ if (existingDestination?.equals(canonical)) {
   );
   process.exit(0);
 }
-await replaceDestinationAtomically(source, destination);
+await replaceDestinationAtomically(canonical, destination);
 console.log(
   `Synchronized ${path.relative(root, source)} -> ${path.relative(root, destination)}`,
 );
