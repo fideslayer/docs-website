@@ -191,6 +191,33 @@ test("rejects a missing documentation source root with a clear error", async () 
   }
 });
 
+test("rejects an empty documentation source root", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-empty-source-root-"),
+  );
+  const sourceBackup = join(temporaryRoot, "docs");
+  const documentationSourceRoot = join(root, "src", "content", "docs");
+
+  await rename(documentationSourceRoot, sourceBackup);
+  await mkdir(documentationSourceRoot);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source root must contain at least one Markdown page/,
+    );
+  } finally {
+    await rm(documentationSourceRoot, { force: true, recursive: true });
+    await rename(sourceBackup, documentationSourceRoot);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects a regular file at the documentation source root", async () => {
   const temporaryRoot = await mkdtemp(
     join(tmpdir(), "fideslayer-docs-file-source-root-"),

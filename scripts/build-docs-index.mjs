@@ -209,6 +209,12 @@ for (const file of (await walk(root)).sort()) {
   });
 }
 
+if (documents.length === 0) {
+  throw new Error(
+    "Documentation source root must contain at least one Markdown page.",
+  );
+}
+
 const orderedDocuments = documents.toSorted((first, second) =>
   first.slug < second.slug ? -1 : Number(first.slug > second.slug),
 );
