@@ -457,6 +457,28 @@ test("rejects invalid SOURCE_DATE_EPOCH values with a clear error", async () => 
   }
 });
 
+test("rejects an invalid SOURCE_DATE_EPOCH without rewriting generated artifacts", async () => {
+  const generatedArtifacts = await Promise.all(
+    [docsIndex, llmsSummary, llmsFull].map((file) => readFile(file, "utf8")),
+  );
+
+  await assert.rejects(
+    execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+      env: { ...process.env, SOURCE_DATE_EPOCH: "not-a-timestamp" },
+    }),
+    /SOURCE_DATE_EPOCH must be a valid Unix timestamp in seconds/,
+  );
+
+  assert.deepEqual(
+    await Promise.all(
+      [docsIndex, llmsSummary, llmsFull].map((file) => readFile(file, "utf8")),
+    ),
+    generatedArtifacts,
+    "invalid timestamps must not partially rewrite generated documentation artifacts",
+  );
+});
+
 test("rejects unterminated frontmatter instead of exporting it as Markdown", async () => {
   const fixture = join(docsRoot, "unterminated-frontmatter-fixture.mdx");
   await writeFile(
