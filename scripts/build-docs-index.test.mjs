@@ -272,6 +272,37 @@ test("rejects a symlinked documentation source root", async () => {
   }
 });
 
+test("creates a missing generated documentation output directory", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-missing-output-"),
+  );
+  const outputBackup = join(temporaryRoot, "public");
+
+  await rename(output, outputBackup);
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+      env: { ...process.env, SOURCE_DATE_EPOCH: "0" },
+    });
+
+    assert.deepEqual(
+      await readdir(output),
+      generatedOutputFiles.toSorted(),
+      "a missing output directory must be recreated with every generated artifact",
+    );
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+    assert.equal(bundle.generatedAt, "1970-01-01T00:00:00.000Z");
+  } finally {
+    await rm(output, { force: true, recursive: true });
+    await rename(outputBackup, output);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects a symlinked generated documentation output directory", async () => {
   const temporaryRoot = await mkdtemp(
     join(tmpdir(), "fideslayer-docs-output-"),
