@@ -42,6 +42,13 @@ test("rejects percent-encoded FidesLayer repository URLs", () => {
   }
 });
 
+test("rejects malformed percent-encoded public content", () => {
+  assert.throws(
+    () => validatePublicContent("See fideslayer%2/docs-website.", "guide.mdx"),
+    /contains unresolved encoded content/,
+  );
+});
+
 test("rejects FidesLayer repository URLs with duplicate path separators", () => {
   for (const reference of [
     "https://github.com/fideslayer//docs-website",
@@ -249,7 +256,7 @@ test("rejects references that exceed the normalization pass limit", () => {
 
   assert.throws(
     () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
-    /exceeds the supported nested encoding limit/,
+    /contains unresolved encoded content/,
   );
 });
 
