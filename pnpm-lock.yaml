@@ -18,13 +18,13 @@ importers:
         specifier: ^0.9.10
         version: 0.9.10(prettier@3.9.6)(typescript@6.0.3)
       "@axe-core/playwright":
-        specifier: ^4.12.1
+        specifier: ^4.13.0
         version: 4.13.0(playwright-core@1.62.1)
       "@playwright/test":
         specifier: ^1.62.1
         version: 1.62.1
       cspell:
-        specifier: ^9.7.0
+        specifier: ^9.8.0
         version: 9.8.0
       eslint:
         specifier: ^9.39.5
