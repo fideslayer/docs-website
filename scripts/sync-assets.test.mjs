@@ -5,6 +5,7 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  readdir,
   realpath,
   rm,
   stat,
@@ -382,6 +383,13 @@ test("synchronizes an available canonical asset", async () => {
     assert.equal(
       await readFile(destination, "utf8"),
       "<svg>canonical asset</svg>",
+    );
+    assert.deepEqual(
+      (await readdir(join(assetsRoot, "output"))).filter((entry) =>
+        entry.startsWith(".fideslayer-logo-"),
+      ),
+      [],
+      "synchronization must remove its same-directory atomic-write staging area",
     );
   });
 });
