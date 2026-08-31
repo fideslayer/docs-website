@@ -455,6 +455,33 @@ test("creates missing destination parent directories for an available canonical 
   });
 });
 
+test("fails with a portable error when a destination parent path is a file", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(
+      assetsRoot,
+      "output",
+      "nested",
+      "fideslayer-mark.svg",
+    );
+
+    await mkdir(join(assetsRoot, "logos"), { recursive: true });
+    await Promise.all([
+      writeFile(source, "<svg>canonical asset</svg>"),
+      writeFile(join(assetsRoot, "output"), "not a directory"),
+    ]);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Logo destination directory must be a real directory/,
+    );
+    assert.equal(
+      await readFile(join(assetsRoot, "output"), "utf8"),
+      "not a directory",
+    );
+  });
+});
+
 test("fails with a portable error when the logo destination is not a regular file", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
