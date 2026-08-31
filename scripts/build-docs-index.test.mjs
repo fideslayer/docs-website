@@ -374,6 +374,40 @@ test("rejects hard-linked generated documentation output files", async () => {
   }
 });
 
+test("rejects directories that collide with generated documentation output files", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-output-file-directory-"),
+  );
+  const outputBackup = join(temporaryRoot, "public");
+
+  await mkdir(output, { recursive: true });
+  await rename(output, outputBackup);
+
+  try {
+    for (const fileName of generatedOutputFiles) {
+      await mkdir(output);
+      await mkdir(join(output, fileName));
+
+      await assert.rejects(
+        execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+          cwd: root,
+        }),
+        new RegExp(
+          `Generated documentation output must be an unlinked regular file: ${fileName.replace(".", "\\.")}`,
+        ),
+      );
+      await rm(output, { force: true, recursive: true });
+    }
+  } finally {
+    await rm(output, { force: true, recursive: true });
+    await rename(outputBackup, output);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects a regular file at the generated documentation output path", async () => {
   const temporaryRoot = await mkdtemp(
     join(tmpdir(), "fideslayer-docs-output-file-"),
