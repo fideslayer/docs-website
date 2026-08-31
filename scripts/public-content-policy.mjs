@@ -23,7 +23,7 @@ export const forbiddenPublicReferences = [
     reason: "private FidesLayer repository URL",
   },
   {
-    pattern: /\bfideslayer\/+[\w.-]+\b/i,
+    pattern: /(?<![/:.\w-])\bfideslayer\/[\w.-]+\b/i,
     reason: "FidesLayer repository name",
   },
 ];
