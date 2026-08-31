@@ -408,6 +408,41 @@ test("rejects directories that collide with generated documentation output files
   }
 });
 
+test("preflights every generated output before rewriting any artifact", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-output-preflight-"),
+  );
+  const outputBackup = join(temporaryRoot, "public");
+  const originalIndex = '{"preserved":true}\n';
+
+  await mkdir(output, { recursive: true });
+  await rename(output, outputBackup);
+  await mkdir(output);
+  await writeFile(docsIndex, originalIndex);
+  await mkdir(join(output, "llms-full.txt"));
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Generated documentation output must be an unlinked regular file: llms-full\.txt/,
+    );
+    assert.equal(
+      await readFile(docsIndex, "utf8"),
+      originalIndex,
+      "a later invalid output target must not partially rewrite docs-index.json",
+    );
+  } finally {
+    await rm(output, { force: true, recursive: true });
+    await rename(outputBackup, output);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects a regular file at the generated documentation output path", async () => {
   const temporaryRoot = await mkdtemp(
     join(tmpdir(), "fideslayer-docs-output-file-"),
