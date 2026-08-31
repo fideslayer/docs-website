@@ -1,6 +1,6 @@
 const maxNormalizationPasses = 8;
 const unresolvedEncodingPattern =
-  /&#(?:0*47|x0*2f);?|&sol;|&#(?:x[0-9a-f]+|[0-9]+);?|%(?:[0-9a-f]{2}|[0-9a-f](?![0-9a-f]))/i;
+  /&amp;|&#(?:0*47|x0*2f);?|&sol;|&#(?:x[0-9a-f]+|[0-9]+);?|%(?:[0-9a-f]{2}|[0-9a-f](?![0-9a-f]))/i;
 
 export const forbiddenPublicReferences = [
   {

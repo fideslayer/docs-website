@@ -285,6 +285,22 @@ test("rejects references that exceed the normalization pass limit", () => {
   );
 });
 
+test("rejects ampersand-encoded references that exceed the normalization pass limit", () => {
+  const reference = Array.from({ length: 9 }, () => null).reduce(
+    (encoded) => encoded.replace(/^&/, "&amp;"),
+    "&#x2f;",
+  );
+
+  assert.throws(
+    () =>
+      validatePublicContent(
+        `See fideslayer${reference}docs-website.`,
+        "guide.mdx",
+      ),
+    /contains unresolved encoded content/,
+  );
+});
+
 test("rejects SSH FidesLayer repository URLs", () => {
   for (const reference of [
     `Clone ${["git@github.com:", "fideslayer/docs-website.git"].join("")}.`,
