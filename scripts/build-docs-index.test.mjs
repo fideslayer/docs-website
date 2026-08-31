@@ -116,6 +116,13 @@ test("generates one complete, unique docs-index entry for every Markdown page", 
       .join("\n\n---\n\n")}\n`,
     "llms-full.txt must preserve each generated document body in order",
   );
+  assert.deepEqual(
+    (await readdir(output)).filter((entry) =>
+      entry.startsWith(".fideslayer-docs-index-"),
+    ),
+    [],
+    "generation must remove its same-directory atomic-write staging areas",
+  );
 
   for (const document of bundle.documents) {
     assert.match(document.slug, /^(index|[a-z0-9-]+(?:\/[a-z0-9-]+)*)$/);
