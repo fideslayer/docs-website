@@ -5,6 +5,7 @@ import { validatePublicContent } from "./public-content-policy.mjs";
 
 const root = fileURLToPath(new URL("../src/content/docs", import.meta.url));
 const output = fileURLToPath(new URL("../public", import.meta.url));
+const generatedOutputFiles = ["docs-index.json", "llms.txt", "llms-full.txt"];
 const localeDirectories = new Map([["he", "he"]]);
 const documentationSlugPattern = /^(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/;
 
@@ -117,7 +118,7 @@ async function ensureGeneratedOutputDirectory(directory) {
   }
 }
 
-async function writeGeneratedOutput(file, contents) {
+async function ensureGeneratedOutputFile(file) {
   try {
     const stats = await lstat(file);
     if (!stats.isFile() || stats.nlink > 1) {
@@ -128,6 +129,9 @@ async function writeGeneratedOutput(file, contents) {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
+}
+
+async function writeGeneratedOutput(file, contents) {
   await writeFile(file, contents);
 }
 
@@ -246,16 +250,20 @@ const bundle = {
 };
 
 await ensureGeneratedOutputDirectory(output);
+const generatedOutputPaths = generatedOutputFiles.map((fileName) =>
+  join(output, fileName),
+);
+await Promise.all(generatedOutputPaths.map(ensureGeneratedOutputFile));
 await writeGeneratedOutput(
-  join(output, "docs-index.json"),
+  generatedOutputPaths[0],
   `${JSON.stringify(bundle, null, 2)}\n`,
 );
 await writeGeneratedOutput(
-  join(output, "llms.txt"),
+  generatedOutputPaths[1],
   `# FidesLayer documentation\n\n${orderedDocuments.map((doc) => `- [${doc.title}](${doc.url}): ${doc.description}`).join("\n")}\n`,
 );
 await writeGeneratedOutput(
-  join(output, "llms-full.txt"),
+  generatedOutputPaths[2],
   `# FidesLayer documentation\n\n${orderedDocuments.map((doc) => `## ${doc.title}\n\nSource: ${doc.url}\n\n${doc.markdown}`).join("\n\n---\n\n")}\n`,
 );
 
