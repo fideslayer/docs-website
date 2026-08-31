@@ -1,6 +1,6 @@
 const maxNormalizationPasses = 8;
 const unresolvedEncodingPattern =
-  /&#(?:0*47|x0*2f);?|&sol;|&#(?:x[0-9a-f]+|[0-9]+);?|(?:%[0-9a-f]{2})+/i;
+  /&#(?:0*47|x0*2f);?|&sol;|&#(?:x[0-9a-f]+|[0-9]+);?|%(?:[0-9a-f]{2}|[0-9a-f](?![0-9a-f]))/i;
 
 export const forbiddenPublicReferences = [
   {
@@ -62,7 +62,7 @@ export function validatePublicContent(source, file) {
   }
   if (unresolvedEncodingPattern.test(normalizedSource)) {
     throw new Error(
-      `${file} exceeds the supported nested encoding limit. Published docs must be user-facing.`,
+      `${file} contains unresolved encoded content. Published docs must be user-facing.`,
     );
   }
   for (const { pattern, reason } of forbiddenPublicReferences) {
