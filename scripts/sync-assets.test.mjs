@@ -163,6 +163,22 @@ test("requires the canonical asset when --required is set", async () => {
   });
 });
 
+test("does not replace a checked-in fallback when required canonical assets are absent", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    const fallback = "<svg>checked-in fallback</svg>";
+
+    await mkdir(join(assetsRoot, "output"), { recursive: true });
+    await writeFile(destination, fallback);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination, required: true }),
+      /Canonical assets repository is unavailable/,
+    );
+    assert.equal(await readFile(destination, "utf8"), fallback);
+  });
+});
+
 test("fails with a portable error when the canonical asset is not a regular file", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     await mkdir(join(assetsRoot, "logos", "fideslayer-placeholder.svg"), {
