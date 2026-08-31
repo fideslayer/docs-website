@@ -44,7 +44,7 @@ function parseFrontmatter(source) {
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n");
   const match = normalizedSource.match(
-    /^---[\t ]*\n([\s\S]*?)\n---[\t ]*\n([\s\S]*)$/,
+    /^---[\t ]*\n([\s\S]*?)\n---[\t ]*(?:\n|$)([\s\S]*)$/,
   );
   if (!match && /^---[\t ]*\n/.test(normalizedSource)) {
     throw new Error(

@@ -642,6 +642,33 @@ test("rejects unterminated frontmatter instead of exporting it as Markdown", asy
   }
 });
 
+test("recognizes a closing frontmatter delimiter at end of file", async () => {
+  const fixture = join(docsRoot, "frontmatter-eof-delimiter-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: End-of-file frontmatter fixture",
+      "description: Verifies a closing delimiter does not require a trailing newline.",
+      "---",
+    ].join("\n"),
+  );
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must contain exportable Markdown: frontmatter-eof-delimiter-fixture\.mdx/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects Markdown pages with no exportable content", async () => {
   const fixture = join(docsRoot, "empty-markdown-body-fixture.md");
   await writeFile(
