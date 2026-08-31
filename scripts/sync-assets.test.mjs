@@ -108,6 +108,19 @@ test("fails when the checked-in fallback is blank", async () => {
   });
 });
 
+test("fails when the checked-in fallback is not valid UTF-8", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    await mkdir(join(assetsRoot, "output"), { recursive: true });
+    await writeFile(destination, Buffer.from([0xc3, 0x28]));
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Checked-in logo fallback must be valid UTF-8/,
+    );
+  });
+});
+
 test("rejects a hard-linked checked-in fallback without reading its peer", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
@@ -246,6 +259,20 @@ test("fails when the canonical asset is blank", async () => {
     await assert.rejects(
       runSyncAssets(assetsRoot),
       /Canonical logo asset is empty/,
+    );
+  });
+});
+
+test("fails when the canonical asset is not valid UTF-8", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+
+    await mkdir(join(assetsRoot, "logos"), { recursive: true });
+    await writeFile(source, Buffer.from([0xc3, 0x28]));
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot),
+      /Canonical logo asset must be valid UTF-8/,
     );
   });
 });

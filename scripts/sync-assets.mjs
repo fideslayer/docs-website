@@ -21,8 +21,16 @@ const destination = process.env.ASSETS_DESTINATION
   : path.join(root, "src", "assets", "fideslayer-mark.svg");
 const required = process.argv.includes("--required");
 
-function isBlankAsset(asset) {
-  return asset.toString("utf8").trim().length === 0;
+function assetText(asset, description) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(asset);
+  } catch {
+    throw new Error(`${description} must be valid UTF-8.`);
+  }
+}
+
+function isBlankAsset(asset, description) {
+  return assetText(asset, description).trim().length === 0;
 }
 
 async function ensureRealDirectory(directory, description) {
@@ -122,7 +130,7 @@ try {
       `Checked-in logo fallback is unavailable at ${destination}: ${fallbackError.message}`,
     );
   }
-  if (isBlankAsset(fallback)) {
+  if (isBlankAsset(fallback, "Checked-in logo fallback")) {
     throw new Error(`Checked-in logo fallback is empty at ${destination}.`);
   }
 
@@ -132,7 +140,7 @@ try {
   process.exit(0);
 }
 
-if (isBlankAsset(canonical)) {
+if (isBlankAsset(canonical, "Canonical logo asset")) {
   throw new Error(`Canonical logo asset is empty at ${source}.`);
 }
 
