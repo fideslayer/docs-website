@@ -25,8 +25,10 @@ function parseFrontmatter(source) {
   const normalizedSource = source
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n");
-  const match = normalizedSource.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  if (!match && normalizedSource.startsWith("---\n")) {
+  const match = normalizedSource.match(
+    /^---[\t ]*\n([\s\S]*?)\n---[\t ]*\n([\s\S]*)$/,
+  );
+  if (!match && /^---[\t ]*\n/.test(normalizedSource)) {
     throw new Error(
       "Documentation frontmatter must end with a closing delimiter.",
     );
