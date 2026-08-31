@@ -1,5 +1,14 @@
-import { lstat, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
-import { extname, join, relative, sep } from "node:path";
+import {
+  lstat,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { basename, extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validatePublicContent } from "./public-content-policy.mjs";
 
@@ -140,7 +149,16 @@ async function ensureGeneratedOutputFile(file) {
 }
 
 async function writeGeneratedOutput(file, contents) {
-  await writeFile(file, contents);
+  const temporaryDirectory = await mkdtemp(
+    join(output, ".fideslayer-docs-index-"),
+  );
+  const temporaryFile = join(temporaryDirectory, basename(file));
+  try {
+    await writeFile(temporaryFile, contents);
+    await rename(temporaryFile, file);
+  } finally {
+    await rm(temporaryDirectory, { force: true, recursive: true });
+  }
 }
 
 async function walk(directory) {
