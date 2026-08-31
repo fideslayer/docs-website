@@ -244,6 +244,15 @@ test("rejects SSH FidesLayer repository URLs", () => {
   }
 });
 
+test("allows external URL paths that are not repository references", () => {
+  assert.doesNotThrow(() =>
+    validatePublicContent(
+      "Read https://example.com/fideslayer/getting-started for the external guide.",
+      "guide.mdx",
+    ),
+  );
+});
+
 test("allows public product URLs", () => {
   assert.doesNotThrow(() =>
     validatePublicContent(
