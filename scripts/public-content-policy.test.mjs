@@ -33,6 +33,7 @@ test("rejects percent-encoded FidesLayer repository URLs", () => {
     "https%3A%2F%2Fgithub.com%2Ffideslayer%2Fdocs-website",
     "https://github.com/%66ideslayer/docs-website",
     "https://github%2Ecom/fideslayer/docs-website",
+    "https%3A%2F%2Fgithub.com%5Cfideslayer%5Cdocs-website",
   ]) {
     assert.throws(
       () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
