@@ -183,6 +183,18 @@ test("rejects a symlinked checked-in fallback parent without following it", asyn
   });
 });
 
+test("rejects a regular file in the checked-in fallback parent path", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    await writeFile(join(assetsRoot, "output"), "not a directory");
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Checked-in logo fallback parent directory must be a real directory/,
+    );
+  });
+});
+
 test("requires the canonical asset when --required is set", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
