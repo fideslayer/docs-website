@@ -5,12 +5,12 @@ const unresolvedEncodingPattern =
 export const forbiddenPublicReferences = [
   {
     pattern:
-      /https?:\/\/(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
+      /https?:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
     pattern:
-      /git:\/\/(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
+      /git:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
