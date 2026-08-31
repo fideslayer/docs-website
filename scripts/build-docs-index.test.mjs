@@ -613,6 +613,43 @@ test("includes Markdown pages in the generated documentation bundle", async () =
   }
 });
 
+test("parses frontmatter delimiters with trailing whitespace", async () => {
+  const fixture = join(docsRoot, "frontmatter-trailing-whitespace-fixture.mdx");
+  await writeFile(
+    fixture,
+    "--- \t\ntitle: Frontmatter trailing whitespace fixture\ndescription: Verifies delimiter whitespace is not exported as page content.\n--- \t\n\nFixture body.\n",
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.deepEqual(
+      bundle.documents.find(
+        ({ slug }) => slug === "frontmatter-trailing-whitespace-fixture",
+      ),
+      {
+        slug: "frontmatter-trailing-whitespace-fixture",
+        locale: "en",
+        canonicalSlug: "frontmatter-trailing-whitespace-fixture",
+        title: "Frontmatter trailing whitespace fixture",
+        description:
+          "Verifies delimiter whitespace is not exported as page content.",
+        audience: null,
+        url: "https://docs.fideslayer.com/frontmatter-trailing-whitespace-fixture/",
+        markdown: "Fixture body.",
+      },
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves prose beginning with import or export while omitting MDX modules", async () => {
   const fixture = join(docsRoot, "import-export-prose-fixture.mdx");
   await writeFile(
