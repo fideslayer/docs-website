@@ -747,6 +747,25 @@ test("includes Markdown pages in the generated documentation bundle", async () =
   }
 });
 
+test("rejects Markdown pages with uppercase file extensions", async () => {
+  const fixture = join(docsRoot, "uppercase-extension-fixture.MDX");
+  await writeFile(fixture, "Uppercase extension fixture.\n");
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source uses an unsupported Markdown extension: uppercase-extension-fixture\.MDX/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("parses frontmatter delimiters with trailing whitespace", async () => {
   const fixture = join(docsRoot, "frontmatter-trailing-whitespace-fixture.mdx");
   await writeFile(

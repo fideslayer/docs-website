@@ -166,12 +166,13 @@ async function walk(directory) {
   const files = [];
   for (const entry of entries) {
     const path = join(directory, entry.name);
+    const extension = extname(entry.name);
     if (entry.isSymbolicLink()) {
       throw new Error(
         `Documentation source must not contain symbolic links: ${relative(root, path)}.`,
       );
     }
-    if ([".md", ".mdx"].includes(extname(entry.name))) {
+    if ([".md", ".mdx"].includes(extension)) {
       const stats = await lstat(path);
       if (!stats.isFile()) {
         throw new Error(
@@ -184,6 +185,13 @@ async function walk(directory) {
         );
       }
       files.push(path);
+    } else if (
+      entry.isFile() &&
+      [".md", ".mdx"].includes(extension.toLowerCase())
+    ) {
+      throw new Error(
+        `Documentation source uses an unsupported Markdown extension: ${relative(root, path)}.`,
+      );
     } else if (entry.isDirectory()) {
       files.push(...(await walk(path)));
     } else if (!entry.isFile()) {
