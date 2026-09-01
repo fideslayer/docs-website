@@ -1109,6 +1109,45 @@ test("omits raw HTML element content from generated Markdown exports", async () 
   }
 });
 
+test("omits unterminated raw HTML element content from generated Markdown exports", async () => {
+  const fixture = join(
+    docsRoot,
+    "unterminated-raw-html-element-export-fixture.mdx",
+  );
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Unterminated raw HTML element export fixture",
+      "description: Verifies unterminated raw HTML does not leak into exports.",
+      "---",
+      "",
+      "Visible introduction.",
+      '<div class="internal-only">Internal HTML-only note.',
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "unterminated-raw-html-element-export-fixture",
+      )?.markdown,
+      "Visible introduction.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("omits non-component raw HTML element content from generated Markdown exports", async () => {
   const fixture = join(docsRoot, "raw-html-element-export-fixture.mdx");
   await writeFile(

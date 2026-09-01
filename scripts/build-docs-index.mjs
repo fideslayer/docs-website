@@ -88,7 +88,7 @@ function cleanMarkdown(body) {
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<(script|style)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, "")
     .replace(
-      /<(?!Card(?:Grid)?\b)(?<tag>[a-z][\w:-]*)(?:\s+(?:[^>"']+|"[^"]*"|'[^']*')*)?\s*>[\s\S]*?<\/\k<tag>\s*>/gi,
+      /<(?!Card(?:Grid)?\b)(?<tag>[a-z][\w:-]*)(?:\s+(?:[^>"']+|"[^"]*"|'[^']*')*)?(?<!\/)>(?:[\s\S]*?<\/\k<tag>\s*>|[\s\S]*$)/gi,
       "",
     )
     .replace(
