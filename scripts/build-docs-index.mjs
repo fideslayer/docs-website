@@ -73,8 +73,13 @@ function cleanMarkdown(body) {
     (inlineCodeSpan) =>
       `\u0000${protectedSegments.push(inlineCodeSpan) - 1}\u0000`,
   );
+  const protectedUnterminatedInlineCode = protectedInlineCode.replace(
+    /(?<!\\)(?<prefix>(?:\\\\)*)(?<delimiter>`+)[\s\S]*$/g,
+    (inlineCodeSpan) =>
+      `\u0000${protectedSegments.push(inlineCodeSpan) - 1}\u0000`,
+  );
 
-  return protectedInlineCode
+  return protectedUnterminatedInlineCode
     .replace(/^import\s+(?:(?:[^\n]+\s+from\s+)?["'][^"']+["'])\s*;?\s*$/gm, "")
     .replace(
       /^export\s+(?:(?:type\s+)?(?:\*|\{[^}\n]*\})\s+from\s+["'][^"']+["']\s*;?\s*|(?:default\s+)?(?:async\s+)?(?:const|let|var|function|class)\b.*)$/gm,
