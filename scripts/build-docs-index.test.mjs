@@ -1254,6 +1254,42 @@ test("preserves angle brackets in inline code in generated Markdown exports", as
   }
 });
 
+test("preserves an unterminated inline code span in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "unterminated-inline-code-fixture.mdx");
+  const markdown = "Show `<Widget value={1} /> exactly.";
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Unterminated inline code export fixture",
+      "description: Verifies unclosed inline code remains intact.",
+      "---",
+      "",
+      markdown,
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "unterminated-inline-code-fixture",
+      )?.markdown,
+      markdown,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves escaped backticks without consuming later inline code in generated Markdown exports", async () => {
   const fixture = join(docsRoot, "escaped-inline-backticks-fixture.mdx");
   await writeFile(
