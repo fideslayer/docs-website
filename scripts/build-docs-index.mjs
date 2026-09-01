@@ -127,7 +127,7 @@ function cleanMarkdown(body) {
     .replace(/\n{3,}/g, "\n\n")
     .replace(
       /\u0000(\d+)\u0000/g,
-      (_, index) => protectedSegments[Number(index)],
+      (placeholder, index) => protectedSegments[Number(index)] ?? placeholder,
     )
     .trim();
 }

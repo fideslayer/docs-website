@@ -1293,6 +1293,41 @@ test("preserves angle brackets in inline code in generated Markdown exports", as
   }
 });
 
+test("preserves NUL placeholder-shaped text in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "nul-placeholder-fixture.mdx");
+  const markdown = "Keep \u00000\u0000 exactly as written.";
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: NUL placeholder export fixture",
+      "description: Verifies NUL text is not mistaken for an internal placeholder.",
+      "---",
+      "",
+      markdown,
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(({ slug }) => slug === "nul-placeholder-fixture")
+        ?.markdown,
+      markdown,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves an unterminated inline code span in generated Markdown exports", async () => {
   const fixture = join(docsRoot, "unterminated-inline-code-fixture.mdx");
   const markdown = "Show `<Widget value={1} /> exactly.";
