@@ -1072,6 +1072,43 @@ test("omits HTML comment content from generated Markdown exports", async () => {
   }
 });
 
+test("omits raw HTML element content from generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "raw-html-export-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Raw HTML export fixture",
+      "description: Verifies raw HTML content is not exported.",
+      "---",
+      "",
+      "Visible introduction.",
+      '<script>const privateToken = "do-not-export";</script>',
+      "<style>.internal-only { display: none; }</style>",
+      "Visible conclusion.",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(({ slug }) => slug === "raw-html-export-fixture")
+        ?.markdown,
+      "Visible introduction.\n\nVisible conclusion.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves angle brackets inside fenced code blocks in generated Markdown exports", async () => {
   const fixture = join(docsRoot, "code-fence-angle-brackets-fixture.mdx");
   await writeFile(
