@@ -33,6 +33,10 @@ export function validatePublicContent(source, file) {
   for (let pass = 0; pass < maxNormalizationPasses; pass += 1) {
     const decodedSource = normalizedSource
       .replaceAll("\\", "/")
+      .replace(
+        /<!--[\s\S]*?-->|<\/?[a-z][^>"']*(?:"[^"]*"|'[^']*')[^>"']*>|<\/?[a-z][^>]*>/gi,
+        "",
+      )
       .replace(/&amp;/gi, "&")
       .replace(/&#(?:0*47|x0*2f);?|&sol;/gi, "/")
       .replace(
