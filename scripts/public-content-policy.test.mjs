@@ -28,6 +28,19 @@ test("rejects qualified FidesLayer repository URLs", () => {
   );
 });
 
+test("rejects repository references obscured by inline markup", () => {
+  for (const reference of [
+    "fides<span>layer/</span>docs-website",
+    "fides<!-- hidden -->layer/docs-website",
+    'fides<span title=">"><!-- hidden -->layer/docs-website',
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /FidesLayer repository name/,
+    );
+  }
+});
+
 test("rejects FidesLayer repository URLs with HTTP user info", () => {
   for (const reference of [
     "https://token@github.com/fideslayer/docs-website",
