@@ -41,6 +41,26 @@ test("rejects repository references obscured by inline markup", () => {
   }
 });
 
+test("rejects repository references obscured by invisible Unicode characters", () => {
+  for (const character of [
+    "\u034F",
+    "\u200B",
+    "\u200C",
+    "\u200D",
+    "\u2060",
+    "\uFEFF",
+  ]) {
+    assert.throws(
+      () =>
+        validatePublicContent(
+          `See fides${character}layer/docs-website.`,
+          "guide.mdx",
+        ),
+      /FidesLayer repository name/,
+    );
+  }
+});
+
 test("rejects FidesLayer repository URLs with HTTP user info", () => {
   for (const reference of [
     "https://token@github.com/fideslayer/docs-website",
