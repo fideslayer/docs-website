@@ -56,10 +56,15 @@ test("rejects percent-encoded FidesLayer repository URLs", () => {
 });
 
 test("rejects malformed percent-encoded public content", () => {
-  assert.throws(
-    () => validatePublicContent("See fideslayer%2/docs-website.", "guide.mdx"),
-    /contains unresolved encoded content/,
-  );
+  for (const reference of [
+    "fideslayer%2/docs-website",
+    "fideslayer%c3%28/docs-website",
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /contains unresolved encoded content/,
+    );
+  }
 });
 
 test("rejects FidesLayer repository URLs with duplicate path separators", () => {
