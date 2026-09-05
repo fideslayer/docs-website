@@ -41,6 +41,17 @@ test("rejects repository references obscured by inline markup", () => {
   }
 });
 
+test("rejects repository URLs in HTML attributes", () => {
+  assert.throws(
+    () =>
+      validatePublicContent(
+        '<a href="https://github.com/fideslayer/docs-website">Read the guide</a>',
+        "guide.mdx",
+      ),
+    /private FidesLayer repository URL/,
+  );
+});
+
 test("rejects repository references obscured by invisible Unicode characters", () => {
   for (const character of [
     "\u034F",
