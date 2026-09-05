@@ -28,16 +28,22 @@ export const forbiddenPublicReferences = [
   },
 ];
 
+function assertNoForbiddenReference(source, file) {
+  for (const { pattern, reason } of forbiddenPublicReferences) {
+    if (pattern.test(source)) {
+      throw new Error(
+        `${file} contains a ${reason}. Published docs must be user-facing.`,
+      );
+    }
+  }
+}
+
 export function validatePublicContent(source, file) {
   let normalizedSource = source;
   for (let pass = 0; pass < maxNormalizationPasses; pass += 1) {
     const decodedSource = normalizedSource
       .replaceAll("\\", "/")
       .replace(/[\u034F\u200B-\u200D\u2060\uFEFF]/g, "")
-      .replace(
-        /<!--[\s\S]*?-->|<\/?[a-z][^>"']*(?:"[^"]*"|'[^']*')[^>"']*>|<\/?[a-z][^>]*>/gi,
-        "",
-      )
       .replace(/&amp;/gi, "&")
       .replace(/&#(?:0*47|x0*2f);?|&sol;/gi, "/")
       .replace(
@@ -62,19 +68,18 @@ export function validatePublicContent(source, file) {
           return encoded;
         }
       });
-    if (decodedSource === normalizedSource) break;
-    normalizedSource = decodedSource;
+    assertNoForbiddenReference(decodedSource, file);
+    const strippedSource = decodedSource.replace(
+      /<!--[\s\S]*?-->|<\/?[a-z][^>"']*(?:"[^"]*"|'[^']*')[^>"']*>|<\/?[a-z][^>]*>/gi,
+      "",
+    );
+    if (strippedSource === normalizedSource) break;
+    normalizedSource = strippedSource;
   }
   if (unresolvedEncodingPattern.test(normalizedSource)) {
     throw new Error(
       `${file} contains unresolved encoded content. Published docs must be user-facing.`,
     );
   }
-  for (const { pattern, reason } of forbiddenPublicReferences) {
-    if (pattern.test(normalizedSource)) {
-      throw new Error(
-        `${file} contains a ${reason}. Published docs must be user-facing.`,
-      );
-    }
-  }
+  assertNoForbiddenReference(normalizedSource, file);
 }
