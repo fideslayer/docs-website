@@ -4,15 +4,25 @@ description: Programmatic access to FidesLayer validation resources.
 audience: integrator
 ---
 
-## Validation resources
+## Run Suite resources
 
 Use the versioned Product API to integrate with Systems, Flows, Runs, Reports, and Evidence Bundles.
 
-The validation collection is available at:
+Use a Run Suite to group selected Flows under one Environment and change context.
+The Product API provides the Run Suite collection and manual start endpoint:
 
 ```text
-/api/v1/validations
+GET  /api/v1/run-suites
+POST /api/v1/run-suites
+POST /api/v1/run-suites/start
 ```
+
+Create a pending Run Suite when you want to prepare a group of Flows for
+review. Use the start endpoint to start the selected Flows as one Run Suite.
+The start response includes the Run Suite and the created Runs.
+
+`/api/v1/validations` is retired. Update integrations to use the Run Suite
+endpoints.
 
 Editing a Flow updates its current definition. It does not create a version automatically. Create an explicit immutable version of a Flow or Report when you need a fixed reference for a reproducible workflow or Run. Existing versions remain available as historical records. Run inputs are snapshotted at execution time.
 
