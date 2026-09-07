@@ -41,6 +41,17 @@ test("rejects repository references obscured by inline markup", () => {
   }
 });
 
+test("rejects repository URLs obscured by named URL entities", () => {
+  assert.throws(
+    () =>
+      validatePublicContent(
+        "See https&colon;&sol;&sol;github&period;com&sol;fideslayer&sol;docs-website.",
+        "guide.mdx",
+      ),
+    /private FidesLayer repository URL/,
+  );
+});
+
 test("rejects repository URLs in HTML attributes", () => {
   assert.throws(
     () =>

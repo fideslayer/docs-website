@@ -1,6 +1,12 @@
 const maxNormalizationPasses = 8;
 const unresolvedEncodingPattern =
-  /&amp;|&#(?:0*47|x0*2f);?|&sol;|&#(?:x[0-9a-f]+|[0-9]+);?|%(?:[0-9a-f]{2}|[0-9a-f](?![0-9a-f]))/i;
+  /&(amp|colon|period|sol);|&#(?:0*47|x0*2f);?|&#(?:x[0-9a-f]+|[0-9]+);?|%(?:[0-9a-f]{2}|[0-9a-f](?![0-9a-f]))/i;
+const namedUrlEntities = {
+  amp: "&",
+  colon: ":",
+  period: ".",
+  sol: "/",
+};
 
 export const forbiddenPublicReferences = [
   {
@@ -44,8 +50,11 @@ export function validatePublicContent(source, file) {
     const decodedSource = normalizedSource
       .replaceAll("\\", "/")
       .replace(/[\u034F\u200B-\u200D\u2060\uFEFF]/g, "")
-      .replace(/&amp;/gi, "&")
-      .replace(/&#(?:0*47|x0*2f);?|&sol;/gi, "/")
+      .replace(
+        /&(amp|colon|period|sol);/gi,
+        (_, entity) => namedUrlEntities[entity.toLowerCase()],
+      )
+      .replace(/&#(?:0*47|x0*2f);?/gi, "/")
       .replace(
         /&#(?:x([0-9a-f]+)|([0-9]+));?/gi,
         (entity, hexadecimal, decimal) => {
