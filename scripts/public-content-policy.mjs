@@ -6,6 +6,7 @@ const namedUrlEntities = {
   colon: ":",
   period: ".",
   sol: "/",
+  newline: "\n",
   tab: "\t",
 };
 
@@ -52,7 +53,7 @@ export function validatePublicContent(source, file) {
       .replaceAll("\\", "/")
       .replace(/[\u034F\u200B-\u200D\u2060\uFEFF]/g, "")
       .replace(
-        /&(amp|colon|period|sol|tab);/gi,
+        /&(amp|colon|newline|period|sol|tab);/gi,
         (_, entity) => namedUrlEntities[entity.toLowerCase()],
       )
       .replace(/&#(?:0*47|x0*2f);?/gi, "/")
