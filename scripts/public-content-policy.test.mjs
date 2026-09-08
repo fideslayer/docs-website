@@ -57,6 +57,7 @@ test("rejects repository URLs obscured by HTML whitespace entities", () => {
     "https://github.com&#9;/fideslayer/docs-website",
     "https://github.com&#x09;/fideslayer/docs-website",
     "https://github.com&Tab;/fideslayer/docs-website",
+    "https://github.com&NewLine;/fideslayer/docs-website",
   ]) {
     assert.throws(
       () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
