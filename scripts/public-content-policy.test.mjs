@@ -41,6 +41,18 @@ test("rejects repository references obscured by inline markup", () => {
   }
 });
 
+test("rejects repository references obscured by non-text HTML elements", () => {
+  for (const reference of [
+    "fides<em>layer</em>/docs-website",
+    'fides<svg aria-hidden="true"><path /></svg>layer/docs-website',
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /FidesLayer repository name/,
+    );
+  }
+});
+
 test("rejects repository URLs obscured by named URL entities", () => {
   assert.throws(
     () =>
