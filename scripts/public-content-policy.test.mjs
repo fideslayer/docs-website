@@ -52,6 +52,19 @@ test("rejects repository URLs obscured by named URL entities", () => {
   );
 });
 
+test("rejects repository URLs obscured by HTML whitespace entities", () => {
+  for (const reference of [
+    "https://github.com&#9;/fideslayer/docs-website",
+    "https://github.com&#x09;/fideslayer/docs-website",
+    "https://github.com&Tab;/fideslayer/docs-website",
+  ]) {
+    assert.throws(
+      () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      /private FidesLayer repository URL/,
+    );
+  }
+});
+
 test("rejects repository URLs in HTML attributes", () => {
   assert.throws(
     () =>

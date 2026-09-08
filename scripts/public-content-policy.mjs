@@ -6,6 +6,7 @@ const namedUrlEntities = {
   colon: ":",
   period: ".",
   sol: "/",
+  tab: "\t",
 };
 
 export const forbiddenPublicReferences = [
@@ -51,7 +52,7 @@ export function validatePublicContent(source, file) {
       .replaceAll("\\", "/")
       .replace(/[\u034F\u200B-\u200D\u2060\uFEFF]/g, "")
       .replace(
-        /&(amp|colon|period|sol);/gi,
+        /&(amp|colon|period|sol|tab);/gi,
         (_, entity) => namedUrlEntities[entity.toLowerCase()],
       )
       .replace(/&#(?:0*47|x0*2f);?/gi, "/")
@@ -70,6 +71,7 @@ export function validatePublicContent(source, file) {
             : entity;
         },
       )
+      .replace(/(?<=github\.com)[\t\n\f\r ]+(?=\/)/gi, "")
       .replace(/(?:%[0-9a-f]{2})+/gi, (encoded) => {
         try {
           return decodeURIComponent(encoded);
