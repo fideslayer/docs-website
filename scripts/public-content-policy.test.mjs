@@ -116,6 +116,14 @@ test("rejects repository references obscured by invisible Unicode characters", (
   }
 });
 
+test("rejects repository references obscured by soft hyphens", () => {
+  assert.throws(
+    () =>
+      validatePublicContent("See fides\u00ADlayer/docs-website.", "guide.mdx"),
+    /FidesLayer repository name/,
+  );
+});
+
 test("rejects FidesLayer repository URLs with HTTP user info", () => {
   for (const reference of [
     "https://token@github.com/fideslayer/docs-website",
