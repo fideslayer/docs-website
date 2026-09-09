@@ -103,6 +103,7 @@ test("rejects repository references obscured by invisible Unicode characters", (
     "\u200F",
     "\u202E",
     "\u2060",
+    "\u2063",
     "\u2066",
     "\u2069",
     "\uFEFF",
