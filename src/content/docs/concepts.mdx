@@ -4,9 +4,35 @@ description: The nouns and boundaries used across FidesLayer.
 audience: builder
 ---
 
-## Systems and Flows
+## Entity model
 
-A **System** is the product boundary that owns validation workflows. A **Flow** is a workflow definition that belongs to a System. You can create an immutable version of a Flow or Report when you need an addressable fixed reference; normal editing updates the current definition.
+This is the target conceptual model for validation. It defines the terms you use to describe behavior. Dynamic State resolution and the persistence model are still being defined.
+
+### Actions and States
+
+An **Action** is a discrete operation that changes application state. For example, logging in or uploading a photo are Actions.
+
+A **State** is an observable application situation reached through Actions. For example, a login page, an authenticated profile, or a feed are States. Tests execute against and validate States.
+
+### Tests and test cases
+
+A **Test** or **test case** observes a State. It evaluates explicit expected criteria and returns a report. A Test does not change application state.
+
+You can associate a test case with supporting target entities, including a page, a UI component such as a search bar, or a URL. These associations identify what the test covers. They do not make the test an Action.
+
+### Workflows and compositions
+
+A **Workflow** is a sequential or branching composition of Action nodes. Workflows can reuse shared setup nodes, such as login, instead of repeating that setup in every workflow.
+
+The exact way Tests connect to Workflows is still being defined. The core boundary is settled: Actions change State, while Tests observe and validate State.
+
+### Runs and Run groups
+
+A **Run** is an execution grouping for coordinating Workflows and Tests. **Run groups** are being discussed as a way to coordinate related execution and avoid repeating shared setup. Their lifecycle and data model are not yet final.
+
+## Current product terms
+
+A **System** is the product boundary that owns validation workflows. A **Flow** is a workflow definition that belongs to a System. You can create an immutable version of a Flow or Report when you need an addressable fixed reference. Normal editing updates the current definition.
 
 ## Standalone and composite Flows
 
