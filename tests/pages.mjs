@@ -11,6 +11,7 @@ export const pages = [
   "/connect-your-agent-for-developers/",
   "/mcp/",
   "/mcp-account-access/",
+  "/manage-token-access/",
   "/review-run-report-evidence/",
 ];
 

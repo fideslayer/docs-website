@@ -56,6 +56,7 @@ export default defineConfig({
               label: "Connect the FidesLayer MCP",
               slug: "mcp-account-access",
             },
+            { label: "Manage token access", slug: "manage-token-access" },
             {
               label: "For developers",
               slug: "connect-your-agent-for-developers",
