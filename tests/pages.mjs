@@ -13,6 +13,11 @@ export const pages = [
   "/review-run-report-evidence/",
 ];
 
+export const wcagPages = pages.flatMap((path) => [
+  path,
+  `/he${path === "/" ? "/" : path}`,
+]);
+
 export function pageSlug(path) {
   return path === "/" ? "index" : path.replaceAll("/", "");
 }
