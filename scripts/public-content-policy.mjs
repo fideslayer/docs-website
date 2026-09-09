@@ -52,7 +52,7 @@ export function validatePublicContent(source, file) {
     const decodedSource = normalizedSource
       .replaceAll("\\", "/")
       .replace(
-        /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g,
+        /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060\u2063\u2066-\u2069\uFEFF]/g,
         "",
       )
       .replace(
