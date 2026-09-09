@@ -97,7 +97,12 @@ test("rejects repository references obscured by invisible Unicode characters", (
     "\u200B",
     "\u200C",
     "\u200D",
+    "\u200E",
+    "\u200F",
+    "\u202E",
     "\u2060",
+    "\u2066",
+    "\u2069",
     "\uFEFF",
   ]) {
     assert.throws(
