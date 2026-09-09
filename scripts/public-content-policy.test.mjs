@@ -68,6 +68,8 @@ test("rejects repository URLs obscured by HTML whitespace entities", () => {
   for (const reference of [
     "https://github.com&#9;/fideslayer/docs-website",
     "https://github.com&#x09;/fideslayer/docs-website",
+    "https://github.com&#10;/fideslayer/docs-website",
+    "https://github.com&#x0A;/fideslayer/docs-website",
     "https://github.com&Tab;/fideslayer/docs-website",
     "https://github.com&NewLine;/fideslayer/docs-website",
   ]) {
