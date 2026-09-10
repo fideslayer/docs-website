@@ -9,7 +9,7 @@ audience: builder
 DSR identifies State. It does not perform an [Action](./action/) or decide a Test result.
 
 ```mermaid
-flowchart LR
+flowchart TD
   context[Execution context] --> dsr[Dynamic State Resolution] --> state[State]
   state --> test[Test] --> report[Report]
 ```
