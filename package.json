@@ -20,7 +20,7 @@
     "screenshots:prepare": "node tests/generate-screenshot-specs.mjs",
     "screenshots:update": "pnpm run screenshots:prepare && playwright test --project=desktop --project=mobile --update-snapshots=all",
     "screenshots:test": "node --test tests/docs-route-discovery.test.mjs && pnpm run screenshots:prepare && playwright test --project=desktop --project=mobile",
-    "test:wcag": "pnpm run build && playwright test tests/wcag.spec.mjs --project=wcag-desktop",
+    "test:wcag": "pnpm run build && playwright test tests/wcag.spec.mjs --project=wcag-desktop --project=wcag-mobile",
     "preview": "astro preview",
     "prepare": "husky"
   },
