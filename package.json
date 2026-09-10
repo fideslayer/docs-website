@@ -17,8 +17,9 @@
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "sync:assets": "node scripts/sync-assets.mjs",
     "build": "pnpm run sync:assets && pnpm run generate:docs-index && astro build",
-    "screenshots:update": "playwright test --project=desktop --project=mobile --update-snapshots=all",
-    "screenshots:test": "playwright test --project=desktop --project=mobile",
+    "screenshots:prepare": "node tests/generate-screenshot-specs.mjs",
+    "screenshots:update": "pnpm run screenshots:prepare && playwright test --project=desktop --project=mobile --update-snapshots=all",
+    "screenshots:test": "node --test tests/docs-route-discovery.test.mjs && pnpm run screenshots:prepare && playwright test --project=desktop --project=mobile",
     "test:wcag": "pnpm run build && playwright test tests/wcag.spec.mjs --project=wcag-desktop",
     "preview": "astro preview",
     "prepare": "husky"
