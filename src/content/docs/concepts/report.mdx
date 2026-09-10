@@ -1,0 +1,16 @@
+---
+title: Report
+description: Learn how a Test returns validation output.
+audience: builder
+---
+
+A **Report** is the output returned by a Test. It communicates the Test's result for the observed State.
+
+```mermaid
+flowchart LR
+  accTitle: A Test returns a Report
+  accDescr: A Test takes State as input and returns a Report as output.
+  state[State: input] --> test[Test: logic] --> report[Report: output]
+```
+
+A Run can produce Reports as runtime output. An Evidence Bundle contains evidence that supports a Report.
