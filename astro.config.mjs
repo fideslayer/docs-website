@@ -1,10 +1,12 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import mermaid from "astro-mermaid";
 import starlight from "@astrojs/starlight";
 
 export default defineConfig({
   site: "https://docs.fideslayer.com",
   integrations: [
+    mermaid({ enableLog: false }),
     starlight({
       title: "FidesLayer Documentation",
       description: "Evidence-driven validation for production systems.",

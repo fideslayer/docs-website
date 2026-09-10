@@ -32,11 +32,15 @@ Runs and Run suites are runtime components. They are not System-definition compo
 
 ```mermaid
 flowchart LR
+  accTitle: State changes through an Action
+  accDescr: An Action takes an initial State and produces a later State.
   stateBefore[State] --> action[Action] --> stateAfter[State]
 ```
 
 ```mermaid
 flowchart LR
+  accTitle: A Test returns a Report
+  accDescr: A Test takes State as input and returns a Report as output.
   state[State: input] --> test[Test: logic] --> report[Report: output]
 ```
 

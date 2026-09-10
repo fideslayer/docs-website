@@ -3,6 +3,7 @@
   "language": "en",
   "useGitignore": true,
   "words": [
+    "accDescr",
     "Astro",
     "Cloudflare",
     "FidesLayer",
