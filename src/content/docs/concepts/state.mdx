@@ -1,0 +1,26 @@
+---
+title: State
+description: Learn what FidesLayer treats as an observable application situation.
+audience: builder
+---
+
+A **State** is an observable application situation. An [Action](./action/) can reach or change a State. A [Test](./test/) observes and validates a State.
+
+## Examples
+
+In a backend application, a State can be an API resource after a request completes. For example, an order is paid and its status is visible through the application interface.
+
+In a desktop application, a State can be an editor with a document open and unsaved changes visible. Selecting **Save** is an Action that can change that State.
+
+These examples describe observable situations. They do not define how an application persists them.
+
+## Relationship to Actions
+
+```mermaid
+flowchart LR
+  stateBefore[State] --> action[Action] --> stateAfter[State]
+```
+
+An Action changes State. A Test does not change State.
+
+Read [Dynamic State Resolution](./dynamic-state-resolution/) for the target capability that identifies a State from execution context.

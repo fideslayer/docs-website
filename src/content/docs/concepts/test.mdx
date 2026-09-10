@@ -1,0 +1,14 @@
+---
+title: Test
+description: Learn how Tests observe and validate application State.
+audience: builder
+---
+
+A **Test** observes a [State](./state/) and evaluates explicit expected criteria. A Test returns a [Report](./report/). A Test does not change State.
+
+```mermaid
+flowchart LR
+  state[State: input] --> test[Test: logic] --> report[Report: output]
+```
+
+You can associate a Test with supporting targets, such as a page, a UI component, or a URL. These associations identify what the Test covers. They do not make the Test an [Action](./action/).

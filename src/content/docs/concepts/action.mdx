@@ -1,0 +1,16 @@
+---
+title: Action
+description: Learn how Actions change application State.
+audience: builder
+---
+
+An **Action** is a discrete operation that changes [State](./state/). Examples include submitting credentials, uploading a file, or selecting **Save** in a desktop application.
+
+```mermaid
+flowchart LR
+  stateBefore[State] --> action[Action] --> stateAfter[State]
+```
+
+An Action changes the application situation from one State to another. A [Test](./test/) has a different responsibility: it observes and validates State without changing it.
+
+A [Flow](./flow/) is an ordered composition of Actions for a validation journey.

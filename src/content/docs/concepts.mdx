@@ -1,52 +1,48 @@
 ---
 title: Product concepts
-description: The nouns and boundaries used across FidesLayer.
+description: Learn the target entities and boundaries used across FidesLayer.
 audience: builder
 ---
 
 ## Entity model
 
-This is the target conceptual model for validation. It defines the terms you use to describe behavior. Dynamic State resolution and the persistence model are still being defined.
+This target model defines the terms you use to describe validation behavior. Each entity has a dedicated page. The persistence model remains to be defined.
 
-### Actions and States
+## Core entities
 
-An **Action** is a discrete operation that changes application state. For example, logging in or uploading a photo are Actions.
+- [System](./concepts/system/) is the product boundary for a set of Flows.
+- [Flow](./concepts/flow/) is an ordered composition of Actions for a validation journey.
+- [State](./concepts/state/) is an observable application situation.
+- [Action](./concepts/action/) changes State.
+- [Test](./concepts/test/) observes and validates State.
+- [Report](./concepts/report/) is the output returned by a Test.
+- [Dynamic State Resolution](./concepts/dynamic-state-resolution/) is the target capability for identifying a State from execution context.
 
-A **State** is an observable application situation reached through Actions. For example, a login page, an authenticated profile, or a feed are States. Tests execute against and validate States.
+## Runtime components
 
-### Tests and test cases
+- [Run](./concepts/run/) is an execution of a Flow.
+- [Run suite](./concepts/run-suite/) coordinates related Runs at runtime.
+- [Evidence Bundle](./concepts/evidence-bundle/) contains evidence that supports a Report.
 
-A **Test** or **test case** observes a State. It evaluates explicit expected criteria and returns a report. A Test does not change application state.
+Runs and Run suites are runtime components. They are not System-definition components.
 
-You can associate a test case with supporting target entities, including a page, a UI component such as a search bar, or a URL. These associations identify what the test covers. They do not make the test an Action.
+## Core relationships
 
-### Workflows and compositions
+[States](./concepts/state/), [Actions](./concepts/action/), [Tests](./concepts/test/), and [Reports](./concepts/report/) have separate responsibilities:
 
-A **Workflow** is a sequential or branching composition of Action nodes. Workflows can reuse shared setup nodes, such as login, instead of repeating that setup in every workflow.
+```mermaid
+flowchart LR
+  stateBefore[State] --> action[Action] --> stateAfter[State]
+```
 
-The exact way Tests connect to Workflows is still being defined. The core boundary is settled: Actions change State, while Tests observe and validate State.
+```mermaid
+flowchart LR
+  state[State: input] --> test[Test: logic] --> report[Report: output]
+```
 
-### Runs and Run groups
+Actions change State. Tests observe and validate State. Tests return Reports.
 
-**Run groups** are being discussed as a way to coordinate related execution and avoid repeating shared setup. Their lifecycle and data model are not yet final.
-
-## Current product terms
-
-A **System** is the product boundary that owns validation workflows. A **Flow** is a workflow definition that belongs to a System. You can create an immutable version of a Flow or Report when you need an addressable fixed reference. Normal editing updates the current definition.
-
-## Standalone and composite Flows
-
-A Flow can describe one journey on its own. It can also compose other Flows.
-
-To call another Flow, include `/<flow-name>` in the Flow instruction. For example, `/login-email-otp` calls the Flow named `login-email-otp` before the next instruction. References run in the order they appear in the instruction.
-
-A slash reference is a Flow name, not a URL. Keep target URLs, hostnames, ports, credentials, and other target-specific access details in the selected Environment.
-
-## Runs, Reports, and Evidence
-
-A **Run** is an execution of an existing Flow. A **Report** is the output of a Run. An **Evidence Bundle** contains the evidence that supports the Report. Read [Review a Run report and evidence](./review-run-report-evidence/) for a task-oriented review workflow.
-
-Runs are separate entities from Reports. A Run review is not a Release review.
+Read [Compose Flows](./flow-composition/) to learn how a Flow can call another Flow. Read [Review a Run report and evidence](./review-run-report-evidence/) to review runtime output.
 
 ## Connect an agent
 
