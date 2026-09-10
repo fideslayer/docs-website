@@ -1,0 +1,19 @@
+---
+title: Dynamic State Resolution
+description: Learn the target boundary for identifying State from execution context.
+audience: builder
+---
+
+**Dynamic State Resolution (DSR)** is the target capability for identifying the State that a Test should observe from execution context.
+
+DSR identifies State. It does not perform an Action or decide a Test result.
+
+```mermaid
+flowchart TD
+  accTitle: Dynamic State Resolution identifies State
+  accDescr: Execution context is resolved to State, which a Test observes and returns as a Report.
+  context[Execution context] --> dsr[Dynamic State Resolution] --> state[State]
+  state --> test[Test] --> report[Report]
+```
+
+The exact inputs, resolution rules, lifecycle, and persistence model are still to be defined. This page defines the boundary without prescribing those details.
