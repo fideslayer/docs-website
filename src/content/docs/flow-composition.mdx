@@ -10,25 +10,25 @@ A **Flow** can describe one validation journey. You can also build a larger jour
 
 A standalone Flow contains the steps for one focused outcome. Give it a clear name and keep its instruction reusable.
 
-For example, a Flow named `login-email-otp` can describe the passwordless sign-in journey.
+For example, a Flow named `otp-login` can describe the passwordless sign-in journey.
 
 ## Call another Flow
 
-To call a Flow, write `/<flow-name>` in the parent Flow instruction.
+To call a Flow, write `/flow:<flow-name>` in the parent Flow instruction.
 
 For example, this instruction calls the login Flow before it checks the homepage agent:
 
 ```text
-First call /login-email-otp.
+First call /flow:otp-login.
 Then open the homepage and send "hi" to the FidesLayer agent.
 Verify that the agent returns a response.
 ```
 
-`/login-email-otp` calls the Flow named `login-email-otp`. References run in the order they appear. The called Flow completes before the parent Flow continues with the next instruction.
+`/flow:otp-login` calls the Flow named `otp-login`. References run in the order they appear. The called Flow completes before the parent Flow continues with the next instruction.
 
 ## Keep references and targets separate
 
-A slash reference is a Flow name. It is not a URL.
+A `/flow:<flow-name>` reference names a Flow. It is not a URL.
 
 Keep target-specific access details in the Environment selected for the Run. This includes URLs, hostnames, ports, credentials, and other instructions needed to reach the target.
 
