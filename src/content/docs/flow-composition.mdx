@@ -16,15 +16,16 @@ For example, a Flow named `otp-login` can describe the passwordless sign-in jour
 
 To call a Flow, write `/flow:<flow-name>` in the parent Flow instruction.
 
-For example, this instruction calls the login Flow before it checks the homepage agent:
+For example, this instruction calls the login Flow, then calls a Test, before it checks the homepage agent:
 
 ```text
 First call /flow:otp-login.
+Then call /test:agent-response.
 Then open the homepage and send "hi" to the FidesLayer agent.
 Verify that the agent returns a response.
 ```
 
-`/flow:otp-login` calls the Flow named `otp-login`. References run in the order they appear. The called Flow completes before the parent Flow continues with the next instruction.
+`/flow:otp-login` calls the Flow named `otp-login`. `/test:agent-response` calls the Test named `agent-response`. Both are references, not URLs. References run in the order they appear: the parent Flow calls the login Flow, then the named Test, before it continues with the next instruction.
 
 ## Keep references and targets separate
 
