@@ -1,19 +1,18 @@
 ---
 title: Dynamic State Resolution
-description: Learn how a Dynamic State Resolution request lets an agent reach a requested State on its own.
+description: Learn how Dynamic State Resolution lets an agent reach a required State on its own.
 audience: builder
 ---
 
-**Dynamic State Resolution (DSR)** is an instruction, or request, given to an agent at runtime.
+**Dynamic State Resolution (DSR)** is an abstract capability: an agent is not prescribed every Flow step to reach a system State.
 
-Rather than giving the agent a prescribed Flow to reach a system State, a DSR request gives it a requested State. The agent constructs and executes a suitable Flow itself to reach that State, so it can then perform the requested Actions and Tests.
+Instead, the agent determines and constructs a suitable Flow itself to reach the required State, so it can then perform the needed Actions and Tests.
 
 ```mermaid
 flowchart TD
-  accTitle: A DSR request asks an agent to reach a requested State
-  accDescr: An agent receives a DSR request, constructs a suitable Flow, reaches the requested State, and performs the requested Actions and Tests.
-  dsr[DSR request] --> agent[Agent]
-  agent --> flow[Suitable Flow]
-  flow --> state[Requested State]
-  state --> actions[Requested Actions and Tests]
+  accTitle: Dynamic State Resolution lets an agent reach a required State
+  accDescr: An agent determines and constructs a suitable Flow, reaches the required State, and performs the needed Actions and Tests.
+  agent[Agent] --> flow[Suitable Flow]
+  flow --> state[Required State]
+  state --> actions[Needed Actions and Tests]
 ```
