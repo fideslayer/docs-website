@@ -15,8 +15,8 @@ This target model defines the terms you use to describe validation behavior. Eac
 - [State](./concepts/state/) is an observable application situation.
 - [Action](./concepts/action/) changes State.
 - [Test](./concepts/test/) observes and validates State.
-- [Report](./concepts/report/) is the output returned by a Test.
-- [Dynamic State Resolution](./concepts/dynamic-state-resolution/) is the target capability for identifying a State from execution context.
+- [Report](./concepts/report/) is an instance of a user-managed Report template for a specific Test in a specific Run.
+- [Dynamic State Resolution](./concepts/dynamic-state-resolution/) is an abstract capability that lets an agent determine, construct, and execute a suitable Flow to reach a required State before performing Actions and Tests.
 
 ## Runtime components
 
@@ -39,12 +39,14 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  accTitle: A Test returns a Report
-  accDescr: A Test takes State as input and returns a Report as output.
-  state[State: input] --> test[Test: logic] --> report[Report: output]
+  accTitle: A Report instantiates a template for a Test in a Run
+  accDescr: A Report template combines with a Test and a Run to produce a Report instance.
+  test[Test] --> report[Report]
+  run[Run] --> report
+  template[Report template] --> report
 ```
 
-Actions change State. Tests observe and validate State. Tests return Reports.
+Actions change State. Tests observe and validate State. You manage a Report template; each Report is an instance of that template for a specific Test in a specific Run.
 
 Read [Compose Flows](./flow-composition/) to learn how a Flow can call another Flow. Read [Review a Run report and evidence](./review-run-report-evidence/) to review runtime output.
 
