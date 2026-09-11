@@ -1,19 +1,19 @@
 ---
 title: Dynamic State Resolution
-description: Learn the target boundary for identifying State from execution context.
+description: Learn how a Dynamic State Resolution request lets an agent reach a requested State on its own.
 audience: builder
 ---
 
-**Dynamic State Resolution (DSR)** is the target capability for identifying the State that a Test should observe from execution context.
+**Dynamic State Resolution (DSR)** is an instruction, or request, given to an agent at runtime.
 
-DSR identifies State. It does not perform an Action or decide a Test result.
+Rather than giving the agent a prescribed Flow to reach a system State, a DSR request gives it a requested State. The agent constructs and executes a suitable Flow itself to reach that State, so it can then perform the requested Actions and Tests.
 
 ```mermaid
 flowchart TD
-  accTitle: Dynamic State Resolution identifies State
-  accDescr: Execution context is resolved to State, which a Test observes and returns as a Report.
-  context[Execution context] --> dsr[Dynamic State Resolution] --> state[State]
-  state --> test[Test] --> report[Report]
+  accTitle: A DSR request asks an agent to reach a requested State
+  accDescr: An agent receives a DSR request, constructs a suitable Flow, reaches the requested State, and performs the requested Actions and Tests.
+  dsr[DSR request] --> agent[Agent]
+  agent --> flow[Suitable Flow]
+  flow --> state[Requested State]
+  state --> actions[Requested Actions and Tests]
 ```
-
-The exact inputs, resolution rules, lifecycle, and persistence model are still to be defined. This page defines the boundary without prescribing those details.

@@ -8,7 +8,7 @@ test("DSR diagram is accessible and responsive", async ({ page }, testInfo) => {
   const diagram = page.locator("pre.mermaid svg");
   await expect(diagram).toHaveAttribute("aria-labelledby", /.+/);
   await expect(diagram.locator("title")).toHaveText(
-    "Dynamic State Resolution identifies State",
+    "A DSR request asks an agent to reach a requested State",
   );
 
   if (testInfo.project.name === "mobile") {
