@@ -22,7 +22,7 @@ This target model defines the terms you use to describe validation behavior. Eac
 
 - [Run](./concepts/run/) is an execution of a Flow.
 - [Run suite](./concepts/run-suite/) coordinates related Runs at runtime.
-- [Evidence Bundle](./concepts/evidence-bundle/) belongs to a Run and contains evidence items explicitly linked to the individual Reports they support.
+- [Evidence Bundle](./concepts/evidence-bundle/) belongs to a Run; each Report links to the specific evidence items in it that support that Report.
 
 Runs and Run suites are runtime components. They are not System-definition components.
 
@@ -46,10 +46,10 @@ flowchart LR
   template[Report template] --> report
   run --> evidence[Evidence Bundle]
   evidence --> item[Evidence item]
-  item -. supports .-> report
+  report -. links to .-> item
 ```
 
-Actions change State. Tests observe and validate State. You manage a Report template; each Report is an instance of that template for a specific Test in a specific Run. A Run-owned Evidence Bundle can link one evidence item to one or more Reports.
+Actions change State. Tests observe and validate State. You manage a Report template; each Report is an instance of that template for a specific Test in a specific Run. A Report can link to one or more evidence items in the Run's Evidence Bundle, and the same evidence item can be linked from more than one Report.
 
 Read [Compose Flows](./flow-composition/) to learn how a Flow can call another Flow. Read [Review a Run report and evidence](./review-run-report-evidence/) to review runtime output.
 
