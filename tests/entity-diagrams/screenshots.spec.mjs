@@ -40,9 +40,22 @@ test("docs /concepts/ keeps System definition and runtime boundaries explicit", 
     diagram.locator("g.node", { hasText: /^Flow [ABC]$/ }),
   ).toHaveCount(3);
   await expect(diagram.locator("g.node", { hasText: /^Test$/ })).toHaveCount(6);
-  await expect(
-    diagram.locator("g.node", { hasText: /^(Run suite|Run 1|Run 2)$/ }),
-  ).toHaveCount(3);
+  const runtimeNodes = diagram.locator("g.node", {
+    hasText: /^(Run suite|Run 1|Run 2)$/,
+  });
+  await expect(runtimeNodes).toHaveCount(3);
+
+  const clusterBox = await diagram.locator("g.cluster").boundingBox();
+  const runtimeBoxes = await runtimeNodes.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect()),
+  );
+  for (const box of runtimeBoxes) {
+    const outsideHorizontally =
+      box.x + box.width < clusterBox.x || box.x > clusterBox.x + clusterBox.width;
+    const outsideVertically =
+      box.y + box.height < clusterBox.y || box.y > clusterBox.y + clusterBox.height;
+    expect(outsideHorizontally || outsideVertically).toBe(true);
+  }
 
   const links = await diagram.locator("path.flowchart-link").evaluateAll((paths) =>
     paths.map((path) => path.id.replace(/^.*-L_/, "").replace(/_0$/, "")),
