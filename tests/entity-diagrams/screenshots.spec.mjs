@@ -17,7 +17,7 @@ test("docs /concepts/ renders accessible, responsive entity diagrams", async ({
   );
   await expect(diagrams.nth(2)).toHaveAttribute("aria-labelledby", /.+/);
   await expect(diagrams.nth(2).locator("title")).toHaveText(
-    "A System scope contains Flows that connect to Tests, with Flow executions outside the boundary",
+    "A System scope contains Flow and Test groups, with Flow executions outside the boundary",
   );
   await expect
     .poll(() =>
@@ -39,13 +39,25 @@ test("docs /concepts/ keeps System definition and runtime boundaries explicit", 
   await expect(
     diagram.locator("g.node", { hasText: /^Flow [ABC]$/ }),
   ).toHaveCount(3);
-  await expect(diagram.locator("g.node", { hasText: /^Test$/ })).toHaveCount(6);
+  const systemNodes = diagram.locator("g.node", {
+    hasText: /^(Flow [ABC]|Test)$/,
+  });
+  await expect(systemNodes).toHaveCount(9);
   const runtimeNodes = diagram.locator("g.node", {
     hasText: /^(Run suite|Run 1\s*Flow A execution|Run 2\s*Flow B execution)$/,
   });
   await expect(runtimeNodes).toHaveCount(3);
 
   const clusterBox = await diagram.locator("g.cluster").boundingBox();
+  const systemBoxes = await systemNodes.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect()),
+  );
+  for (const box of systemBoxes) {
+    expect(box.x).toBeGreaterThanOrEqual(clusterBox.x);
+    expect(box.y).toBeGreaterThanOrEqual(clusterBox.y);
+    expect(box.x + box.width).toBeLessThanOrEqual(clusterBox.x + clusterBox.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(clusterBox.y + clusterBox.height);
+  }
   const runtimeBoxes = await runtimeNodes.evaluateAll((nodes) =>
     nodes.map((node) => node.getBoundingClientRect()),
   );

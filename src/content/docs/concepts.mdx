@@ -50,23 +50,23 @@ Actions change State. Tests observe and validate State. You manage a Report temp
 
 ## System scope
 
-A System is a definition-scope boundary that contains several Flows. Each Flow connects to one to three Tests. Runs and a Run suite sit outside the System boundary: each Run is an execution instance of a Flow, and a Run suite coordinates related Runs.
+A System is a definition-scope boundary that contains several Flows and their associated Tests. Each Flow connects to one to three Tests inside the System. Runs and a Run suite sit outside the System boundary: each Run is an execution instance of a Flow, and a Run suite coordinates related Runs.
 
 ```mermaid
 flowchart TD
-  accTitle: A System scope contains Flows that connect to Tests, with Flow executions outside the boundary
-  accDescr: The System boundary contains Flow A, Flow B, and Flow C. Flow A connects to two Tests, Flow B connects to one Test, and Flow C connects to three Tests. Outside the System boundary, a Run suite coordinates Run 1, an execution of Flow A, and Run 2, an execution of Flow B. A Run does not contain or own a Flow.
+  accTitle: A System scope contains Flow and Test groups, with Flow executions outside the boundary
+  accDescr: The System boundary contains Flow A, Flow B, and Flow C and their associated Tests. Flow A connects to two Tests, Flow B connects to one Test, and Flow C connects to three Tests. Outside the System boundary, a Run suite coordinates Run 1, an execution of Flow A, and Run 2, an execution of Flow B. A Run does not contain or own a Flow.
   subgraph system[System]
     flowA[Flow A]
     flowB[Flow B]
     flowC[Flow C]
+    flowA --> testA1[Test]
+    flowA --> testA2[Test]
+    flowB --> testB1[Test]
+    flowC --> testC1[Test]
+    flowC --> testC2[Test]
+    flowC --> testC3[Test]
   end
-  flowA --> testA1[Test]
-  flowA --> testA2[Test]
-  flowB --> testB1[Test]
-  flowC --> testC1[Test]
-  flowC --> testC2[Test]
-  flowC --> testC3[Test]
   runSuite[Run suite] -- coordinates --> run1[Run 1<br/>Flow A execution]
   runSuite -- coordinates --> run2[Run 2<br/>Flow B execution]
   flowA -- is executed as --> run1
