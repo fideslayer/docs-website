@@ -1,0 +1,13 @@
+---
+title: Flow
+description: Learn how a Flow composes Actions for a validation journey.
+audience: builder
+---
+
+A **Flow** is an ordered composition of Actions for a validation journey. A Flow belongs to one System.
+
+A Flow can describe one journey on its own. It can also call another Flow. Use `/flow:<flow-name>` in a Flow instruction to call the named Flow before the next instruction, for example `/flow:otp-login`.
+
+A Flow reference uses the `/flow:<flow-name>` form. It is not a URL. Keep target URLs, hostnames, ports, credentials, and other target-specific access details in the selected Environment.
+
+Read [Compose Flows](../../flow-composition/) for an example. A Run executes an existing Flow at runtime.
