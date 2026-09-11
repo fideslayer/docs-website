@@ -45,6 +45,32 @@ export default defineConfig({
           label: "Concepts",
           items: [
             { label: "Product concepts", slug: "concepts" },
+            {
+              label: "Core entities",
+              items: [
+                { label: "System", slug: "concepts/system" },
+                { label: "Flow", slug: "concepts/flow" },
+                { label: "State", slug: "concepts/state" },
+                { label: "Action", slug: "concepts/action" },
+                { label: "Test", slug: "concepts/test" },
+                { label: "Report", slug: "concepts/report" },
+                {
+                  label: "Dynamic State Resolution",
+                  slug: "concepts/dynamic-state-resolution",
+                },
+              ],
+            },
+            {
+              label: "Runtime components",
+              items: [
+                { label: "Run", slug: "concepts/run" },
+                { label: "Run suite", slug: "concepts/run-suite" },
+                {
+                  label: "Evidence Bundle",
+                  slug: "concepts/evidence-bundle",
+                },
+              ],
+            },
             { label: "Compose Flows", slug: "flow-composition" },
             { label: "Project handbooks", slug: "handbook" },
           ],
