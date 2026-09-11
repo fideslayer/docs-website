@@ -1,0 +1,16 @@
+---
+title: Report
+description: Learn how Reports instantiate templates for Test executions.
+audience: builder
+---
+
+A **Report template** is a user-managed definition of the report format for a Test. A **Report** is an instance of that template for a specific Test in a specific Run.
+
+```mermaid
+flowchart LR
+  accTitle: A Report instantiates a template for a Test Run
+  accDescr: A Report template defines a Test's format. A Run produces a Report instance for that Test.
+  template[Report template] --> test[Test] --> run[Run] --> report[Report instance]
+```
+
+A Run can produce a Report instance for each Test it executes. An Evidence Bundle contains evidence that supports a Report.
