@@ -17,7 +17,7 @@ test("docs /concepts/ renders accessible, responsive entity diagrams", async ({
   );
   await expect(diagrams.nth(2)).toHaveAttribute("aria-labelledby", /.+/);
   await expect(diagrams.nth(2).locator("title")).toHaveText(
-    "A System scope contains Flows that connect to Tests, with Runs and a Run suite outside the boundary",
+    "A System scope contains Flows that connect to Tests, with Flow executions outside the boundary",
   );
   await expect
     .poll(() =>
@@ -41,7 +41,7 @@ test("docs /concepts/ keeps System definition and runtime boundaries explicit", 
   ).toHaveCount(3);
   await expect(diagram.locator("g.node", { hasText: /^Test$/ })).toHaveCount(6);
   const runtimeNodes = diagram.locator("g.node", {
-    hasText: /^(Run suite|Run 1|Run 2)$/,
+    hasText: /^(Run suite|Run 1\s*Flow A execution|Run 2\s*Flow B execution)$/,
   });
   await expect(runtimeNodes).toHaveCount(3);
 
@@ -62,7 +62,8 @@ test("docs /concepts/ keeps System definition and runtime boundaries explicit", 
   );
   expect(links.filter((link) => /^flow[A-C]_test/.test(link))).toHaveLength(6);
   expect(links.filter((link) => /^runSuite_run/.test(link))).toHaveLength(2);
-  expect(links.filter((link) => /^run[12]_flow/.test(link))).toHaveLength(2);
+  expect(links.filter((link) => /^flow[AB]_run/.test(link))).toHaveLength(2);
+  await expect(diagram).toContainText("is executed as");
 
   if (testInfo.project.name === "mobile") {
     await expect
