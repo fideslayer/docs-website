@@ -22,6 +22,31 @@ A **Run** is an execution of an existing Flow. A **Report** is the output of a R
 
 Runs are separate entities from Reports. A Run review is not a Release review.
 
+## System scope
+
+A System is a definition-scope boundary that contains several Flows. Each Flow connects to one to three Tests. Runs and a Run suite sit outside the System boundary: a Run executes a Flow, and a Run suite coordinates related Runs.
+
+```mermaid
+flowchart TD
+  accTitle: A System scope contains Flows that connect to Tests, with Runs and a Run suite outside the boundary
+  accDescr: The System boundary contains Flow A, Flow B, and Flow C. Flow A connects to two Tests, Flow B connects to one Test, and Flow C connects to three Tests. Outside the System boundary, a Run suite coordinates Run 1 and Run 2, and each Run executes a Flow inside the System.
+  subgraph system[System]
+    flowA[Flow A]
+    flowB[Flow B]
+    flowC[Flow C]
+  end
+  flowA --> testA1[Test]
+  flowA --> testA2[Test]
+  flowB --> testB1[Test]
+  flowC --> testC1[Test]
+  flowC --> testC2[Test]
+  flowC --> testC3[Test]
+  runSuite[Run suite] -- coordinates --> run1[Run 1]
+  runSuite -- coordinates --> run2[Run 2]
+  run1 -- executes --> flowA
+  run2 -- executes --> flowB
+```
+
 ## Connect an agent
 
 Choose the MCP connection that matches what you want your agent to do:
