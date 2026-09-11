@@ -1,16 +1,16 @@
 ---
 title: Report
-description: Learn how a Test returns validation output.
+description: Learn how Reports instantiate templates for Test executions.
 audience: builder
 ---
 
-A **Report** is the output returned by a Test. It communicates the Test's result for the observed State.
+A **Report template** defines the report format for a Test. A **Report** is an instance of that template for a specific Test in a specific Run.
 
 ```mermaid
 flowchart LR
-  accTitle: A Test returns a Report
-  accDescr: A Test takes State as input and returns a Report as output.
-  state[State: input] --> test[Test: logic] --> report[Report: output]
+  accTitle: A Report instantiates a template for a Test Run
+  accDescr: A Report template defines a Test's format. A Run produces a Report instance for that Test.
+  template[Report template] --> test[Test] --> run[Run] --> report[Report instance]
 ```
 
-A Run can produce Reports as runtime output. An Evidence Bundle contains evidence that supports a Report.
+A Run can produce a Report instance for each Test it executes. An Evidence Bundle contains evidence that supports a Report.
