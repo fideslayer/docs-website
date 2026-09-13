@@ -34,6 +34,7 @@ export default defineConfig({
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
             { label: "Create and edit a Flow", slug: "create-a-flow" },
+            { label: "Find Reports", slug: "find-reports" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
             {
               label: "Review a Run report and evidence",
