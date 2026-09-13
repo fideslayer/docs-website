@@ -552,6 +552,31 @@ test("rejects punctuation and URL continuations after an approved reference", ()
   }
 });
 
+test("HTML URL parsing cannot turn an approved prefix into a private destination", () => {
+  for (const whitespace of ["\t", "\n", "\r", " ", " \t"]) {
+    for (const suffix of [
+      "-private",
+      "/../docs-website",
+      "foo/../docs-website",
+    ]) {
+      const value = `https://github.com/fideslayer/onboarding${whitespace}${suffix}`;
+      assert.throws(() =>
+        validatePublicContent(`<a href="${value}">Repository</a>`, "guide.mdx"),
+      );
+    }
+  }
+});
+
+test("checks browser destinations in templates and nested HTML", () => {
+  for (const source of [
+    '<template><a href="https://github.com/fideslayer/onboarding\t/../docs-website">Link</a></template>',
+    "<iframe srcdoc=\"&lt;a href='https://github.com/fideslayer/onboarding&#9;/../docs-website'&gt;Link&lt;/a&gt;\"></iframe>",
+    '<a href="//github.com/fideslayer/onboarding\t/../docs-website">Link</a>',
+  ]) {
+    assert.throws(() => validatePublicContent(source, "guide.mdx"));
+  }
+});
+
 test("normalization cannot join a hidden suffix onto an approved URL", () => {
   for (const suffix of [
     "\uFEFF-private",

@@ -1,3 +1,5 @@
+import { parseFragment } from "parse5";
+
 const maxNormalizationPasses = 8;
 const unresolvedEncodingPattern =
   /&(amp|colon|period|sol);|&#(?:0*47|x0*2f);?|&#(?:x[0-9a-f]+|[0-9]+);?|%(?:[0-9a-f]{2}|[0-9a-f](?![0-9a-f]))/i;
@@ -58,11 +60,13 @@ function assertNoForbiddenReference(source, file) {
   }
 }
 
-export function validatePublicContent(source, file) {
-  let normalizedSource = source.replaceAll(
-    approvedPublicReferencePattern,
-    "APPROVED_PUBLIC_REFERENCE",
-  );
+function validateReferenceText(source, file, allowPublicReferences = true) {
+  let normalizedSource = allowPublicReferences
+    ? source.replaceAll(
+        approvedPublicReferencePattern,
+        "APPROVED_PUBLIC_REFERENCE",
+      )
+    : source;
   for (let pass = 0; pass < maxNormalizationPasses; pass += 1) {
     const decodedSource = normalizedSource
       .replaceAll("\\", "/")
@@ -112,4 +116,32 @@ export function validatePublicContent(source, file) {
     );
   }
   assertNoForbiddenReference(normalizedSource, file);
+}
+
+export function validatePublicContent(source, file) {
+  // HTML attribute whitespace is not a prose boundary: browsers strip tabs and
+  // line breaks from URLs and resolve dot segments. Validate parsed destinations
+  // before masking prose references, using HTML and URL parsers rather than
+  // attempting to reproduce their normalization rules with regular expressions.
+  const pending = [parseFragment(source)];
+  while (pending.length > 0) {
+    const node = pending.pop();
+    for (const attribute of node.attrs || []) {
+      const destination = URL.parse(
+        attribute.value,
+        "https://public-content.invalid",
+      );
+      if (
+        destination &&
+        attribute.value.replaceAll(approvedPublicReferencePattern, "") !== ""
+      ) {
+        validateReferenceText(destination.href, file, false);
+      }
+      if (attribute.name === "srcdoc")
+        pending.push(parseFragment(attribute.value));
+    }
+    pending.push(...(node.childNodes || []));
+    if (node.content) pending.push(node.content);
+  }
+  validateReferenceText(source, file);
 }
