@@ -11,7 +11,21 @@ audience: builder
 3. [Start a **Run** with the required pre-run questions](./run-a-saved-flow/).
 4. [Review the generated **Report** and its **Evidence Bundle**](./review-run-report-evidence/).
 
-Flows belong to Systems. A Flow can be standalone or call another Flow with a `/<flow-name>` reference, such as `/login-email-otp`. Runs are separate execution records. Reports are run outputs.
+Flows belong to Systems. A Flow can be standalone or call another Flow with a `/flow:<flow-name>` reference, such as `/flow:otp-login`. Runs are separate execution records. Reports are run outputs.
+
+## Orchestrate a Flow as a workflow
+
+A Flow orchestrates Actions and Tests between a starting State and an ending State. **Workflow** is the conceptual term for this orchestration; it is not a separate API entity or persisted resource. **Flow** remains the API resource name, and Report templates keep their existing meaning: each Report is an instance of a Report template for a specific Test in a specific Run.
+
+### Worked example: verify a profile image update
+
+1. **Setup prerequisite:** Sign in so the Flow starts from a signed-in user on the profile page. This login step is a setup prerequisite, not a Test on its own, and it does not cover every negative-login scenario — a Flow that checks invalid-login handling runs that as its own separate scenario.
+2. **Action:** Upload the intended profile image.
+3. **Expected State:** The profile page is expected to display the intended image. This is the target State the next step checks for; the Flow does not assume the upload already succeeded.
+4. **Test:** Verify that the profile page displays the intended image. The Test observes State and checks it against this expected outcome, without changing the State under test.
+5. **Output:** The Run produces a Report with the result. Its Evidence Bundle supports the Report, for example with a screenshot of the displayed image.
+
+Checking that an invalid email produces an error is a separate scenario. Its Actions enter and submit the invalid email to establish that condition, and its Test only observes the resulting error message. Keep input entry inside an Action step, never inside the Test step, so the Test never mutates the State it evaluates.
 
 ## Choose the right integration
 
