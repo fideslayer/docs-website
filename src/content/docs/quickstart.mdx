@@ -6,12 +6,16 @@ audience: builder
 
 ## The basic flow
 
+If you already know what you want to validate, set it up directly:
+
 1. Create or select a **System**.
 2. Define a **Flow** that describes the journey to validate.
 3. [Start a **Run** with the required pre-run questions](./run-a-saved-flow/).
 4. [Review the generated **Report** and its **Evidence Bundle**](./review-run-report-evidence/).
 
 Flows belong to Systems. A Flow can be standalone or call another Flow with a `/flow:<flow-name>` reference, such as `/flow:otp-login`. Runs are separate execution records. Reports are run outputs.
+
+If you'd rather have an agent propose a starting point instead of defining everything yourself, see [Planned MVP onboarding](#planned-mvp-onboarding) below.
 
 ## Orchestrate a Flow as a workflow
 
@@ -26,6 +30,19 @@ A Flow orchestrates Actions and Tests between a starting State and an ending Sta
 5. **Output:** The judging LLM generates a Report from the Report template for this Test in this Run. Its Evidence Bundle supports the Report, for example with a screenshot of the displayed image.
 
 Checking that an invalid email produces an error is a separate scenario. Its Actions enter and submit the invalid email to establish that condition, and its Test only observes the resulting error message. Keep input entry inside an Action step, never inside the Test step, so the Test never mutates the State it evaluates.
+
+## Planned MVP onboarding
+
+Translating an entire existing product into Systems and Flows by hand is costly, especially when you're just getting started. FidesLayer's MVP scope includes an agent-assisted onboarding journey that proposes a starting point for you to review, rather than requiring you to define everything from scratch:
+
+1. **Provide authorized access to relevant context.** You point an agent at the repositories or context that describe your product, scoped to what you're authorized to share and excluding secrets.
+2. **The agent proposes an initial structure.** Based on that context, it drafts candidate Systems, Flows, and acceptance criteria for you to consider.
+3. **You review and correct the proposal.** Nothing is saved or run until you've reviewed it; you can edit, remove, or add to what the agent suggested before anything is created.
+4. **Start with a small set of valuable sanity scenarios.** Rather than covering the whole product at once, onboarding aims at a handful of scenarios worth validating first, so you get useful signal quickly instead of a large upfront translation effort.
+
+This journey starts small deliberately: a small set of scenarios you've reviewed is more valuable early on than a large batch you haven't checked.
+
+How you provide repository or context access — for example, a GitHub connection or an onboarding skill or command — is still under consideration and not yet a confirmed, available integration. Check current product documentation and release notes before relying on a specific integration path.
 
 ## Choose the right integration
 
