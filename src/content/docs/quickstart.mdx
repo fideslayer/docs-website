@@ -22,8 +22,8 @@ A Flow orchestrates Actions and Tests between a starting State and an ending Sta
 1. **Setup prerequisite:** Sign in so the Flow starts from a signed-in user on the profile page. This login step is a setup prerequisite, not a Test on its own, and it does not cover every negative-login scenario — a Flow that checks invalid-login handling runs that as its own separate scenario.
 2. **Action:** Upload the intended profile image.
 3. **Expected State:** The profile page is expected to display the intended image. This is the target State the next step checks for; the Flow does not assume the upload already succeeded.
-4. **Test:** Verify that the profile page displays the intended image. The Test observes State and checks it against this expected outcome, without changing the State under test.
-5. **Output:** The Run produces a Report with the result. Its Evidence Bundle supports the Report, for example with a screenshot of the displayed image.
+4. **Test:** Verify that the profile page displays the intended image. The Test is an LLM-as-a-judge evaluation that observes State and checks it against this expected outcome, without changing the State under test.
+5. **Output:** The judging LLM generates a Report from the Report template for this Test in this Run. Its Evidence Bundle supports the Report, for example with a screenshot of the displayed image.
 
 Checking that an invalid email produces an error is a separate scenario. Its Actions enter and submit the invalid email to establish that condition, and its Test only observes the resulting error message. Keep input entry inside an Action step, never inside the Test step, so the Test never mutates the State it evaluates.
 
