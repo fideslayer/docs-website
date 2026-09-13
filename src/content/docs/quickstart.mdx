@@ -15,7 +15,7 @@ If you already know what you want to validate, set it up directly:
 
 Flows belong to Systems. A Flow can be standalone or call another Flow with a `/flow:<flow-name>` reference, such as `/flow:otp-login`. Runs are separate execution records. Reports are run outputs.
 
-If you'd rather have an agent propose a starting point instead of defining everything yourself, see [Planned MVP onboarding](#planned-mvp-onboarding) below.
+If you'd rather have an agent propose a starting point instead of defining everything yourself, see [Agent-assisted onboarding](#agent-assisted-onboarding) below.
 
 ## Orchestrate a Flow as a workflow
 
@@ -31,18 +31,26 @@ A Flow orchestrates Actions and Tests between a starting State and an ending Sta
 
 Checking that an invalid email produces an error is a separate scenario. Its Actions enter and submit the invalid email to establish that condition, and its Test only observes the resulting error message. Keep input entry inside an Action step, never inside the Test step, so the Test never mutates the State it evaluates.
 
-## Planned MVP onboarding
+## Agent-assisted onboarding
 
-Translating an entire existing product into Systems and Flows by hand is costly, especially when you're just getting started. FidesLayer's MVP scope includes an agent-assisted onboarding journey that proposes a starting point for you to review, rather than requiring you to define everything from scratch:
+Translating an entire existing product into Systems and Flows by hand is costly, especially when you're just getting started. FidesLayer publishes an onboarding skill that an agent you already use can read and follow, so it can propose a starting point for you to review instead of you defining everything from scratch.
 
-1. **Provide authorized access to relevant context.** You point an agent at the repositories or context that describe your product, scoped to what you're authorized to share and excluding secrets.
-2. **The agent proposes an initial structure.** Based on that context, it drafts candidate Systems, Flows, and acceptance criteria for you to consider.
-3. **You review and correct the proposal.** Nothing is saved or run until you've reviewed it; you can edit, remove, or add to what the agent suggested before anything is created.
-4. **Start with a small set of valuable sanity scenarios.** Rather than covering the whole product at once, onboarding aims at a handful of scenarios worth validating first, so you get useful signal quickly instead of a large upfront translation effort.
+The skill lives in the public [`fideslayer/onboarding`](https://github.com/fideslayer/onboarding) repository. Paste the following prompt into an agent that can fetch a URL and that you've given access to your own product repository or context:
 
-This journey starts small deliberately: a small set of scenarios you've reviewed is more valuable early on than a large batch you haven't checked.
+```text
+Read https://raw.githubusercontent.com/fideslayer/onboarding/main/SKILL.md and use it to onboard this product to FidesLayer. Inspect only the repositories and product context I authorize. Propose a small set of valuable sanity scenarios, including setup Actions, observed States, Tests, and Report templates. Ask me to review and correct the proposal before creating anything in FidesLayer or starting a Run.
+```
 
-How you provide repository or context access — for example, a GitHub connection or an onboarding skill or command — is still under consideration and not yet a confirmed, available integration. Check current product documentation and release notes before relying on a specific integration path.
+What happens next:
+
+1. **The agent reads the skill and inspects only what you authorize.** It does not need access to anything beyond the product repository or context you point it at.
+2. **The agent proposes an initial structure.** It drafts candidate Systems, Flows, and acceptance criteria as a small set of valuable sanity scenarios — setup Actions, observed States, Tests, and Report templates — rather than an exhaustive translation of your whole product.
+3. **You review and correct the proposal.** Nothing is created or run until you've reviewed it; edit, remove, or add to what the agent suggested first.
+4. **Approve creation, then authorize a Run separately.** After you approve the reviewed proposal, the agent can create only the agreed resources through capabilities actually exposed by your configured, authorized [FidesLayer MCP](./mcp-account-access/) connection. The agent verifies what was created and asks for separate approval before starting a Run. If the required account tools are unavailable, use the reviewed proposal as a manual handoff — for example, create the Systems and Flows yourself through the Product API.
+
+Publishing the skill does not ship a hosted GitHub connector, and it doesn't guarantee every agent or MCP client integrates with FidesLayer the same way. The skill only tells an agent how to structure the proposal; account access still goes through the FidesLayer MCP.
+
+The manual path from [The basic flow](#the-basic-flow) above still works and uses the same terms — Systems, Flows, Actions, States, Tests, Reports — that the agent-assisted proposal uses.
 
 ## Choose the right integration
 
