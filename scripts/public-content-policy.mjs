@@ -13,32 +13,59 @@ const namedUrlEntities = {
 export const forbiddenPublicReferences = [
   {
     pattern:
-      /https?:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
+      /https?:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+\b/gi,
     reason: "private FidesLayer repository URL",
   },
   {
     pattern:
-      /git:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
-    reason: "private FidesLayer repository URL",
-  },
-  {
-    pattern: /(?:[^@\s]+@)?github\.com\.?:fideslayer\/+[\w.-]+/i,
+      /https?:\/\/(?:[^/@\s]+@)?(?:www\.)?raw\.githubusercontent\.com\.?(?::\d+)?\/+fideslayer\/+[\w./-]+\b/gi,
     reason: "private FidesLayer repository URL",
   },
   {
     pattern:
-      /ssh:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
+      /git:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+\b/gi,
     reason: "private FidesLayer repository URL",
   },
   {
-    pattern: /(?<![/:.\w-])\bfideslayer\/[\w.-]+\b/i,
+    pattern: /(?:[^@\s]+@)?github\.com\.?:fideslayer\/+[\w.-]+\b/gi,
+    reason: "private FidesLayer repository URL",
+  },
+  {
+    pattern:
+      /ssh:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+\b/gi,
+    reason: "private FidesLayer repository URL",
+  },
+  {
+    pattern: /(?<![/:.\w-])\bfideslayer\/[\w.-]+\b/gi,
     reason: "FidesLayer repository name",
   },
 ];
 
-function assertNoForbiddenReference(source, file) {
+// EXPLICIT allowlist for the verified public fideslayer/onboarding skill repository.
+// Exact-match only (no prefix/substring matching) so traversal, extra path segments,
+// userinfo, or lookalike repo names never ride through as an approved reference.
+const approvedPublicReferences = new Set(
+  [
+    "fideslayer/onboarding",
+    "https://github.com/fideslayer/onboarding",
+    "https://raw.githubusercontent.com/fideslayer/onboarding/main/SKILL.md",
+  ].map((reference) => reference.toLowerCase()),
+);
+
+function isApprovedReference(source, rawSource, match) {
+  const normalized = match[0].toLowerCase();
+  if (!approvedPublicReferences.has(normalized)) return false;
+  const nextChar = source[match.index + match[0].length];
+  if (nextChar === "/") return false;
+  // Only the verbatim, unobscured reference is approved: obscured or encoded
+  // forms must still be rejected, so require the exact text in the raw input.
+  return rawSource.toLowerCase().includes(normalized);
+}
+
+function assertNoForbiddenReference(source, rawSource, file) {
   for (const { pattern, reason } of forbiddenPublicReferences) {
-    if (pattern.test(source)) {
+    for (const match of source.matchAll(pattern)) {
+      if (isApprovedReference(source, rawSource, match)) continue;
       throw new Error(
         `${file} contains a ${reason}. Published docs must be user-facing.`,
       );
@@ -83,7 +110,7 @@ export function validatePublicContent(source, file) {
           return encoded;
         }
       });
-    assertNoForbiddenReference(decodedSource, file);
+    assertNoForbiddenReference(decodedSource, source, file);
     const strippedSource = decodedSource.replace(
       /<!--[\s\S]*?-->|<\/?[a-z][^>"']*(?:"[^"]*"|'[^']*')[^>"']*>|<\/?[a-z][^>]*>/gi,
       "",
@@ -96,5 +123,5 @@ export function validatePublicContent(source, file) {
       `${file} contains unresolved encoded content. Published docs must be user-facing.`,
     );
   }
-  assertNoForbiddenReference(normalizedSource, file);
+  assertNoForbiddenReference(normalizedSource, source, file);
 }
