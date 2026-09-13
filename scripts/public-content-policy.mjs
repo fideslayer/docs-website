@@ -10,62 +10,47 @@ const namedUrlEntities = {
   tab: "\t",
 };
 
+// Only these literal public references may bypass private-reference detection.
+// Mask each complete occurrence before normalization. Do not accept URL suffixes,
+// trailing repository-name punctuation, or encoded/obscured copies. Markdown/HTML
+// delimiters allow normal links and code spans without granting prefix matches.
+const approvedPublicReferencePattern =
+  /(?<![^ \t\r\n\f`"'(<[{])(?:https:\/\/raw\.githubusercontent\.com\/fideslayer\/onboarding\/main\/SKILL\.md|https:\/\/github\.com\/fideslayer\/onboarding|fideslayer\/onboarding)(?=$|[ \t\r\n\f`"')>\]}])/g;
+
 export const forbiddenPublicReferences = [
   {
     pattern:
-      /https?:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+\b/gi,
+      /https?:\/\/(?:[^/@\s]+@)?(?:www\.)?raw\.githubusercontent\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
     pattern:
-      /https?:\/\/(?:[^/@\s]+@)?(?:www\.)?raw\.githubusercontent\.com\.?(?::\d+)?\/+fideslayer\/+[\w./-]+\b/gi,
+      /https?:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
     pattern:
-      /git:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+\b/gi,
+      /git:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
-    pattern: /(?:[^@\s]+@)?github\.com\.?:fideslayer\/+[\w.-]+\b/gi,
+    pattern: /(?:[^@\s]+@)?github\.com\.?:fideslayer\/+[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
     pattern:
-      /ssh:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+\b/gi,
+      /ssh:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
     reason: "private FidesLayer repository URL",
   },
   {
-    pattern: /(?<![/:.\w-])\bfideslayer\/[\w.-]+\b/gi,
+    pattern: /(?<![/:.\w-])\bfideslayer\/[\w.-]+\b/i,
     reason: "FidesLayer repository name",
   },
 ];
 
-// EXPLICIT allowlist for the verified public fideslayer/onboarding skill repository.
-// Exact-match only (no prefix/substring matching) so traversal, extra path segments,
-// userinfo, or lookalike repo names never ride through as an approved reference.
-const approvedPublicReferences = new Set(
-  [
-    "fideslayer/onboarding",
-    "https://github.com/fideslayer/onboarding",
-    "https://raw.githubusercontent.com/fideslayer/onboarding/main/SKILL.md",
-  ].map((reference) => reference.toLowerCase()),
-);
-
-function isApprovedReference(source, rawSource, match) {
-  const normalized = match[0].toLowerCase();
-  if (!approvedPublicReferences.has(normalized)) return false;
-  const nextChar = source[match.index + match[0].length];
-  if (nextChar === "/") return false;
-  // Only the verbatim, unobscured reference is approved: obscured or encoded
-  // forms must still be rejected, so require the exact text in the raw input.
-  return rawSource.toLowerCase().includes(normalized);
-}
-
-function assertNoForbiddenReference(source, rawSource, file) {
+function assertNoForbiddenReference(source, file) {
   for (const { pattern, reason } of forbiddenPublicReferences) {
-    for (const match of source.matchAll(pattern)) {
-      if (isApprovedReference(source, rawSource, match)) continue;
+    if (pattern.test(source)) {
       throw new Error(
         `${file} contains a ${reason}. Published docs must be user-facing.`,
       );
@@ -74,7 +59,10 @@ function assertNoForbiddenReference(source, rawSource, file) {
 }
 
 export function validatePublicContent(source, file) {
-  let normalizedSource = source;
+  let normalizedSource = source.replaceAll(
+    approvedPublicReferencePattern,
+    "APPROVED_PUBLIC_REFERENCE",
+  );
   for (let pass = 0; pass < maxNormalizationPasses; pass += 1) {
     const decodedSource = normalizedSource
       .replaceAll("\\", "/")
@@ -110,7 +98,7 @@ export function validatePublicContent(source, file) {
           return encoded;
         }
       });
-    assertNoForbiddenReference(decodedSource, source, file);
+    assertNoForbiddenReference(decodedSource, file);
     const strippedSource = decodedSource.replace(
       /<!--[\s\S]*?-->|<\/?[a-z][^>"']*(?:"[^"]*"|'[^']*')[^>"']*>|<\/?[a-z][^>]*>/gi,
       "",
@@ -123,5 +111,5 @@ export function validatePublicContent(source, file) {
       `${file} contains unresolved encoded content. Published docs must be user-facing.`,
     );
   }
-  assertNoForbiddenReference(normalizedSource, source, file);
+  assertNoForbiddenReference(normalizedSource, file);
 }

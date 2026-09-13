@@ -447,7 +447,7 @@ test("allows the approved public onboarding repository references", () => {
     "https://raw.githubusercontent.com/fideslayer/onboarding/main/SKILL.md",
   ]) {
     assert.doesNotThrow(() =>
-      validatePublicContent(`See ${reference}.`, "guide.mdx"),
+      validatePublicContent(`See \`${reference}\`.`, "guide.mdx"),
     );
   }
 });
@@ -524,6 +524,76 @@ test("rejects path traversal or extra segments appended to the approved raw SKIL
       () => validatePublicContent(`See ${reference}.`, "guide.mdx"),
       /FidesLayer repository name|private FidesLayer repository URL/,
     );
+  }
+});
+
+test("rejects punctuation and URL continuations after an approved reference", () => {
+  for (const reference of [
+    "fideslayer/onboarding",
+    "https://github.com/fideslayer/onboarding",
+    "https://raw.githubusercontent.com/fideslayer/onboarding/main/SKILL.md",
+  ]) {
+    for (const suffix of [
+      "-",
+      ".",
+      "--",
+      "..",
+      "?ref=private",
+      "#section",
+      "/../private",
+      "%2d",
+      "&#45;",
+      "\\private",
+    ]) {
+      assert.throws(() =>
+        validatePublicContent(`${reference}${suffix}`, "guide.mdx"),
+      );
+    }
+  }
+});
+
+test("normalization cannot join a hidden suffix onto an approved URL", () => {
+  for (const suffix of [
+    "\uFEFF-private",
+    "\u200B-private",
+    "<span>-private</span>",
+    "<!-- gap -->-private",
+    "&#45;private",
+  ]) {
+    assert.throws(() =>
+      validatePublicContent(
+        `https://github.com/fideslayer/onboarding${suffix}`,
+        "guide.mdx",
+      ),
+    );
+  }
+});
+
+test("one approved reference cannot authorize a separate obscured occurrence", () => {
+  for (const obscured of [
+    "https://github.com/fideslayer/onboard%69ng",
+    "https://github.com/fideslayer/onboard&#105;ng",
+    "https://github.com/fideslayer/onboard<span>i</span>ng",
+    "fideslayer/onboarding&#45;",
+  ]) {
+    assert.throws(() =>
+      validatePublicContent(
+        `https://github.com/fideslayer/onboarding ${obscured}`,
+        "guide.mdx",
+      ),
+    );
+  }
+});
+
+test("allows exact references inside Markdown and HTML delimiters", () => {
+  for (const source of [
+    "https://github.com/fideslayer/onboarding",
+    "[onboarding](https://github.com/fideslayer/onboarding).",
+    '<a href="https://github.com/fideslayer/onboarding">Onboarding</a>',
+    "`fideslayer/onboarding`.",
+    "Read https://raw.githubusercontent.com/fideslayer/onboarding/main/SKILL.md and follow it.",
+  ]) {
+    assert.doesNotThrow(() => validatePublicContent(source, "guide.mdx"));
   }
 });
 
