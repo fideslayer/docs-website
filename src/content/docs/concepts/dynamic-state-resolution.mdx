@@ -10,7 +10,15 @@ This describes the intended approach, not a guarantee that every setup condition
 
 ## Describe the starting condition
 
-For a profile image scenario, you can request: “Start with a signed-in user on their profile.”
+Request DSR by including `/dsr` in your Flow instructions, followed by the desired State. For a profile image scenario:
+
+```text
+/dsr Start with a signed-in user on their profile.
+```
+
+In this intended QA approach, the agent consults the documentation to understand DSR, then looks at existing Flows available to it to understand how to reach the requested State. It uses those Flows to identify suitable setup Actions rather than asking you to specify every prerequisite click. If the available Flows do not provide enough information, the agent asks for clarification or reports the missing setup capability instead of inventing a route.
+
+`/dsr` expresses a request in the instructions; it does not replace the Flow resource or imply a separate API endpoint. Explicit route and Action requirements still apply.
 
 The starting condition does not require you to list every click from the home page. If a suitable session already exists, the agent can use it; otherwise, setup requires signing in. The agent determines the prerequisite navigation needed to reach the requested profile and confirms that starting State before continuing.
 
