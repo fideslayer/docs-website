@@ -8,4 +8,18 @@ A **Run** is a runtime execution of an existing Flow. It is not a System-definit
 
 A Run uses the selected Flow and runtime inputs. It can produce Reports and supporting Evidence Bundles.
 
+## Execution isolation
+
+Separate Runs must not accidentally share mutable users, sessions, or test data. A change made for one Run must not alter another Run's starting condition or the State its Tests observe. This is an execution-isolation requirement, not a claim that every isolation mechanism is already implemented.
+
+For example, two Runs that upload different profile images for the same user could overwrite each other's expected image. Separate browser sessions alone do not isolate the shared user record. Plan independent test users and data where those records can change, and keep session state separate so one Run cannot sign out or otherwise disrupt another.
+
+Reusing a Flow definition is different from reusing another Run's live State. Two Runs can reference the same sign-in Flow instructions without inheriting each other's signed-in session or mutable test data. Each Run needs its own valid setup context.
+
+## Parallel execution and open design questions
+
+Isolation does not establish a blanket rule that FidesLayer cannot run Flows in parallel. It also does not guarantee unrestricted parallel execution. Safe concurrency and its limits remain design questions.
+
+Shared-state branching—where executions intentionally branch from a common live State—also remains an open design question. How shared state is copied or coordinated, which mutations may overlap, and how cleanup avoids affecting another Run are not settled here. Do not infer those guarantees from Flow reuse or [Run suite](../run-suite/) coordination.
+
 Read [Run a saved Flow](../../run-a-saved-flow/) to configure and start a Run. Read [Review a Run report and evidence](../../review-run-report-evidence/) to review its output.
