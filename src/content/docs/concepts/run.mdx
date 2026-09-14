@@ -14,10 +14,4 @@ Every Run is isolated from other Runs. Each Run has its own execution State, inc
 
 Reusing a Flow definition reuses instructions, not another Run's live State. For example, two Runs can execute the same sign-in and profile-image Flow. Each executes in its own isolated context; neither inherits the other's signed-in session or profile-image changes.
 
-## Parallel execution and open design questions
-
-Isolation does not establish a blanket rule that FidesLayer cannot run Flows in parallel. It also does not guarantee unrestricted parallel execution. Safe concurrency and its limits remain design questions.
-
-Shared-state branching—where executions intentionally branch from a common live State—also remains an open design question. How shared state is copied or coordinated, which mutations may overlap, and how cleanup avoids affecting another Run are not settled here. Do not infer those guarantees from Flow reuse or [Run suite](../run-suite/) coordination.
-
 Read [Run a saved Flow](../../run-a-saved-flow/) to configure and start a Run. Read [Review a Run report and evidence](../../review-run-report-evidence/) to review its output.

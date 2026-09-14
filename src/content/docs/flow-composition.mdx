@@ -39,4 +39,4 @@ Use small standalone Flows for repeated prerequisites, such as sign-in. Then ref
 
 This keeps common steps consistent while letting each parent Flow focus on its own outcome.
 
-Every Run is isolated from other Runs, including its users, sessions, and mutable test data. Calling the same prerequisite Flow reuses its instructions, not another Run's live State. This separation is built into Run execution, not a user choice. See [execution isolation](./concepts/run/#execution-isolation). Isolation is not a blanket ban on parallel Runs; safe concurrency and shared-state branching remain design questions.
+Every Run is isolated from other Runs, including its users, sessions, and mutable test data. Calling the same prerequisite Flow reuses its instructions, not another Run's live State. This separation is built into Run execution, not a user choice. See [execution isolation](./concepts/run/#execution-isolation).
