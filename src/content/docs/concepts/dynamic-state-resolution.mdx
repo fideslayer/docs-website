@@ -16,7 +16,7 @@ Request DSR by including `/dsr` in your Flow instructions, followed by the desir
 /dsr Start with a signed-in user on their profile.
 ```
 
-In this intended QA approach, the agent consults the documentation to understand DSR, then looks at existing Flows available to it to understand how to reach the requested State. It uses those Flows to identify suitable setup Actions rather than asking you to specify every prerequisite click. If the available Flows do not provide enough information, the agent asks for clarification or reports the missing setup capability instead of inventing a route.
+In this intended QA approach, the agent consults the documentation to understand DSR, then looks at existing Flows available to it to understand how to reach the requested State. It uses those Flows to identify suitable setup Actions rather than asking you to specify every prerequisite click. If the agent cannot find a way to reach the requested State, it fails the Flow's Tests and leaves open questions in the Report instead of inventing a route or claiming success. The Report identifies DSR setup failure as the reason, so you can distinguish an unmet prerequisite from an observed failure of the product behavior under test.
 
 `/dsr` expresses a request in the instructions; it does not replace the Flow resource or imply a separate API endpoint. Explicit route and Action requirements still apply.
 
