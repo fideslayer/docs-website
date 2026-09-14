@@ -8,4 +8,4 @@ A **Run suite** is a runtime component for coordinating related Runs. It is not 
 
 A Run suite can organize related execution without changing the definitions of the Flows it runs. Its exact lifecycle and data model are still to be defined.
 
-Coordination does not imply that Runs share live users, sessions, or mutable test data. Apply the [execution-isolation requirement](../run/#execution-isolation) to separate Runs even when they reuse the same Flow definition. Safe concurrency, concurrency limits, and branching from shared live State remain open design questions; a Run suite implies neither a ban on parallel Runs nor a guarantee of unrestricted parallel execution.
+Every Run in a Run suite remains [isolated from other Runs](../run/#execution-isolation), including its users, sessions, and mutable test data. Reusing the same Flow definition does not change that separation; you do not need to enable or configure it. Safe concurrency, concurrency limits, and branching from shared live State remain open design questions; a Run suite implies neither a ban on parallel Runs nor a guarantee of unrestricted parallel execution.

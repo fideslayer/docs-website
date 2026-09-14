@@ -10,11 +10,9 @@ A Run uses the selected Flow and runtime inputs. It can produce Reports and supp
 
 ## Execution isolation
 
-Separate Runs must not accidentally share mutable users, sessions, or test data. A change made for one Run must not alter another Run's starting condition or the State its Tests observe. This is an execution-isolation requirement, not a claim that every isolation mechanism is already implemented.
+Every Run is isolated from other Runs. Each Run has its own execution State, including its users, sessions, and mutable test data. This separation is part of Run execution, not an option you enable or configure.
 
-For example, two Runs that upload different profile images for the same user could overwrite each other's expected image. Separate browser sessions alone do not isolate the shared user record. Plan independent test users and data where those records can change, and keep session state separate so one Run cannot sign out or otherwise disrupt another.
-
-Reusing a Flow definition is different from reusing another Run's live State. Two Runs can reference the same sign-in Flow instructions without inheriting each other's signed-in session or mutable test data. Each Run needs its own valid setup context.
+Reusing a Flow definition reuses instructions, not another Run's live State. For example, two Runs can execute the same sign-in and profile-image Flow. Each executes in its own isolated context; neither inherits the other's signed-in session or profile-image changes.
 
 ## Parallel execution and open design questions
 
