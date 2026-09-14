@@ -24,6 +24,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.ASSETS_REPO_TOKEN || github.token }}
 
       - name: Check out canonical assets
         if: ${{ env.ASSETS_REPO_TOKEN != '' }}
