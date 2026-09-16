@@ -33,6 +33,10 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
+            {
+              label: "Start a new assistant conversation",
+              slug: "start-a-new-assistant-conversation",
+            },
             { label: "Create and edit a Flow", slug: "create-a-flow" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
             {
