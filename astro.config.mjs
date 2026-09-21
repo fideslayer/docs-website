@@ -36,6 +36,10 @@ export default defineConfig({
             { label: "Create and edit a Flow", slug: "create-a-flow" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
             {
+              label: "Review assistant-proposed changes",
+              slug: "review-assistant-proposed-changes",
+            },
+            {
               label: "Review a Run report and evidence",
               slug: "review-run-report-evidence",
             },
