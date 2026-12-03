@@ -10,9 +10,11 @@ image="mcr.microsoft.com/playwright:v${playwright_version}-noble@sha256:dcc5531e
 
 cd "$(dirname "$0")/.."
 
+# Check the lockfile, not only node_modules: a stale install would otherwise pass the check.
+locked_version=$(awk '/^      "@playwright\/test":$/ { found = 1 } found && /version:/ { print $2; exit }' pnpm-lock.yaml)
 installed_version=$(node -p "require('@playwright/test/package.json').version")
-if [ "$installed_version" != "$playwright_version" ]; then
-  echo "@playwright/test is $installed_version but the screenshot image pins $playwright_version. Update scripts/screenshots-docker.sh." >&2
+if [ "$locked_version" != "$playwright_version" ] || [ "$installed_version" != "$playwright_version" ]; then
+  echo "pnpm-lock.yaml pins @playwright/test $locked_version and node_modules has $installed_version, but the screenshot image pins $playwright_version. Update scripts/screenshots-docker.sh." >&2
   exit 1
 fi
 
