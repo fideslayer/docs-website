@@ -7,8 +7,10 @@ const previewUrl = `http://127.0.0.1:${previewPort}`;
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
-  // Full-page captures of long docs pages can pass 5s on a busy host and fail with no pixel diff.
-  expect: { timeout: 15000 },
+  // Fewer local workers and longer timeouts keep runs green on a busy host; CI keeps its default.
+  workers: environment.CI ? undefined : 4,
+  timeout: 60000,
+  expect: { timeout: 30000 },
   forbidOnly: Boolean(environment.CI),
   retries: environment.CI ? 2 : 0,
   reporter: environment.CI ? "github" : "list",
