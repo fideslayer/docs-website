@@ -39,7 +39,9 @@ export default defineConfig({
     },
   ],
   webServer: {
+    // Keep astro in the foreground under AI agents, where it would daemonize and exit 0.
     command: `pnpm run preview --host 127.0.0.1 --port ${previewPort}`,
+    env: { ...environment, ASTRO_PREVIEW_BACKGROUND: "0" },
     url: previewUrl,
     // Reusing an arbitrary local server can validate stale or unrelated docs.
     // Opt in only when the caller knows that server was built from this checkout.
