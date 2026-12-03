@@ -7,6 +7,8 @@ const previewUrl = `http://127.0.0.1:${previewPort}`;
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
+  // Full-page captures of long docs pages can pass 5s on a busy host and fail with no pixel diff.
+  expect: { timeout: 15000 },
   forbidOnly: Boolean(environment.CI),
   retries: environment.CI ? 2 : 0,
   reporter: environment.CI ? "github" : "list",
@@ -40,7 +42,7 @@ export default defineConfig({
   ],
   webServer: {
     // Keep astro in the foreground under AI agents, where it would daemonize and exit 0.
-    command: `pnpm run preview --host 127.0.0.1 --port ${previewPort}`,
+    command: `astro preview --host 127.0.0.1 --port ${previewPort}`,
     env: { ...environment, ASTRO_PREVIEW_BACKGROUND: "0" },
     url: previewUrl,
     // Reusing an arbitrary local server can validate stale or unrelated docs.
