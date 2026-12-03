@@ -45,6 +45,8 @@ export default defineConfig({
     command: `astro preview --host 127.0.0.1 --port ${previewPort}`,
     env: { ...environment, ASTRO_PREVIEW_BACKGROUND: "0" },
     url: previewUrl,
+    // Startup can exceed the 60s default on a heavily loaded host.
+    timeout: 180000,
     // Reusing an arbitrary local server can validate stale or unrelated docs.
     // Opt in only when the caller knows that server was built from this checkout.
     reuseExistingServer:
