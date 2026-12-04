@@ -1,0 +1,23 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "useGitignore": true,
+  "words": [
+    "accDescr",
+    "Astro",
+    "Cloudflare",
+    "FidesLayer",
+    "GitHub",
+    "MDX",
+    "MCP",
+    "passwordless",
+    "Starlight",
+    "Streamable",
+    "WCAG",
+    "axe",
+    "cspell",
+    "llms",
+    "pnpm",
+    "viewports"
+  ]
+}

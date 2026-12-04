@@ -3,30 +3,44 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "astro dev",
-    "lint": "astro check && eslint .",
+    "lint": "astro check && eslint . && pnpm run test:theme",
+    "spellcheck": "cspell lint --no-progress --config cspell.json --gitignore-root . README.md \"src/content/docs/**/*.{md,mdx}\"",
     "format:check": "prettier --check .",
+    "test:public-content-policy": "node --test scripts/public-content-policy.test.mjs",
+    "test:docs-index": "node --test scripts/build-docs-index.test.mjs",
+    "test:theme": "node --test tests/theme-consumer.test.mjs",
+    "test:assets": "node --test scripts/sync-assets.test.mjs",
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "sync:assets": "node scripts/sync-assets.mjs",
-    "build": "npm run sync:assets && npm run generate:docs-index && astro build",
-    "screenshots:update": "playwright test --project=desktop --project=mobile --update-snapshots=all",
-    "screenshots:test": "playwright test --project=desktop --project=mobile",
-    "test:wcag": "npm run build && playwright test tests/wcag.spec.mjs --project=wcag-desktop",
+    "build": "pnpm run sync:assets && pnpm run generate:docs-index && astro build",
+    "screenshots:prepare": "node tests/generate-screenshot-specs.mjs",
+    "screenshots:update": "sh scripts/screenshots-docker.sh \"node tests/generate-screenshot-specs.mjs && playwright test --workers=4 --project=desktop --project=mobile --update-snapshots=all\"",
+    "screenshots:test": "sh scripts/screenshots-docker.sh \"node --test tests/docs-route-discovery.test.mjs && node tests/generate-screenshot-specs.mjs && playwright test --workers=4 --project=desktop --project=mobile\"",
+    "test:wcag": "pnpm run build && pnpm exec astro preview stop && playwright test tests/wcag.spec.mjs --project=wcag-desktop --project=wcag-mobile",
     "preview": "astro preview",
     "prepare": "husky"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.41.7",
-    "astro": "^7.2.0"
+    "astro": "^7.2.0",
+    "astro-mermaid": "2.1.0",
+    "mermaid": "11.17.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@axe-core/playwright": "^4.12.1",
+    "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.62.1",
+    "cspell": "^9.8.0",
     "eslint": "^9.39.5",
     "eslint-config-agent": "^3.1.0",
     "husky": "^9.1.7",
+    "parse5": "^8.0.1",
     "prettier": "^3.9.6",
     "typescript": "^6.0.3"
   }

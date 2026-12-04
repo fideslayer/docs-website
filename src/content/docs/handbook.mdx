@@ -1,43 +1,47 @@
 ---
 title: Project handbooks
-description: Manage each project's declarative specification through a GitOps workflow.
+description: Manage each project's current desired state through a GitOps process.
 audience: builder
 ---
 
-FidesLayer recommends a GitOps handbook for every project. A handbook is the
-project's own version-controlled repository—typically named `handbook`—for its
-declarative specification. Do not use one shared handbook for unrelated
-projects.
+A project handbook is a version-controlled repository for one project's current
+declarative specification. Keep unrelated projects in separate handbooks.
 
-Each handbook stores a `main.json` export containing the Registry-owned Systems,
-Flows, and system-scoped Environments that define that project. Git supplies
-review, approval, history, and promotion. Registry remains the product-state
-authority.
+The handbook's `main.json` describes the current desired Systems, Flows,
+Reports, and Environments for that project. It does not contain run evidence,
+release history, entity-version history, credentials, or database state. Git
+commits and pull requests provide the review and history for changes to the
+document.
 
-Create a separate handbook repository for each project you manage.
+## Export, plan, and apply
 
-## Export and import
+You can manage individual Flows and Reports in the app. You can also use a
+handbook when you want to review and reconcile a whole project's configuration.
 
-Registry owns the transfer lifecycle:
+1. Export the current Workspace configuration into `main.json`.
+2. Commit and review the JSON diff in your handbook.
+3. Request a plan for the committed document.
+4. Approve and apply that plan to reconcile the Workspace.
 
-- `GET /api/v1/workspaces/{workspace_id}/export` exports Registry-owned data
-  from a workspace you are authorized to access.
-- `POST /api/v1/workspaces/{workspace_id}/import` imports the document into an
-  authorized destination workspace.
+The import and apply process reconciles the document as one authorized change.
+Do not edit opaque resource identifiers in the exported file. Re-export when the
+transfer format changes.
 
-The current transfer document uses `version: 2`. Import resolves or creates
-Systems in the destination workspace, assigns server-owned resource identifiers
-for imported Flows, and validates system-scoped Environments. Do not recreate
-an import by issuing client-side resource mutations or editing opaque IDs.
+## Version Flows and Reports
 
-## Use Git as the review layer
+Flows and Reports can each create an immutable, addressable version from their
+current applied definition. This does not replace normal editing:
 
-1. Export the source workspace through Registry.
-2. Replace `main.json` in the owning project's handbook repository.
-3. Review and commit the JSON diff through the project's normal Git workflow.
-4. Import the committed document through Registry when you need to recreate or
-   reconcile that project's specification.
+- Editing a Flow or Report updates its current definition.
+- Git records the history of those desired-state edits.
+- Creating an entity version creates a fixed reference when you need to pin a
+  Flow or Report for a reproducible validation.
 
-Do not commit credentials, bearer tokens, service keys, runtime evidence, run
-history, or local database state. Auth Service remains the authorization
-authority, and Registry remains the product-state authority.
+Entity versions are operational records. They are not written into `main.json`
+as history.
+
+## Keep sensitive data out of the handbook
+
+Do not commit credentials, bearer tokens, service keys, runtime evidence, Run
+history, or local database state. Authentication and authorization remain part
+of the product's normal account and Workspace access controls.

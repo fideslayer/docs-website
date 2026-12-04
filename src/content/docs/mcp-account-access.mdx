@@ -1,0 +1,41 @@
+---
+title: Connect the FidesLayer MCP
+description: Connect an agent to your FidesLayer account with clear access boundaries.
+audience: integrator
+---
+
+Use the FidesLayer MCP when you want a compatible agent to work with your FidesLayer account.
+
+```text
+https://mcp.fideslayer.com/mcp
+```
+
+For documentation search only, use the separate [Documentation MCP](./connect-your-agent/) at `https://docs.fideslayer.com/mcp`.
+
+## Choose the connection that matches your task
+
+The FidesLayer MCP connects an agent to your account. It can expose account actions that the Documentation MCP never exposes.
+
+The Documentation MCP is public, read-only, and token-free. It only searches and retrieves public FidesLayer documentation. It cannot access or change your FidesLayer data.
+
+## Sign in and review access
+
+1. Add the FidesLayer MCP endpoint to a compatible MCP client.
+2. Complete sign-in when the client prompts you.
+3. Review the access your client requests before you approve it.
+4. Continue only when the requested access matches the task you want the agent to perform.
+
+Signing in identifies your account. Authorization controls which account actions an agent can perform after sign-in. Do not treat a successful sign-in as permission for every action.
+
+## Use the least access needed
+
+The FidesLayer MCP requests `fideslayer:read` for account-aware tool calls. `fideslayer:write` is an additional scope for tools that can change account data. Do not approve write access when public documentation search or read-only account work is enough.
+
+A write scope alone does not authorize every change. A mutation also requires an effective write capability and authorization for the affected FidesLayer resource. Keep credentials and access tokens in the account-connected client. Never place them in the Documentation MCP connection.
+
+## Keep the two MCPs separate
+
+If you use both connections, give them distinct names in your client. This helps you distinguish account work from documentation search.
+
+- Use `https://mcp.fideslayer.com/mcp` for account-connected agent work.
+- Use `https://docs.fideslayer.com/mcp` for public, read-only documentation search.

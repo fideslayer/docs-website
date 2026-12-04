@@ -6,7 +6,7 @@ Every pull request and every push to `main` runs `.github/workflows/docs.yml`.
 
 The workflow:
 
-1. Installs the locked npm dependency tree with `npm ci`.
+1. Installs the locked pnpm dependency tree with `pnpm install --frozen-lockfile`.
 2. Checks out the canonical `fideslayer/assets` repository.
 3. Synchronizes `logos/fideslayer-placeholder.svg` into the docs site.
 4. Generates `public/docs-index.json`, `public/llms.txt`, and `public/llms-full.txt` from the MDX source.
