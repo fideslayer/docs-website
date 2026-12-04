@@ -345,7 +345,7 @@ FidesLayer rejected the GitHub OIDC token. Check that the workflow keeps `id-tok
   Your browser does not support video.
 </video>
 
-This video shows how a person installs the App, links the repository and requires the `validation` check.
+This video shows the public FidesLayer App page. The page shows **Install** after you sign in. Then it shows how to get the repository id, create a System, link the repository and read the link back. The last part shows a real `validation` check that passed.
 
 <video controls preload="metadata" width="100%">
   <source src="/videos/gate-agent-loop.mp4" type="video/mp4" />
@@ -359,4 +359,4 @@ This video shows how a person installs the App, links the repository and require
   Your browser does not support video.
 </video>
 
-This video shows an agent that creates a run for a pull request, submits the result and records a pass review. The check then passes.
+This video shows an agent loop on a local stack with stubbed sign-in. The agent lists the Flows, creates a run with the GitHub fields on the Product API and runs it locally. It submits the result and records a `pass` review. The `pr-validations` endpoint then returns `approved`.
