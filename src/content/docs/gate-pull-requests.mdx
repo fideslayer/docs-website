@@ -1,0 +1,362 @@
+---
+title: Gate pull requests
+description: Gate each pull request on a FidesLayer run with the GitHub App or the GitHub Action.
+audience: integrator
+---
+
+FidesLayer can gate your pull requests. Each pull request needs a FidesLayer run for its head commit. An agent runs the Flows. FidesLayer then posts a check named `validation`. You can require that check before a merge.
+
+```mermaid
+flowchart LR
+  A["Pull request pushed"] --> B["Agent runs the Flows"]
+  B --> C["Agent submits the result and a pass review"]
+  C --> D["FidesLayer posts validation"]
+  D -->|Approved| E["Merge allowed"]
+  D -->|Failed or rejected| F["Fix the code and push again"]
+  F --> A
+```
+
+## Choose a gate
+
+Both gates post the same `validation` verdict. Use the GitHub App unless you have a reason to use the Action.
+
+|               | GitHub App (recommended)           | GitHub Action (supported)               |
+| ------------- | ---------------------------------- | --------------------------------------- |
+| Workflow file | Not needed                         | Copy one file                           |
+| Secret        | None                               | None                                    |
+| Check name    | `validation`                       | `FidesLayer / validation`               |
+| Check updates | Automatic after a result or review | Re-run the job after a result or review |
+
+Use one gate for each repository. Delete the workflow file when you move to the App.
+
+## Set up the App (for humans)
+
+Do these steps once for each repository.
+
+1. Sign in to GitHub. Open the [FidesLayer App page](https://github.com/apps/fideslayer). The page shows an **Install** button only after you sign in. Click **Install**.
+2. Open the account or organization **Settings**, then **Applications**. Click **FidesLayer**, then **Configure**.
+3. Select **Only select repositories**. Select the repository that you want to gate.
+4. Get the numeric id of the repository:
+
+   ```sh
+   gh api repos/acme/shop --jq .id
+   ```
+
+5. Link the repository to your FidesLayer System. Replace the placeholders with your values. Use an access token for `https://registry.fideslayer.com` with the `fideslayer:write` scope.
+
+   ```sh
+   REPO=acme/shop
+   REPO_ID=$(gh api repos/$REPO --jq .id)
+   jq -cn --arg id "$REPO_ID" --arg name "$REPO" '{repository_id: $id, repository: $name}' \
+     | curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
+       -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
+       -H "Content-Type: application/json" \
+       --data @-
+   ```
+
+6. Read the link to confirm it. The response shows the `repository_id` and `repository` that you set.
+
+   ```sh
+   curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
+     -H "Authorization: Bearer $FIDESLAYER_TOKEN"
+   ```
+
+7. Require the check. Click **Settings**, then **Rules**, then **Rulesets**. Open a branch ruleset. Turn on **Require status checks to pass**. Add `validation` and set its source to **Any source**.
+
+Leave the check optional during a pilot. Require it when you trust the gate.
+
+There is no web page or MCP tool for the link yet. Use the API commands above.
+
+## Set up the App (for agents)
+
+Give this prompt to your agent. Your agent runs the commands in the next block. Do not put the token in the prompt.
+
+```text
+Set up the FidesLayer PR gate for the repository acme/shop.
+
+Inputs. Read them from the environment. Do not print them and do not write them to files.
+- FIDESLAYER_TOKEN: access token for https://registry.fideslayer.com with scope fideslayer:write.
+- SYSTEM_ID: the FidesLayer System id for this repository.
+
+Steps:
+1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
+2. Run the link command. It reads the numeric repository id with gh.
+3. Run the read command. Confirm that repository_id matches the id from step 2.
+4. Do not change branch rules. The owner sets the required check.
+5. Report the link result to the owner.
+```
+
+Commands for the agent:
+
+```sh
+REPO=acme/shop
+REPO_ID=$(gh api repos/$REPO --jq .id)
+jq -cn --arg id "$REPO_ID" --arg name "$REPO" '{repository_id: $id, repository: $name}' \
+  | curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
+    -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
+    -H "Content-Type: application/json" \
+    --data @-
+curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
+  -H "Authorization: Bearer $FIDESLAYER_TOKEN"
+```
+
+## Validate each pull request (for agents)
+
+Run this loop for each pull request. Use the MCP server `https://mcp.fideslayer.com/mcp` with a token that has `fideslayer:write`.
+
+1. List the Flows. Call the MCP tool `list_flows`. Then call `get_flow` with `flow_id` for each Flow that covers the change.
+2. Create one run for each Flow. Send the GitHub fields for the pull request head.
+
+   The MCP tool `create_run_for_flow` does not accept the `github` field yet. This is coming soon. Use the API for now:
+
+   ```sh
+   curl -sS -X POST "https://registry.fideslayer.com/api/v1/flows/$FLOW_ID/runs" \
+     -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d "{\"github\":{\"repository_id\":\"$REPO_ID\",\"repository\":\"acme/shop\",\"pr_number\":$PR_NUMBER,\"head_sha\":\"$HEAD_SHA\"}}"
+   ```
+
+   The response contains the run `id`. Use it as `run_id` in the next steps.
+
+   | Field           | Type    | Value                                                         |
+   | --------------- | ------- | ------------------------------------------------------------- |
+   | `repository_id` | string  | The numeric GitHub repository id                              |
+   | `repository`    | string  | The repository name in `owner/name` form                      |
+   | `pr_number`     | integer | The pull request number. Must be 1 or higher.                 |
+   | `head_sha`      | string  | The head commit. Must be 40 lowercase hexadecimal characters. |
+
+3. Run the tests. Run them in your own environment, for example against your staging URL and your test accounts. Your environments and test accounts stay with you.
+4. Submit the result. Call the MCP tool `submit_run_result` with `run_id` and `steps`. Or send this request:
+
+   ```sh
+   curl -sS -X POST "https://registry.fideslayer.com/api/v1/runs/$RUN_ID/result" \
+     -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"steps":[{"key":"checkout","status":"passed","duration_ms":1200,"note":"Order placed","evidence":[]}],"report":"Checkout works on staging."}'
+   ```
+
+   Each step has a `key` and a `status`. The status is `passed`, `failed` or `skipped`. A `failed` step makes the run fail.
+
+5. Record a review. Call the MCP tool `record_review_decision` with `run_id` and `decision` set to `pass`. Or send this request:
+
+   ```sh
+   curl -sS -X POST "https://registry.fideslayer.com/api/v1/runs/$RUN_ID/review" \
+     -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"decision":"pass","note":"Reviewed the checkout steps."}'
+   ```
+
+   A run with a result but no review stays pending. The check does not pass.
+
+6. Read the check. The App posts `validation` on the head commit. Run this command:
+
+   ```sh
+   gh api repos/acme/shop/commits/$HEAD_SHA/check-runs \
+     --jq '.check_runs[] | select(.name == "validation") | {status, conclusion}'
+   ```
+
+   A `success` conclusion means approved. Any other result means the gate does not pass.
+
+FidesLayer uses the newest run of each Flow. When Flows disagree, the worst verdict wins. A new commit needs a new run that uses the new `head_sha`.
+
+## Approvals after a new commit
+
+By default, a new commit needs its own approved run. An approval for an earlier commit does not carry over.
+
+You cannot change this setting through the public API today. Changing it is coming soon.
+
+## Approval mode
+
+The approval mode sets what counts as a pass for a System.
+
+| Mode           | What passes the gate                      | Status                                 |
+| -------------- | ----------------------------------------- | -------------------------------------- |
+| `agent_result` | The agent's pass review on the newest run | Available. This is the default.        |
+| `human_review` | A review by a person                      | Coming soon. The API rejects it today. |
+
+To read the current mode, send a `GET` request to `/api/v1/systems/$SYSTEM_ID`. To set the mode, send a `PUT` request. The request must include `name`:
+
+```sh
+curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID" \
+  -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Shop","pr_gate_approval":"agent_result"}'
+```
+
+## Use the GitHub Action instead
+
+Use the Action when you cannot install the App. The Action has no secret. It signs in with GitHub OIDC.
+
+1. Copy the workflow below to `.github/workflows/fideslayer-validate.yml` in your repository.
+2. Paste your System id into `FIDESLAYER_SYSTEM_ID`. The id is not a secret.
+3. Link the repository to your System with the link command in [Set up the App (for humans)](#set-up-the-app-for-humans). The Action needs the link too.
+4. Leave the check optional during a pilot. Then require `validation` with source **Any source**.
+5. When the check reports no run, follow the agent loop above. Then re-run the job:
+
+   ```sh
+   gh run rerun <run-id> --repo acme/shop
+   ```
+
+   The re-run needs a GitHub credential with `actions: write` on the repository.
+
+Do not use the Action and the App on the same repository. Two gates post two `validation` checks.
+
+```yaml
+# Copy this file to .github/workflows/. No secret: it signs in with GitHub OIDC.
+# Gate only: no LLM, no agent, no tests run here.
+name: FidesLayer
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+env:
+  REGISTRY_URL: https://registry.fideslayer.com
+  FIDESLAYER_SYSTEM_ID: "" # paste your System id here (not a secret)
+  OIDC_AUDIENCE: https://registry.fideslayer.com
+  POLL_INTERVAL_SECONDS: 30
+  POLL_TIMEOUT_SECONDS: 1200
+
+jobs:
+  validation:
+    name: validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check the FidesLayer run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          if [ -z "$FIDESLAYER_SYSTEM_ID" ]; then
+            echo "Set FIDESLAYER_SYSTEM_ID in the workflow env to your System id from the FidesLayer web app." >&2
+            exit 1
+          fi
+          deadline=$((SECONDS + POLL_TIMEOUT_SECONDS))
+          status=pending
+          run_id=
+          report_url=
+          pr_arg=()
+          if [ -n "$PR" ]; then pr_arg=(--data-urlencode "pr=$PR"); fi
+          while :; do
+            # Short-lived OIDC token, requested per poll and masked before use.
+            jwt=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              -G "$ACTIONS_ID_TOKEN_REQUEST_URL" --data-urlencode "audience=$OIDC_AUDIENCE" \
+              | jq -r '.value // empty') || jwt=
+            if [ -z "$jwt" ]; then
+              echo "Could not get a GitHub OIDC token. Check that the workflow has id-token: write." >&2
+              exit 1
+            fi
+            echo "::add-mask::$jwt"
+            code=$(curl -sS -o resp.json -w '%{http_code}' \
+              -H "Authorization: Bearer $jwt" \
+              -G "$REGISTRY_URL/api/v1/systems/$FIDESLAYER_SYSTEM_ID/pr-validations" \
+              --data-urlencode "sha=$SHA" "${pr_arg[@]}") || code=000
+            case "$code" in
+              200)
+                status=$(jq -r '.status // "pending"' resp.json)
+                run_id=$(jq -r '.run_id // empty' resp.json)
+                report_url=$(jq -r '.report_url // empty' resp.json) ;;
+              401|403) status=denied; break ;;
+              404)
+                if [ "$(jq -r '.reason // empty' resp.json)" = repository_not_linked ]; then
+                  status=notlinked
+                else
+                  status=norun # no run: the agent must create one
+                fi
+                break ;;
+              *) status=pending ;; # registry not reachable: retry
+            esac
+            case "$status" in approved|failed|rejected) break ;; esac
+            [ "$SECONDS" -ge "$deadline" ] && break
+            sleep "$POLL_INTERVAL_SECONDS"
+          done
+
+          case "$status" in
+            approved) text="FidesLayer: approved for $SHA." ;;
+            failed|rejected) text="FidesLayer: $status for $SHA." ;;
+            denied) text="FidesLayer rejected the GitHub OIDC token for $REPO (audience or issuer mismatch)." ;;
+            notlinked) text="This repository is not linked to a FidesLayer System. Link $REPO to your System in the FidesLayer web app, then re-run this check. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
+            norun) text="No FidesLayer run for $REPO@$SHA. Agent: pick the matching flows with list_flows and get_flow on the FidesLayer MCP server, build your plan, create a run with create_run_for_flow (flow_id plus github with repository_id, repository, pr_number and head_sha), run it, submit it with submit_run_result, then re-run this check. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
+            *) text="Run ${run_id:-unknown} for $SHA is still pending. Re-run this check after it is submitted. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
+          esac
+          [ -n "$report_url" ] && text="$text [Report]($report_url)"
+
+          echo "$text" >> "$GITHUB_STEP_SUMMARY"
+          echo "$text"
+
+          if [ -n "$PR" ]; then
+            marker='<!-- fideslayer-validate -->'
+            msg="$marker"$'\n'"$text"
+            id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+              -q "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")
+            if [ -n "$id" ]; then
+              gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$msg" >/dev/null
+            else
+              gh api "repos/$REPO/issues/$PR/comments" -f body="$msg" >/dev/null
+            fi
+          fi
+
+          [ "$status" = approved ]
+```
+
+## Troubleshooting
+
+### No check appears
+
+Check these causes in order:
+
+- **The repository is not linked to a System.** Run the read command in [Set up the App (for humans)](#set-up-the-app-for-humans). A `404` response means no link exists.
+- **The App is not installed on the repository.** Open the account or organization **Settings**, then **Applications**, and check the FidesLayer entry.
+- **The run has no GitHub fields.** A run without `github` does not post a check. Create the run with the API request in the agent loop.
+
+### The check fails
+
+- **A step has the status `failed`.** Fix the code. Push a new commit. Create new runs for the new `head_sha`.
+- **The run has a result but no review.** Record a `pass` review with `record_review_decision` or the review endpoint.
+
+### The Action reports `404` with `repository_not_linked`
+
+The repository is not linked to the System in the workflow. Run the link command, then re-run the job.
+
+### The Action reports `401`
+
+FidesLayer rejected the GitHub OIDC token. Check that the workflow keeps `id-token: write` and does not change the audience.
+
+## Watch it
+
+<video controls preload="metadata" width="100%">
+  <source src="/videos/gate-setup-humans.mp4" type="video/mp4" />
+  <track
+    kind="captions"
+    srclang="en"
+    label="English"
+    default
+    src="/videos/gate-setup-humans.vtt"
+  />
+  Your browser does not support video.
+</video>
+
+This video shows how a person installs the App, links the repository and requires the `validation` check.
+
+<video controls preload="metadata" width="100%">
+  <source src="/videos/gate-agent-loop.mp4" type="video/mp4" />
+  <track
+    kind="captions"
+    srclang="en"
+    label="English"
+    default
+    src="/videos/gate-agent-loop.vtt"
+  />
+  Your browser does not support video.
+</video>
+
+This video shows an agent that creates a run for a pull request, submits the result and records a pass review. The check then passes.
