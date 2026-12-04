@@ -19,9 +19,9 @@
     "sync:assets": "node scripts/sync-assets.mjs",
     "build": "pnpm run sync:assets && pnpm run generate:docs-index && astro build",
     "screenshots:prepare": "node tests/generate-screenshot-specs.mjs",
-    "screenshots:update": "pnpm run screenshots:prepare && playwright test --project=desktop --project=mobile --update-snapshots=all",
-    "screenshots:test": "node --test tests/docs-route-discovery.test.mjs && pnpm run screenshots:prepare && playwright test --project=desktop --project=mobile",
-    "test:wcag": "pnpm run build && playwright test tests/wcag.spec.mjs --project=wcag-desktop --project=wcag-mobile",
+    "screenshots:update": "sh scripts/screenshots-docker.sh \"node tests/generate-screenshot-specs.mjs && playwright test --workers=4 --project=desktop --project=mobile --update-snapshots=all\"",
+    "screenshots:test": "sh scripts/screenshots-docker.sh \"node --test tests/docs-route-discovery.test.mjs && node tests/generate-screenshot-specs.mjs && playwright test --workers=4 --project=desktop --project=mobile\"",
+    "test:wcag": "pnpm run build && pnpm exec astro preview stop && playwright test tests/wcag.spec.mjs --project=wcag-desktop --project=wcag-mobile",
     "preview": "astro preview",
     "prepare": "husky"
   },
