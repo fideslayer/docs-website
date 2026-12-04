@@ -4,6 +4,16 @@ Documentation website for FidesLayer, built with Astro Starlight and authored in
 
 The static site documents FidesLayer at `https://docs.fideslayer.com`. The docs MCP at `https://docs.fideslayer.com/mcp` is a separate dynamic service; it is not implemented by the static site.
 
+## Setup
+
+From a fresh clone, run:
+
+```sh
+scripts/setup.sh
+```
+
+It initializes the `design-system` submodule, installs dependencies from `pnpm-lock.yaml`, and makes sure the design-system build output exists. It needs Git, Node.js 22 or newer, and pnpm 11.22.0 (`corepack enable` provides it). It is safe to run again.
+
 ## Local development
 
 ```sh
