@@ -27,6 +27,58 @@ The Documentation MCP is public, read-only, and token-free. It only searches and
 
 Signing in identifies your account. Authorization controls which account actions an agent can perform after sign-in. Do not treat a successful sign-in as permission for every action.
 
+## Add the server to Claude Code
+
+Run this command in your terminal:
+
+```sh
+claude mcp add --scope user --transport http fideslayer https://mcp.fideslayer.com/mcp
+```
+
+The `--scope user` option makes the server available in all your projects.
+
+## Sign in on a machine with a browser
+
+Use one of these methods:
+
+- Start Claude Code, run `/mcp`, select **fideslayer**, and select **Authenticate**.
+- Run this command:
+
+```sh
+claude mcp login fideslayer
+```
+
+## Sign in from a headless or remote machine
+
+Use this method on a machine without a browser, such as an SSH session, Remote Control, or a phone.
+
+1. Open an interactive terminal on the machine. For SSH, run `ssh -t` with your host.
+2. Run this command:
+
+```sh
+claude mcp login --no-browser fideslayer
+```
+
+3. Open the printed link on any device. Sign in.
+4. The browser shows an error page at `http://localhost:<port>/callback?code=...`. This is expected.
+5. Copy the whole address from the browser. Paste it into the waiting terminal prompt.
+
+The code works once. It expires after a few minutes. If it expires, run the command again.
+
+## Check the connection
+
+Run this command:
+
+```sh
+claude mcp list
+```
+
+The output shows `fideslayer` with `✔ Connected`.
+
+## Troubleshoot sign-in
+
+If the sign-in page shows **Oops, something went wrong**, and Claude Code does not store a token, contact support.
+
 ## Use the least access needed
 
 The FidesLayer MCP requests `fideslayer:read` for account-aware tool calls. `fideslayer:write` is an additional scope for tools that can change account data. Do not approve write access when public documentation search or read-only account work is enough.
