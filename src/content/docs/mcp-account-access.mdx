@@ -29,17 +29,17 @@ Signing in identifies your account. Authorization controls which account actions
 
 ## Sign in from a remote or headless machine
 
-Use these steps when your agent runs on a machine that cannot open a browser, such as a server you reach over SSH. This example uses Claude Code.
+Use these steps when your agent runs on a machine that cannot open a browser, such as a server you reach over SSH. This example uses Claude Code. Add the FidesLayer MCP endpoint to Claude Code on the remote machine first. The exact prompts can differ between Claude Code versions.
 
 1. On the remote machine, start Claude Code and run `/mcp`.
 2. Select the FidesLayer MCP server and choose **Authenticate**.
 3. Copy the sign-in URL that Claude Code prints.
-4. Open the URL in a browser on your own computer and sign in.
-5. The browser then opens a `http://localhost:<port>/callback?code=...` address and shows a connection error. This is expected. The callback port listens on the remote machine, not on your computer.
+4. Open the URL in a browser on your own computer and sign in. Review the requested access before you approve it.
+5. The browser then opens an `http://localhost:<port>/callback?code=...` address and shows a connection error. This is expected. The callback port listens on the remote machine, not on your computer.
 6. Copy the full URL from the browser address bar.
 7. Paste the URL at the `URL >` prompt in Claude Code on the remote machine.
 
-Claude Code then completes the sign-in. Run `claude mcp list` to confirm that the server shows as connected.
+Claude Code then completes the sign-in. In a shell on the remote machine, run `claude mcp list` to confirm that the server shows as connected.
 
 The callback URL holds a one-time code that expires quickly. Paste it soon after you sign in. Never share the callback URL with anyone.
 
