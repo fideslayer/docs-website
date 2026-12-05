@@ -1,18 +1,51 @@
 ---
 title: Dynamic State Resolution
-description: Learn how Dynamic State Resolution lets an agent reach a required State on its own.
+description: Describe the setup State you need while preserving the behavior you want to test.
 audience: builder
 ---
 
-**Dynamic State Resolution (DSR)** is an abstract capability: an agent is not prescribed every Flow step to reach a system State.
+**Dynamic State Resolution (DSR)** is the intended QA direction for reaching a required [State](../state/) without prescribing every prerequisite click. You describe the condition you need. The agent resolves how to reach it using available, authorized Actions.
 
-Instead, the agent determines and constructs a suitable Flow itself to reach the required State, so it can then perform the needed Actions and Tests.
+This describes the intended approach, not a guarantee that every setup condition can already be resolved automatically.
+
+## Describe the starting condition
+
+Request DSR by including `/dsr` in your Flow instructions, followed by the desired State. For a profile image scenario:
+
+```text
+/dsr Start with a signed-in user on their profile.
+```
+
+In this intended QA approach, the agent consults the documentation to understand DSR, then looks at existing Flows available to it to understand how to reach the requested State. It uses those Flows to identify suitable setup Actions rather than asking you to specify every prerequisite click. If the agent cannot find a way to reach the requested State, it fails the Flow's Tests and leaves open questions in the Report instead of inventing a route or claiming success. The Report identifies DSR setup failure as the reason, so you can distinguish an unmet prerequisite from an observed failure of the product behavior under test.
+
+`/dsr` expresses a request in the instructions; it does not replace the Flow resource or imply a separate API endpoint. Explicit route and Action requirements still apply.
+
+The starting condition does not require you to list every click from the home page. If a suitable session already exists, the agent can use it; otherwise, setup requires signing in. The agent determines the prerequisite navigation needed to reach the requested profile and confirms that starting State before continuing.
+
+From there, the Action uploads the intended image. The Test is a concrete LLM-as-a-judge evaluation of whether the intended image is displayed. It observes the State without changing it and generates a Report from the Report template, supported by Evidence. Reaching the starting State is setup, not proof that the upload behavior works.
+
+## Keep setup flexible and tested behavior explicit
+
+- **Prerequisite navigation:** When only the starting condition matters, the route to it can be flexible. Opening the profile through an available menu or another authorized route can satisfy the same setup requirement.
+- **Behavior under test:** When you explicitly require a route or Action, the agent must preserve it. Reaching the same ending State by another route does not satisfy that requirement.
+
+For example, if you want to check that selecting **Profile** in the account menu opens the profile, that menu interaction is the behavior under test. The agent must not navigate directly to the profile instead. It performs the required Action, then the Test observes whether the expected profile is displayed.
+
+If the required route or Action is unavailable, report that limitation rather than silently substituting another route and claiming success. Flexible setup does not broaden permissions or remove acceptance criteria. Using sign-in as a prerequisite also does not require running every negative-login scenario.
+
+## QA scope and Flow relationship
+
+A **Flow** remains the resource that describes the journey to validate. **Workflow** describes its conceptual orchestration of Actions and Tests between States; DSR does not rename the Flow API entity or introduce a new resource.
+
+The goal is to reduce manual setup instructions while preserving the behavior and acceptance criteria you want to validate. This QA direction is not a complete specification for generating a future product or its code. A condition sufficient to start a QA scenario does not define all the product behavior needed to build that product.
 
 ```mermaid
 flowchart TD
-  accTitle: Dynamic State Resolution lets an agent reach a required State
-  accDescr: An agent determines and constructs a suitable Flow, reaches the required State, and performs the needed Actions and Tests.
-  agent[Agent] --> flow[Suitable Flow]
-  flow --> state[Required State]
-  state --> actions[Needed Actions and Tests]
+  accTitle: Dynamic State Resolution separates flexible setup from required behavior
+  accDescr: Available authorized Actions reach a requested starting State. The Flow then performs the required behavior and a Test observes the resulting State.
+  setup[Available setup Actions] --> state[Required starting State]
+  state --> action[Required behavior under test]
+  action --> test[Test observes resulting State]
 ```
+
+See the [profile image worked example](../../quickstart/#worked-example-verify-a-profile-image-update) for the complete setup, Action, Test, and Report sequence.

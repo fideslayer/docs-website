@@ -35,6 +35,7 @@ export default defineConfig({
             { label: "Quickstart", slug: "quickstart" },
             { label: "Create and edit a Flow", slug: "create-a-flow" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
+            { label: "Gate pull requests", slug: "gate-pull-requests" },
             {
               label: "Review a Run report and evidence",
               slug: "review-run-report-evidence",

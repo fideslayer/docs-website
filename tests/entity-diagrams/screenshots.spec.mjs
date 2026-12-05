@@ -34,7 +34,7 @@ test("docs /concepts/dynamic-state-resolution keeps its diagram accessible and r
   const diagram = page.locator("pre.mermaid svg");
   await expect(diagram).toHaveAttribute("aria-labelledby", /.+/);
   await expect(diagram.locator("title")).toHaveText(
-    "Dynamic State Resolution lets an agent reach a required State",
+    "Dynamic State Resolution separates flexible setup from required behavior",
   );
 
   if (testInfo.project.name === "mobile") {
