@@ -1,12 +1,22 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { pages } from "./pages.mjs";
+import { auditedPages } from "./pages.mjs";
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-for (const path of pages) {
+for (const path of auditedPages) {
   test(`docs ${path} has no WCAG A/AA violations`, async ({ page }) => {
     await page.goto(path, { waitUntil: "networkidle" });
+    // Expressive Code adds tabindex to scrollable code blocks in an idle callback, which can run after networkidle.
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll("pre")].every(
+          (pre) =>
+            pre.scrollWidth <= pre.clientWidth || pre.hasAttribute("tabindex"),
+        ),
+      null,
+      { timeout: 10000 },
+    );
     const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
     expect(results.violations).toEqual([]);
   });

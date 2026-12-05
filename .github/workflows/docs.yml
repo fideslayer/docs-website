@@ -23,11 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.ASSETS_REPO_TOKEN || github.token }}
 
       - name: Check out canonical assets
         if: ${{ env.ASSETS_REPO_TOKEN != '' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: fideslayer/assets
           ref: main
@@ -42,16 +45,14 @@ jobs:
           echo "ASSETS_REPO_TOKEN is required for main and repository_dispatch builds."
           exit 1
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 11.22.0
-
+      # The repo allows only SHA-pinned actions/* steps, so pnpm comes from corepack.
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-          cache: pnpm
+
+      - name: Set up pnpm
+        run: corepack enable && corepack prepare pnpm@11.22.0 --activate
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -96,7 +97,7 @@ jobs:
         run: git diff --check && git diff --exit-code
 
       - name: Upload validated site
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fideslayer-docs-${{ github.sha }}
           path: dist
@@ -114,14 +115,14 @@ jobs:
       url: https://docs.fideslayer.com
     steps:
       - name: Download validated site
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: fideslayer-docs-${{ github.sha }}
           path: dist
 
+      # cloudflare/* actions are not allowed by the repo policy; wrangler runs from npm.
       - name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name fideslayer-docs --branch main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3 pages deploy dist --project-name fideslayer-docs --branch main

@@ -24,6 +24,7 @@ The global/customer MCP is backed by `fideslayer/mcp-gateway`. The docs-only MCP
 
 - Write published pages for FidesLayer users and integrators, not the FidesLayer development team.
 - Never link to or name private repositories in `src/content/docs/` or generated public artifacts.
+- The verified public `fideslayer/onboarding` repository (and its `main` branch `SKILL.md` raw URL) is the one explicit exception: `scripts/public-content-policy.mjs` allowlists only that exact reference, not `fideslayer/*` generally. Do not widen the allowlist to other repositories or paths.
 - Do not describe internal services, deployment topology, hosting providers, repository layout, infrastructure, or implementation ownership in published pages.
 - Describe only public, user-observable product behavior and supported public interfaces.
 - Use active voice and second person (`you`).

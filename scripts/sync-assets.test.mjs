@@ -5,6 +5,7 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  readdir,
   realpath,
   rm,
   stat,
@@ -107,6 +108,19 @@ test("fails when the checked-in fallback is blank", async () => {
   });
 });
 
+test("fails when the checked-in fallback is not valid UTF-8", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    await mkdir(join(assetsRoot, "output"), { recursive: true });
+    await writeFile(destination, Buffer.from([0xc3, 0x28]));
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Checked-in logo fallback must be valid UTF-8/,
+    );
+  });
+});
+
 test("rejects a hard-linked checked-in fallback without reading its peer", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
@@ -151,6 +165,49 @@ test("rejects a symlinked checked-in fallback without following it", async () =>
   });
 });
 
+test("rejects a symlinked checked-in fallback parent without following it", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(
+      assetsRoot,
+      "output",
+      "nested",
+      "fideslayer-mark.svg",
+    );
+    const outsideDestination = join(
+      assetsRoot,
+      "outside",
+      "fideslayer-mark.svg",
+    );
+
+    await Promise.all([
+      mkdir(join(assetsRoot, "output"), { recursive: true }),
+      mkdir(join(assetsRoot, "outside"), { recursive: true }),
+    ]);
+    await symlink(
+      join(assetsRoot, "outside"),
+      join(assetsRoot, "output", "nested"),
+    );
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Checked-in logo fallback parent directory must be a real directory/,
+    );
+    await assert.rejects(readFile(outsideDestination, "utf8"), /ENOENT/);
+  });
+});
+
+test("rejects a regular file in the checked-in fallback parent path", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    await writeFile(join(assetsRoot, "output"), "not a directory");
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Checked-in logo fallback parent directory must be a real directory/,
+    );
+  });
+});
+
 test("requires the canonical asset when --required is set", async () => {
   await withTemporaryAssets(async (assetsRoot) => {
     const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
@@ -160,6 +217,22 @@ test("requires the canonical asset when --required is set", async () => {
       /Canonical assets repository is unavailable/,
     );
     await assert.rejects(readFile(destination, "utf8"), /ENOENT/);
+  });
+});
+
+test("does not replace a checked-in fallback when required canonical assets are absent", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const destination = join(assetsRoot, "output", "fideslayer-mark.svg");
+    const fallback = "<svg>checked-in fallback</svg>";
+
+    await mkdir(join(assetsRoot, "output"), { recursive: true });
+    await writeFile(destination, fallback);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination, required: true }),
+      /Canonical assets repository is unavailable/,
+    );
+    assert.equal(await readFile(destination, "utf8"), fallback);
   });
 });
 
@@ -186,6 +259,20 @@ test("fails when the canonical asset is blank", async () => {
     await assert.rejects(
       runSyncAssets(assetsRoot),
       /Canonical logo asset is empty/,
+    );
+  });
+});
+
+test("fails when the canonical asset is not valid UTF-8", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+
+    await mkdir(join(assetsRoot, "logos"), { recursive: true });
+    await writeFile(source, Buffer.from([0xc3, 0x28]));
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot),
+      /Canonical logo asset must be valid UTF-8/,
     );
   });
 });
@@ -336,6 +423,13 @@ test("synchronizes an available canonical asset", async () => {
       await readFile(destination, "utf8"),
       "<svg>canonical asset</svg>",
     );
+    assert.deepEqual(
+      (await readdir(join(assetsRoot, "output"))).filter((entry) =>
+        entry.startsWith(".fideslayer-logo-"),
+      ),
+      [],
+      "synchronization must remove its same-directory atomic-write staging area",
+    );
   });
 });
 
@@ -384,6 +478,33 @@ test("creates missing destination parent directories for an available canonical 
     assert.equal(
       await readFile(destination, "utf8"),
       "<svg>canonical asset</svg>",
+    );
+  });
+});
+
+test("fails with a portable error when a destination parent path is a file", async () => {
+  await withTemporaryAssets(async (assetsRoot) => {
+    const source = join(assetsRoot, "logos", "fideslayer-placeholder.svg");
+    const destination = join(
+      assetsRoot,
+      "output",
+      "nested",
+      "fideslayer-mark.svg",
+    );
+
+    await mkdir(join(assetsRoot, "logos"), { recursive: true });
+    await Promise.all([
+      writeFile(source, "<svg>canonical asset</svg>"),
+      writeFile(join(assetsRoot, "output"), "not a directory"),
+    ]);
+
+    await assert.rejects(
+      runSyncAssets(assetsRoot, { destination }),
+      /Logo destination directory must be a real directory/,
+    );
+    assert.equal(
+      await readFile(join(assetsRoot, "output"), "utf8"),
+      "not a directory",
     );
   });
 });

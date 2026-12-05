@@ -1,4 +1,12 @@
-import { copyFile, lstat, mkdir, readFile } from "node:fs/promises";
+import {
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -13,8 +21,16 @@ const destination = process.env.ASSETS_DESTINATION
   : path.join(root, "src", "assets", "fideslayer-mark.svg");
 const required = process.argv.includes("--required");
 
-function isBlankAsset(asset) {
-  return asset.toString("utf8").trim().length === 0;
+function assetText(asset, description) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(asset);
+  } catch {
+    throw new Error(`${description} must be valid UTF-8.`);
+  }
+}
+
+function isBlankAsset(asset, description) {
+  return assetText(asset, description).trim().length === 0;
 }
 
 async function ensureRealDirectory(directory, description) {
@@ -80,6 +96,21 @@ async function ensureWritableDestinationDirectory(directory) {
   }
 }
 
+async function replaceDestinationAtomically(asset, destinationFile) {
+  const destinationDirectory = path.dirname(destinationFile);
+  const temporaryDirectory = await mkdtemp(
+    path.join(destinationDirectory, ".fideslayer-logo-"),
+  );
+  const temporaryFile = path.join(temporaryDirectory, "fideslayer-mark.svg");
+
+  try {
+    await writeFile(temporaryFile, asset);
+    await rename(temporaryFile, destinationFile);
+  } finally {
+    await rm(temporaryDirectory, { force: true, recursive: true });
+  }
+}
+
 let canonical;
 try {
   canonical = await readRegularFile(source, "Canonical logo asset");
@@ -99,7 +130,7 @@ try {
       `Checked-in logo fallback is unavailable at ${destination}: ${fallbackError.message}`,
     );
   }
-  if (isBlankAsset(fallback)) {
+  if (isBlankAsset(fallback, "Checked-in logo fallback")) {
     throw new Error(`Checked-in logo fallback is empty at ${destination}.`);
   }
 
@@ -109,7 +140,7 @@ try {
   process.exit(0);
 }
 
-if (isBlankAsset(canonical)) {
+if (isBlankAsset(canonical, "Canonical logo asset")) {
   throw new Error(`Canonical logo asset is empty at ${source}.`);
 }
 
@@ -121,7 +152,7 @@ if (existingDestination?.equals(canonical)) {
   );
   process.exit(0);
 }
-await copyFile(source, destination);
+await replaceDestinationAtomically(canonical, destination);
 console.log(
   `Synchronized ${path.relative(root, source)} -> ${path.relative(root, destination)}`,
 );
