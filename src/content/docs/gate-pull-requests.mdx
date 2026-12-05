@@ -4,7 +4,7 @@ description: Gate each pull request on a FidesLayer run with the GitHub App or t
 audience: integrator
 ---
 
-FidesLayer can gate your pull requests. Each pull request needs a FidesLayer run for its head commit. An agent runs the Flows. FidesLayer then posts a check named `validation`. You can require that check before a merge.
+FidesLayer can gate your pull requests. By default, each pull request needs a FidesLayer run for its head commit. The System setting can change this. An agent runs the Flows. FidesLayer then posts a check named `validation`. You can require that check before a merge.
 
 ```mermaid
 flowchart LR
@@ -157,13 +157,35 @@ Run this loop for each pull request. Use the MCP server `https://mcp.fideslayer.
 
    A `success` conclusion means approved. Any other result means the gate does not pass.
 
-FidesLayer uses the newest run of each Flow. When Flows disagree, the worst verdict wins. A new commit needs a new run that uses the new `head_sha`.
+FidesLayer uses the newest run of each Flow. When Flows disagree, the worst verdict wins. By default, a new commit needs a new run that uses the new `head_sha`. The System setting can change this.
 
-## Approvals after a new commit
+## Choose what an approval covers
 
-By default, a new commit needs its own approved run. An approval for an earlier commit does not carry over.
+The approval scope sets what a new commit does to an approval. Choose one of two options.
 
-You cannot change this setting through the public API today. Changing it is coming soon.
+- **Each new commit needs its own approved run** (`head_commit`, default). An approval for an earlier commit does not carry over.
+- **One approved run covers the whole pull request** (`pull_request`). New commits keep the approval. A newer run that fails removes it.
+
+The App posts the `validation` check on every new commit. If no run exists, the check shows that FidesLayer waits for a run.
+
+### For humans
+
+1. Open the System. Click **Settings**.
+2. Find the **Pull request approval** card. Select one option.
+3. Save the change.
+
+### For agents
+
+Set the `approval_scope` field to `head_commit` or `pull_request`. Send a `PUT` request to `/api/v1/systems/$SYSTEM_ID`:
+
+```sh
+curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID" \
+  -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Shop","approval_scope":"pull_request"}'
+```
+
+An unknown value returns `400`. To read the current value, send a `GET` request to `/api/v1/systems/$SYSTEM_ID`.
 
 ## Approval mode
 
