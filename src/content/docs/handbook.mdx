@@ -1,0 +1,47 @@
+---
+title: Project handbooks
+description: Manage each project's current desired state through a GitOps process.
+audience: builder
+---
+
+A project handbook is a version-controlled repository for one project's current
+declarative specification. Keep unrelated projects in separate handbooks.
+
+The handbook's `main.json` describes the current desired Systems, Flows,
+Reports, and Environments for that project. It does not contain run evidence,
+release history, entity-version history, credentials, or database state. Git
+commits and pull requests provide the review and history for changes to the
+document.
+
+## Export, plan, and apply
+
+You can manage individual Flows and Reports in the app. You can also use a
+handbook when you want to review and reconcile a whole project's configuration.
+
+1. Export the current Workspace configuration into `main.json`.
+2. Commit and review the JSON diff in your handbook.
+3. Request a plan for the committed document.
+4. Approve and apply that plan to reconcile the Workspace.
+
+The import and apply process reconciles the document as one authorized change.
+Do not edit opaque resource identifiers in the exported file. Re-export when the
+transfer format changes.
+
+## Version Flows and Reports
+
+Flows and Reports can each create an immutable, addressable version from their
+current applied definition. This does not replace normal editing:
+
+- Editing a Flow or Report updates its current definition.
+- Git records the history of those desired-state edits.
+- Creating an entity version creates a fixed reference when you need to pin a
+  Flow or Report for a reproducible validation.
+
+Entity versions are operational records. They are not written into `main.json`
+as history.
+
+## Keep sensitive data out of the handbook
+
+Do not commit credentials, bearer tokens, service keys, runtime evidence, Run
+history, or local database state. Authentication and authorization remain part
+of the product's normal account and Workspace access controls.

@@ -1,33 +1,29 @@
 ---
-title: MCP surfaces
-description: Connect to the correct FidesLayer MCP service.
+title: Connect with MCP
+description: Choose the FidesLayer MCP connection that matches your task.
 audience: integrator
 ---
 
-FidesLayer exposes two MCP services. They are separate deployments, have different responsibilities, and must not be configured as aliases.
+FidesLayer offers two MCP connections for different user needs.
 
-## Global/customer MCP
+## FidesLayer MCP
 
 ```text
 https://mcp.fideslayer.com/mcp
 ```
 
-This is the customer-facing gateway for personal agents such as Claude, Cursor, or an IDE agent. It owns the external authentication and compatibility boundary, while the Product API remains authoritative for tenant, workspace, System, and capability authorization.
+Use this connection when you want a compatible personal agent, such as Claude, Cursor, or an IDE agent, to work with your FidesLayer account. Sign in with your FidesLayer account when your client prompts you to authenticate. Read [Connect the FidesLayer MCP](./mcp-account-access/) before you connect it.
 
-The implementation is [`fideslayer/mcp-gateway`](https://github.com/fideslayer/mcp-gateway). The gateway uses Streamable HTTP and requires a user Bearer token for protected calls.
-
-## Docs-only MCP
+## Documentation MCP
 
 ```text
 https://docs.fideslayer.com/mcp
 ```
 
-This is a separate docs MCP. Its purpose is documentation search and retrieval. It is not the global/customer gateway, does not provide product mutations, and must not be used as a substitute for Product API authorization.
+Use this public connection when you only want an agent to search and read FidesLayer documentation. It does not need a token and cannot change your FidesLayer data.
 
-The docs site is a static Astro/Starlight application on Cloudflare Pages. The docs MCP is a separate dynamic service that happens to use the same hostname namespace.
+## Configure your client
 
-## Client configuration boundary
+Add only the connection that matches your task. If you add both, give them distinct names so you can tell product actions from documentation search.
 
-Configure the services separately in MCP clients. Never merge their tool lists or copy the global gateway token into a static website or docs-only integration.
-
-The public endpoint is not proof that authentication or authorization is configured. Verify each service independently with its own health, initialization, tool discovery, and authenticated call checks.
+Never place your FidesLayer access token in the Documentation MCP connection.

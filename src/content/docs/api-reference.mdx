@@ -6,7 +6,7 @@ audience: integrator
 
 ## Validation resources
 
-The Product API is the authoritative application boundary for validation resources. Integrations should use the versioned API contract for Systems, Flows, Runs, Reports, and Evidence Bundles.
+Use the versioned Product API to integrate with Systems, Flows, Runs, Reports, and Evidence Bundles.
 
 The validation collection is available at:
 
@@ -16,14 +16,20 @@ The validation collection is available at:
 
 Active Flow versions are runnable. Older versions remain available for historical Runs. Editing a Flow creates a new version and links it to the prior version. Run inputs are snapshotted at execution time.
 
-## API and MCP are different entry points
+## Compose Flows
 
-The Product API and the MCP services are related but not interchangeable:
+A Flow instruction can be standalone or composite. Use `/<flow-name>` to call the Flow named `flow-name`. For example, `/login-email-otp` calls that login Flow before the following instruction. References run in textual order.
 
-- The Product API is for application clients and owns resource authorization.
-- `https://mcp.fideslayer.com/mcp` is the global/customer MCP gateway.
-- `https://docs.fideslayer.com/mcp` is the docs-only MCP.
+`/<flow-name>` is a Flow reference, not a URL. Supply target-specific access details through the selected Environment.
 
-Do not send product mutations to the docs-only MCP. Do not treat documentation retrieval as proof of Product API authorization.
+## Choose an integration
 
-> Operational authentication, request schemas, and mutation availability are published with each service contract. This page intentionally does not invent credentials or undocumented tool names.
+Choose the interface that matches your use case:
+
+- Use the Product API when you are building an application integration.
+- Use `https://mcp.fideslayer.com/mcp` when you want a compatible personal agent to work with your FidesLayer account.
+- Use `https://docs.fideslayer.com/mcp` when you only need public documentation search.
+
+The Documentation MCP is read-only and cannot change your FidesLayer data.
+
+> Authentication requirements, request schemas, and available operations are published with each public API contract.

@@ -4,7 +4,7 @@ description: Use the FidesLayer documentation MCP with stateless Streamable HTTP
 audience: integrator
 ---
 
-The docs-only MCP is a public, stateless Streamable HTTP service at `https://docs.fideslayer.com/mcp`.
+The Documentation MCP is a public, stateless Streamable HTTP service at `https://docs.fideslayer.com/mcp`.
 
 ## Stateless request model
 
@@ -52,4 +52,4 @@ const initialized = await mcpRequest("initialize", {
 console.log(initialized.result.serverInfo);
 ```
 
-This service provides documentation search and retrieval only. For product capabilities, use the authenticated [global/customer MCP](./mcp/#globalcustomer-mcp) at `https://mcp.fideslayer.com/mcp`.
+This connection provides documentation search and retrieval only. To work with a FidesLayer account, use the authenticated [FidesLayer MCP](./mcp/#fideslayer-mcp) at `https://mcp.fideslayer.com/mcp`.

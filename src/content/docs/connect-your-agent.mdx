@@ -4,7 +4,7 @@ description: Add the public FidesLayer documentation MCP to your compatible agen
 audience: integrator
 ---
 
-Use the docs-only MCP when you want your agent to search and read FidesLayer documentation.
+Use the Documentation MCP when you want your agent to search and read FidesLayer documentation.
 
 ## Add the server
 
@@ -21,10 +21,10 @@ Copy this configuration into an MCP client that supports remote HTTP servers:
 }
 ```
 
-The docs-only MCP is public. You do not need a token.
+The Documentation MCP is public. You do not need a token.
 
 It only provides documentation search and retrieval. Do not use it for product mutations or product authorization.
 
 For the low-level Streamable HTTP request format, see [Connect your agent for developers](./connect-your-agent-for-developers/).
 
-To connect an authenticated personal agent to product capabilities, use the separate [global/customer MCP](./mcp/#globalcustomer-mcp) at `https://mcp.fideslayer.com/mcp`.
+To let a compatible personal agent work with your FidesLayer account, use the [FidesLayer MCP](./mcp/#fideslayer-mcp) at `https://mcp.fideslayer.com/mcp`. Before you connect it, read [Connect the FidesLayer MCP](./mcp-account-access/) for the sign-in and access boundary.

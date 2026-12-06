@@ -1,13 +1,4 @@
-:root {
-  --sl-color-accent-low: #082f49;
-  --sl-color-accent: #0369a1;
-  --sl-color-accent-high: #075985;
-}
-
-[data-theme="dark"] {
-  --sl-color-accent: #7dd3fc;
-  --sl-color-accent-high: #bae6fd;
-}
+@import "../../design-system/build/starlight/themes.css";
 
 /*
  * Keyboard-scrollable tables (WCAG 2.1.1 Keyboard, level A).

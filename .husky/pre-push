@@ -2,21 +2,35 @@
 set -eu
 
 printf '%s\n' 'Running documentation lint...'
-npm run lint
+pnpm run lint
+
+printf '%s\n' 'Running documentation spellcheck...'
+pnpm run spellcheck
+
+printf '%s\n' 'Running documentation formatting check...'
+pnpm run format:check
+
+printf '%s\n' 'Testing public content policy...'
+pnpm run test:public-content-policy
+
+printf '%s\n' 'Testing generated documentation index...'
+pnpm run test:docs-index
+
+printf '%s\n' 'Testing documentation asset synchronization...'
+pnpm run test:assets
 
 printf '%s\n' 'Running documentation build...'
-printf '%s\n' 'Running documentation formatting check...'
-npm run format:check
-
-npm run build
+pnpm run build
 
 printf '%s\n' 'Running WCAG browser audit...'
-npm run test:wcag
+export PLAYWRIGHT_PORT="${PLAYWRIGHT_PORT:-$(node -e 'const net = require("node:net"); const server = net.createServer(); server.listen(0, "127.0.0.1", () => { console.log(server.address().port); server.close(); });')}"
+pnpm run test:wcag
 
 printf '%s\n' 'Generating screenshots for every documentation page...'
-npm run screenshots:update
+pnpm run screenshots:update
 
 printf '%s\n' 'Validating generated screenshots...'
-npm run screenshots:test
+pnpm run screenshots:test
 
 git diff --check
+git diff --exit-code
