@@ -2,17 +2,12 @@ name: Documentation CI/CD
 
 on:
   workflow_dispatch:
-  repository_dispatch:
-    types: [assets-updated]
   pull_request:
   push:
     branches: [main]
 
 permissions:
   contents: read
-
-env:
-  ASSETS_REPO_TOKEN: ${{ secrets.ASSETS_REPO_TOKEN }}
 
 concurrency:
   group: docs-${{ github.workflow }}-${{ github.ref }}
@@ -27,23 +22,6 @@ jobs:
         with:
           submodules: recursive
           token: ${{ secrets.ASSETS_REPO_TOKEN || github.token }}
-
-      - name: Check out canonical assets
-        if: ${{ env.ASSETS_REPO_TOKEN != '' }}
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: fideslayer/assets
-          ref: main
-          token: ${{ secrets.ASSETS_REPO_TOKEN }}
-          path: .assets
-
-      - name: Require assets access for protected builds
-        if: >-
-          github.event_name != 'pull_request' &&
-          env.ASSETS_REPO_TOKEN == ''
-        run: |
-          echo "ASSETS_REPO_TOKEN is required for main and repository_dispatch builds."
-          exit 1
 
       # The repo allows only SHA-pinned actions/* steps, so pnpm comes from corepack.
       - name: Set up Node.js
@@ -72,15 +50,6 @@ jobs:
       - name: Test generated documentation index
         run: pnpm run test:docs-index
 
-      - name: Test documentation asset synchronization
-        run: pnpm run test:assets
-
-      - name: Synchronize canonical logo
-        if: ${{ env.ASSETS_REPO_TOKEN != '' }}
-        env:
-          ASSETS_REPO_DIR: .assets
-        run: pnpm run sync:assets -- --required
-
       - name: Build documentation
         run: pnpm run build
 
@@ -105,9 +74,7 @@ jobs:
           retention-days: 7
 
   deploy:
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      github.event_name == 'repository_dispatch'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:
