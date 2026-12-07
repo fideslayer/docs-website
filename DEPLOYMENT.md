@@ -16,9 +16,8 @@ The workflow:
 
 The deploy job does not rebuild. This keeps the production artifact identical to the one that passed CI.
 
-The workflow also accepts the `assets-updated` `repository_dispatch` event. Configure the
-assets repository to send that event when its `main` branch changes if logo updates should
-automatically rebuild and deploy the docs site.
+The logo and videos come from the `assets` submodule (`fideslayer/assets`, the single source of
+truth for FidesLayer media). To ship a new asset, bump the submodule pin in a pull request.
 
 ## One-time Cloudflare setup
 
@@ -44,9 +43,8 @@ Create a protected GitHub environment named `production` and add these secrets t
 - `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare account ID; this is not a secret, but keep it in the environment for one source of truth.
 
 Also add `ASSETS_REPO_TOKEN` as a repository secret. It must be a fine-grained token with
-read-only `Contents` access to `fideslayer/assets`; the default workflow token cannot read a
-different private repository. Pull requests can build with the checked-in fallback when this
-secret is unavailable, but `main` and `assets-updated` dispatches fail until it is configured.
+read-only `Contents` access to `fideslayer/assets`; the default workflow token cannot check out
+the private `assets` submodule.
 
 The workflow uses the `production` environment URL `https://docs.fideslayer.com`.
 
