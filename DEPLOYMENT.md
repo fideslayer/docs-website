@@ -18,6 +18,8 @@ The deploy job does not rebuild. This keeps the production artifact identical to
 
 The logo and videos come from the `assets` submodule (`fideslayer/assets`, the single source of
 truth for FidesLayer media). To ship a new asset, bump the submodule pin in a pull request.
+The `.mp4` videos there are stored in Git LFS, so the CI checkout sets `lfs: true`. Any other
+build that clones the submodule needs Git LFS installed, or the videos are text pointer files.
 
 ## One-time Cloudflare setup
 

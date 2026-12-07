@@ -21,7 +21,18 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: recursive
+          lfs: true
           token: ${{ secrets.ASSETS_REPO_TOKEN || github.token }}
+
+      # fideslayer/assets stores the mp4 videos in Git LFS. A checkout that cannot
+      # fetch LFS objects leaves text pointer files that would ship as broken videos.
+      - name: Require real video files from the assets submodule
+        run: |
+          git submodule foreach --recursive 'git lfs pull'
+          if grep -l '^version https://git-lfs.github.com/spec' assets/exports/videos/*.mp4; then
+            echo "assets videos are LFS pointers, not videos" >&2
+            exit 1
+          fi
 
       # The repo allows only SHA-pinned actions/* steps, so pnpm comes from corepack.
       - name: Set up Node.js
