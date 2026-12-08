@@ -28,7 +28,7 @@ export default defineConfig({
       },
       logo: {
         replacesTitle: true,
-        src: "./src/assets/fideslayer-mark.svg",
+        src: "./assets/logos/fideslayer-placeholder.svg",
       },
 
       sidebar: [
