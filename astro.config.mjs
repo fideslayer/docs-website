@@ -24,7 +24,7 @@ export default defineConfig({
       },
       logo: {
         replacesTitle: true,
-        src: "./src/assets/fideslayer-mark.svg",
+        src: "./assets/logos/fideslayer-placeholder.svg",
       },
 
       sidebar: [
@@ -35,6 +35,7 @@ export default defineConfig({
             { label: "Quickstart", slug: "quickstart" },
             { label: "Create and edit a Flow", slug: "create-a-flow" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
+            { label: "Gate pull requests", slug: "gate-pull-requests" },
             {
               label: "Review assistant-proposed changes",
               slug: "review-assistant-proposed-changes",
