@@ -12,7 +12,7 @@ From a fresh clone, run:
 scripts/setup.sh
 ```
 
-It initializes the `design-system` submodule, installs dependencies from `pnpm-lock.yaml`, and makes sure the design-system build output exists. It needs Git, Node.js 22 or newer, and pnpm 11.22.0 (`corepack enable` provides it). It is safe to run again.
+It initializes the `design-system` and `assets` submodules, installs dependencies from `pnpm-lock.yaml`, and makes sure the design-system build output exists. It needs Git, Node.js 22 or newer, and pnpm 11.22.0 (`corepack enable` provides it). It is safe to run again.
 
 ## Local development
 
@@ -29,7 +29,6 @@ pnpm run spellcheck
 pnpm run format:check
 pnpm run test:public-content-policy
 pnpm run test:docs-index
-pnpm run test:assets
 pnpm run build
 pnpm run test:wcag
 pnpm run screenshots:update
