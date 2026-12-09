@@ -22,9 +22,11 @@ export default defineConfig({
           dir: "rtl",
         },
       },
+      // The Small mark: the header logo is 32 px, where the regular mark's thin stroke fades.
       logo: {
         replacesTitle: true,
-        src: "./assets/logos/fideslayer-placeholder.svg",
+        light: "./assets/logos/fideslayer-mark-small.svg",
+        dark: "./assets/logos/fideslayer-mark-small-reversed.svg",
       },
 
       sidebar: [
