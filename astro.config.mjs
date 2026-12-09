@@ -22,11 +22,29 @@ export default defineConfig({
           dir: "rtl",
         },
       },
-      // The Small mark: the header logo is 32 px, where the regular mark's thin stroke fades.
-      logo: {
-        replacesTitle: true,
-        light: "./assets/logos/fideslayer-mark-small.svg",
-        dark: "./assets/logos/fideslayer-mark-small-reversed.svg",
+      components: {
+        Header: "./src/components/Header.astro",
+        SiteTitle: "./src/components/SiteTitle.astro",
+        PageTitle: "./src/components/PageTitle.astro",
+      },
+      tableOfContents: false,
+      expressiveCode: {
+        styleOverrides: {
+          borderRadius: "0",
+          borderColor: "var(--fl-color-rule)",
+          codeBackground: "var(--fl-color-paper)",
+          codeFontFamily: "var(--sl-font-mono)",
+          codeFontSize: "var(--fl-typography-font-size-body-md)",
+          codeLineHeight: "var(--fl-layout-space-1-375)",
+          codePaddingBlock: "var(--fl-layout-space-4)",
+          codePaddingInline: "var(--fl-layout-space-4)",
+          frames: {
+            shadowColor: "transparent",
+            editorTabBarBackground: "var(--fl-color-paper)",
+            editorActiveTabBackground: "var(--fl-color-paper)",
+            terminalTitlebarBackground: "var(--fl-color-paper)",
+          },
+        },
       },
 
       sidebar: [
