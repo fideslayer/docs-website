@@ -22,6 +22,24 @@ export default defineConfig({
           dir: "rtl",
         },
       },
+      favicon: "/icons/fideslayer-favicon.svg",
+      head: [
+        {
+          tag: "link",
+          attrs: {
+            rel: "icon",
+            href: "/icons/fideslayer-favicon.ico",
+            sizes: "32x32",
+          },
+        },
+        {
+          tag: "link",
+          attrs: {
+            rel: "apple-touch-icon",
+            href: "/icons/fideslayer-apple-touch-icon-180x180.png",
+          },
+        },
+      ],
       components: {
         Header: "./src/components/Header.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
