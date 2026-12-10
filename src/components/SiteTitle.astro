@@ -1,0 +1,35 @@
+---
+import mark from "../../assets/logos/fideslayer-mark-small.svg";
+import markReversed from "../../assets/logos/fideslayer-mark-small-reversed.svg";
+
+const { siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<a href={siteTitleHref} class="site-title">
+  <img
+    class="light:sl-hidden"
+    alt=""
+    src={markReversed.src}
+    width="24"
+    height="24"
+  />
+  <img
+    class="dark:sl-hidden"
+    alt=""
+    src={mark.src}
+    width="24"
+    height="24"
+  />
+  <span class="swiss-label" translate="no">FidesLayer</span>
+</a>
+
+<style>
+  .site-title {
+    display: flex;
+    align-items: center;
+    gap: var(--fl-layout-space-2);
+    color: var(--sl-color-text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+</style>

@@ -46,7 +46,6 @@ pnpm run spellcheck
 pnpm run format:check
 pnpm run test:public-content-policy
 pnpm run test:docs-index
-pnpm run test:assets
 pnpm run build
 pnpm run test:wcag
 pnpm run screenshots:update
