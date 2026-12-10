@@ -1,3 +1,5 @@
+import { parseFragment } from "parse5";
+
 const maxNormalizationPasses = 8;
 const unresolvedEncodingPattern =
   /&(amp|colon|period|sol);|&#(?:0*47|x0*2f);?|&#(?:x[0-9a-f]+|[0-9]+);?|%(?:[0-9a-f]{2}|[0-9a-f](?![0-9a-f]))/i;
@@ -10,7 +12,19 @@ const namedUrlEntities = {
   tab: "\t",
 };
 
+// Only these literal public references may bypass private-reference detection.
+// Mask each complete occurrence before normalization. Do not accept URL suffixes,
+// trailing repository-name punctuation, or encoded/obscured copies. Markdown/HTML
+// delimiters allow normal links and code spans without granting prefix matches.
+const approvedPublicReferencePattern =
+  /(?<![^ \t\r\n\f`"'(<[{])(?:https:\/\/raw\.githubusercontent\.com\/fideslayer\/onboarding\/main\/SKILL\.md|https:\/\/github\.com\/fideslayer\/onboarding|fideslayer\/onboarding)(?=$|[ \t\r\n\f`"')>\]}])/g;
+
 export const forbiddenPublicReferences = [
+  {
+    pattern:
+      /https?:\/\/(?:[^/@\s]+@)?(?:www\.)?raw\.githubusercontent\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
+    reason: "private FidesLayer repository URL",
+  },
   {
     pattern:
       /https?:\/\/(?:[^/@\s]+@)?(?:www\.)?github\.com\.?(?::\d+)?\/+fideslayer\/+[\w.-]+/i,
@@ -46,12 +60,20 @@ function assertNoForbiddenReference(source, file) {
   }
 }
 
-export function validatePublicContent(source, file) {
-  let normalizedSource = source;
+function validateReferenceText(source, file, allowPublicReferences = true) {
+  let normalizedSource = allowPublicReferences
+    ? source.replaceAll(
+        approvedPublicReferencePattern,
+        "APPROVED_PUBLIC_REFERENCE",
+      )
+    : source;
   for (let pass = 0; pass < maxNormalizationPasses; pass += 1) {
     const decodedSource = normalizedSource
       .replaceAll("\\", "/")
-      .replace(/[\u034F\u200B-\u200D\u2060\uFEFF]/g, "")
+      .replace(
+        /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060\u2063\u2066-\u2069\uFEFF]/g,
+        "",
+      )
       .replace(
         /&(amp|colon|newline|period|sol|tab);/gi,
         (_, entity) => namedUrlEntities[entity.toLowerCase()],
@@ -94,4 +116,32 @@ export function validatePublicContent(source, file) {
     );
   }
   assertNoForbiddenReference(normalizedSource, file);
+}
+
+export function validatePublicContent(source, file) {
+  // HTML attribute whitespace is not a prose boundary: browsers strip tabs and
+  // line breaks from URLs and resolve dot segments. Validate parsed destinations
+  // before masking prose references, using HTML and URL parsers rather than
+  // attempting to reproduce their normalization rules with regular expressions.
+  const pending = [parseFragment(source)];
+  while (pending.length > 0) {
+    const node = pending.pop();
+    for (const attribute of node.attrs || []) {
+      const destination = URL.parse(
+        attribute.value,
+        "https://public-content.invalid",
+      );
+      if (
+        destination &&
+        attribute.value.replaceAll(approvedPublicReferencePattern, "") !== ""
+      ) {
+        validateReferenceText(destination.href, file, false);
+      }
+      if (attribute.name === "srcdoc")
+        pending.push(parseFragment(attribute.value));
+    }
+    pending.push(...(node.childNodes || []));
+    if (node.content) pending.push(node.content);
+  }
+  validateReferenceText(source, file);
 }
