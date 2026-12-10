@@ -116,6 +116,13 @@ test("generates one complete, unique docs-index entry for every Markdown page", 
       .join("\n\n---\n\n")}\n`,
     "llms-full.txt must preserve each generated document body in order",
   );
+  assert.deepEqual(
+    (await readdir(output)).filter((entry) =>
+      entry.startsWith(".fideslayer-docs-index-"),
+    ),
+    [],
+    "generation must remove its same-directory atomic-write staging areas",
+  );
 
   for (const document of bundle.documents) {
     assert.match(document.slug, /^(index|[a-z0-9-]+(?:\/[a-z0-9-]+)*)$/);
@@ -191,6 +198,33 @@ test("rejects a missing documentation source root with a clear error", async () 
   }
 });
 
+test("rejects an empty documentation source root", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-empty-source-root-"),
+  );
+  const sourceBackup = join(temporaryRoot, "docs");
+  const documentationSourceRoot = join(root, "src", "content", "docs");
+
+  await rename(documentationSourceRoot, sourceBackup);
+  await mkdir(documentationSourceRoot);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source root must contain at least one Markdown page/,
+    );
+  } finally {
+    await rm(documentationSourceRoot, { force: true, recursive: true });
+    await rename(sourceBackup, documentationSourceRoot);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects a regular file at the documentation source root", async () => {
   const temporaryRoot = await mkdtemp(
     join(tmpdir(), "fideslayer-docs-file-source-root-"),
@@ -238,6 +272,37 @@ test("rejects a symlinked documentation source root", async () => {
   } finally {
     await rm(documentationSourceRoot, { force: true, recursive: true });
     await rename(sourceBackup, documentationSourceRoot);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("creates a missing generated documentation output directory", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-missing-output-"),
+  );
+  const outputBackup = join(temporaryRoot, "public");
+
+  await rename(output, outputBackup);
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+      env: { ...process.env, SOURCE_DATE_EPOCH: "0" },
+    });
+
+    assert.deepEqual(
+      await readdir(output),
+      generatedOutputFiles.toSorted(),
+      "a missing output directory must be recreated with every generated artifact",
+    );
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+    assert.equal(bundle.generatedAt, "1970-01-01T00:00:00.000Z");
+  } finally {
+    await rm(output, { force: true, recursive: true });
+    await rename(outputBackup, output);
     await rm(temporaryRoot, { force: true, recursive: true });
     await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
       cwd: root,
@@ -337,6 +402,75 @@ test("rejects hard-linked generated documentation output files", async () => {
       assert.equal(await readFile(peer, "utf8"), "outside generated output\n");
       await rm(output, { force: true, recursive: true });
     }
+  } finally {
+    await rm(output, { force: true, recursive: true });
+    await rename(outputBackup, output);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("rejects directories that collide with generated documentation output files", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-output-file-directory-"),
+  );
+  const outputBackup = join(temporaryRoot, "public");
+
+  await mkdir(output, { recursive: true });
+  await rename(output, outputBackup);
+
+  try {
+    for (const fileName of generatedOutputFiles) {
+      await mkdir(output);
+      await mkdir(join(output, fileName));
+
+      await assert.rejects(
+        execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+          cwd: root,
+        }),
+        new RegExp(
+          `Generated documentation output must be an unlinked regular file: ${fileName.replace(".", "\\.")}`,
+        ),
+      );
+      await rm(output, { force: true, recursive: true });
+    }
+  } finally {
+    await rm(output, { force: true, recursive: true });
+    await rename(outputBackup, output);
+    await rm(temporaryRoot, { force: true, recursive: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("preflights every generated output before rewriting any artifact", async () => {
+  const temporaryRoot = await mkdtemp(
+    join(tmpdir(), "fideslayer-docs-output-preflight-"),
+  );
+  const outputBackup = join(temporaryRoot, "public");
+  const originalIndex = '{"preserved":true}\n';
+
+  await mkdir(output, { recursive: true });
+  await rename(output, outputBackup);
+  await mkdir(output);
+  await writeFile(docsIndex, originalIndex);
+  await mkdir(join(output, "llms-full.txt"));
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Generated documentation output must be an unlinked regular file: llms-full\.txt/,
+    );
+    assert.equal(
+      await readFile(docsIndex, "utf8"),
+      originalIndex,
+      "a later invalid output target must not partially rewrite docs-index.json",
+    );
   } finally {
     await rm(output, { force: true, recursive: true });
     await rename(outputBackup, output);
@@ -457,6 +591,84 @@ test("rejects invalid SOURCE_DATE_EPOCH values with a clear error", async () => 
   }
 });
 
+test("rejects an invalid SOURCE_DATE_EPOCH without rewriting generated artifacts", async () => {
+  const generatedArtifacts = await Promise.all(
+    [docsIndex, llmsSummary, llmsFull].map((file) => readFile(file, "utf8")),
+  );
+
+  await assert.rejects(
+    execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+      env: { ...process.env, SOURCE_DATE_EPOCH: "not-a-timestamp" },
+    }),
+    /SOURCE_DATE_EPOCH must be a valid Unix timestamp in seconds/,
+  );
+
+  assert.deepEqual(
+    await Promise.all(
+      [docsIndex, llmsSummary, llmsFull].map((file) => readFile(file, "utf8")),
+    ),
+    generatedArtifacts,
+    "invalid timestamps must not partially rewrite generated documentation artifacts",
+  );
+});
+
+test("rejects unterminated frontmatter instead of exporting it as Markdown", async () => {
+  const fixture = join(docsRoot, "unterminated-frontmatter-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Unterminated frontmatter fixture",
+      "description: Verifies the frontmatter delimiter is required.",
+      "",
+      "Fixture body.",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation frontmatter must end with a closing delimiter/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("recognizes a closing frontmatter delimiter at end of file", async () => {
+  const fixture = join(docsRoot, "frontmatter-eof-delimiter-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: End-of-file frontmatter fixture",
+      "description: Verifies a closing delimiter does not require a trailing newline.",
+      "---",
+    ].join("\n"),
+  );
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must contain exportable Markdown: frontmatter-eof-delimiter-fixture\.mdx/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects Markdown pages with no exportable content", async () => {
   const fixture = join(docsRoot, "empty-markdown-body-fixture.md");
   await writeFile(
@@ -551,6 +763,62 @@ test("includes Markdown pages in the generated documentation bundle", async () =
         description: "Verifies Markdown export coverage.",
         audience: "integrator",
         url: "https://docs.fideslayer.com/markdown-index-fixture/",
+        markdown: "Fixture body.",
+      },
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("rejects Markdown pages with uppercase file extensions", async () => {
+  const fixture = join(docsRoot, "uppercase-extension-fixture.MDX");
+  await writeFile(fixture, "Uppercase extension fixture.\n");
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source uses an unsupported Markdown extension: uppercase-extension-fixture\.MDX/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("parses frontmatter delimiters with trailing whitespace", async () => {
+  const fixture = join(docsRoot, "frontmatter-trailing-whitespace-fixture.mdx");
+  await writeFile(
+    fixture,
+    "--- \t\ntitle: Frontmatter trailing whitespace fixture\ndescription: Verifies delimiter whitespace is not exported as page content.\n--- \t\n\nFixture body.\n",
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.deepEqual(
+      bundle.documents.find(
+        ({ slug }) => slug === "frontmatter-trailing-whitespace-fixture",
+      ),
+      {
+        slug: "frontmatter-trailing-whitespace-fixture",
+        locale: "en",
+        canonicalSlug: "frontmatter-trailing-whitespace-fixture",
+        title: "Frontmatter trailing whitespace fixture",
+        description:
+          "Verifies delimiter whitespace is not exported as page content.",
+        audience: null,
+        url: "https://docs.fideslayer.com/frontmatter-trailing-whitespace-fixture/",
         markdown: "Fixture body.",
       },
     );
@@ -804,6 +1072,119 @@ test("omits HTML comment content from generated Markdown exports", async () => {
   }
 });
 
+test("omits raw HTML element content from generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "raw-html-export-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Raw HTML export fixture",
+      "description: Verifies raw HTML content is not exported.",
+      "---",
+      "",
+      "Visible introduction.",
+      '<script>const privateToken = "do-not-export";</script>',
+      "<style>.internal-only { display: none; }</style>",
+      "Visible conclusion.",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(({ slug }) => slug === "raw-html-export-fixture")
+        ?.markdown,
+      "Visible introduction.\n\nVisible conclusion.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("omits unterminated raw HTML element content from generated Markdown exports", async () => {
+  const fixture = join(
+    docsRoot,
+    "unterminated-raw-html-element-export-fixture.mdx",
+  );
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Unterminated raw HTML element export fixture",
+      "description: Verifies unterminated raw HTML does not leak into exports.",
+      "---",
+      "",
+      "Visible introduction.",
+      '<div class="internal-only">Internal HTML-only note.',
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "unterminated-raw-html-element-export-fixture",
+      )?.markdown,
+      "Visible introduction.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("omits non-component raw HTML element content from generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "raw-html-element-export-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Raw HTML element export fixture",
+      "description: Verifies raw HTML elements do not leak content into exports.",
+      "---",
+      "",
+      "Visible introduction.",
+      '<div class="internal-only">Internal HTML-only note.</div>',
+      "Visible conclusion.",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "raw-html-element-export-fixture",
+      )?.markdown,
+      "Visible introduction.\n\nVisible conclusion.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves angle brackets inside fenced code blocks in generated Markdown exports", async () => {
   const fixture = join(docsRoot, "code-fence-angle-brackets-fixture.mdx");
   await writeFile(
@@ -841,6 +1222,42 @@ test("preserves angle brackets inside fenced code blocks in generated Markdown e
   }
 });
 
+test("preserves unterminated fenced code blocks in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "unterminated-code-fence-fixture.mdx");
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Unterminated code fence export fixture",
+      "description: Verifies an unterminated fenced code block remains intact.",
+      "---",
+      "",
+      "```tsx",
+      "const node = <Widget value={1} />;",
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "unterminated-code-fence-fixture",
+      )?.markdown,
+      "```tsx\nconst node = <Widget value={1} />;",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("preserves angle brackets in inline code in generated Markdown exports", async () => {
   const fixture = join(docsRoot, "inline-code-angle-brackets-fixture.mdx");
   await writeFile(
@@ -867,6 +1284,77 @@ test("preserves angle brackets in inline code in generated Markdown exports", as
         ({ slug }) => slug === "inline-code-angle-brackets-fixture",
       )?.markdown,
       "Pass `<Widget value={1} />` to render the example.",
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("preserves NUL placeholder-shaped text in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "nul-placeholder-fixture.mdx");
+  const markdown = "Keep \u00000\u0000 exactly as written.";
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: NUL placeholder export fixture",
+      "description: Verifies NUL text is not mistaken for an internal placeholder.",
+      "---",
+      "",
+      markdown,
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(({ slug }) => slug === "nul-placeholder-fixture")
+        ?.markdown,
+      markdown,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("preserves an unterminated inline code span in generated Markdown exports", async () => {
+  const fixture = join(docsRoot, "unterminated-inline-code-fixture.mdx");
+  const markdown = "Show `<Widget value={1} /> exactly.";
+  await writeFile(
+    fixture,
+    [
+      "---",
+      "title: Unterminated inline code export fixture",
+      "description: Verifies unclosed inline code remains intact.",
+      "---",
+      "",
+      markdown,
+      "",
+    ].join("\n"),
+  );
+
+  try {
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+    const bundle = JSON.parse(await readFile(docsIndex, "utf8"));
+
+    assert.equal(
+      bundle.documents.find(
+        ({ slug }) => slug === "unterminated-inline-code-fixture",
+      )?.markdown,
+      markdown,
     );
   } finally {
     await rm(fixture, { force: true });
@@ -1402,6 +1890,32 @@ test("assigns localized nested indexes their canonical documentation slug", asyn
   }
 });
 
+test("rejects invalid UTF-8 documentation sources before generating exports", async () => {
+  const fixture = join(docsRoot, "invalid-utf8-source-fixture.mdx");
+  await writeFile(
+    fixture,
+    Buffer.from([
+      0x2d, 0x2d, 0x2d, 0x0a, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x3a, 0x20, 0xff,
+      0x0a, 0x2d, 0x2d, 0x2d, 0x0a, 0x46, 0x69, 0x78, 0x74, 0x75, 0x72, 0x65,
+      0x20, 0x62, 0x6f, 0x64, 0x79, 0x2e, 0x0a,
+    ]),
+  );
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must be valid UTF-8: invalid-utf8-source-fixture\.mdx/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects hard-linked Markdown sources before indexing duplicate content", async () => {
   const targetDirectory = join(root, "hardlinked-doc-source-target");
   const target = join(targetDirectory, "outside.mdx");
@@ -1481,6 +1995,32 @@ test("rejects symbolic links that look like Markdown sources", async () => {
   }
 });
 
+test("rejects symbolic links regardless of their file extension", async () => {
+  const targetDirectory = join(root, "symlinked-non-markdown-source-target");
+  const target = join(targetDirectory, "outside.txt");
+  const fixture = join(docsRoot, "symlinked-non-markdown-source-fixture.txt");
+  await mkdir(targetDirectory);
+  await writeFile(target, "Outside documentation source.\n");
+  await symlink(target, fixture);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must not contain symbolic links: symlinked-non-markdown-source-fixture\.txt/,
+    );
+  } finally {
+    await Promise.all([
+      rm(fixture, { force: true }),
+      rm(targetDirectory, { force: true, recursive: true }),
+    ]);
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
 test("rejects non-regular Markdown sources before attempting to read them", async () => {
   const fixture = join(docsRoot, "special-doc-source-fixture.mdx");
   await execFileAsync("mkfifo", [fixture]);
@@ -1491,6 +2031,25 @@ test("rejects non-regular Markdown sources before attempting to read them", asyn
         cwd: root,
       }),
       /Documentation source must be a regular file: special-doc-source-fixture\.mdx/,
+    );
+  } finally {
+    await rm(fixture, { force: true });
+    await execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+      cwd: root,
+    });
+  }
+});
+
+test("rejects non-regular non-Markdown sources instead of silently skipping them", async () => {
+  const fixture = join(docsRoot, "special-doc-source-fixture.txt");
+  await execFileAsync("mkfifo", [fixture]);
+
+  try {
+    await assert.rejects(
+      execFileAsync(process.execPath, ["scripts/build-docs-index.mjs"], {
+        cwd: root,
+      }),
+      /Documentation source must be a regular file or directory: special-doc-source-fixture\.txt/,
     );
   } finally {
     await rm(fixture, { force: true });

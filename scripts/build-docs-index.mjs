@@ -1,10 +1,20 @@
-import { lstat, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
-import { extname, join, relative, sep } from "node:path";
+import {
+  lstat,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { basename, extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validatePublicContent } from "./public-content-policy.mjs";
 
 const root = fileURLToPath(new URL("../src/content/docs", import.meta.url));
 const output = fileURLToPath(new URL("../public", import.meta.url));
+const generatedOutputFiles = ["docs-index.json", "llms.txt", "llms-full.txt"];
 const localeDirectories = new Map([["he", "he"]]);
 const documentationSlugPattern = /^(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/;
 
@@ -21,11 +31,26 @@ if (!sourceRootStats.isDirectory()) {
   throw new Error("Documentation source root must be a real directory.");
 }
 
+function decodeDocumentationSource(source, file) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(source);
+  } catch {
+    throw new Error(`Documentation source must be valid UTF-8: ${file}.`);
+  }
+}
+
 function parseFrontmatter(source) {
   const normalizedSource = source
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n");
-  const match = normalizedSource.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const match = normalizedSource.match(
+    /^---[\t ]*\n([\s\S]*?)\n---[\t ]*(?:\n|$)([\s\S]*)$/,
+  );
+  if (!match && /^---[\t ]*\n/.test(normalizedSource)) {
+    throw new Error(
+      "Documentation frontmatter must end with a closing delimiter.",
+    );
+  }
   if (!match) return { metadata: {}, body: normalizedSource };
 
   const metadata = {};
@@ -40,7 +65,7 @@ function parseFrontmatter(source) {
 function cleanMarkdown(body) {
   const protectedSegments = [];
   const markdown = body.replace(
-    /^ {0,3}(?<fence>(?<marker>`|~)\k<marker>{2,})[^\n]*\n[\s\S]*?^ {0,3}\k<fence>\k<marker>*[\t ]*$/gm,
+    /^ {0,3}(?<fence>(?<marker>`|~)\k<marker>{2,})[^\n]*(?:\n[\s\S]*?^ {0,3}\k<fence>\k<marker>*[\t ]*$|[\s\S]*$(?![\s\S]))/gm,
     (codeBlock) => `\u0000${protectedSegments.push(codeBlock) - 1}\u0000`,
   );
   const protectedInlineCode = markdown.replace(
@@ -48,14 +73,24 @@ function cleanMarkdown(body) {
     (inlineCodeSpan) =>
       `\u0000${protectedSegments.push(inlineCodeSpan) - 1}\u0000`,
   );
+  const protectedUnterminatedInlineCode = protectedInlineCode.replace(
+    /(?<!\\)(?<prefix>(?:\\\\)*)(?<delimiter>`+)[\s\S]*$/g,
+    (inlineCodeSpan) =>
+      `\u0000${protectedSegments.push(inlineCodeSpan) - 1}\u0000`,
+  );
 
-  return protectedInlineCode
+  return protectedUnterminatedInlineCode
     .replace(/^import\s+(?:(?:[^\n]+\s+from\s+)?["'][^"']+["'])\s*;?\s*$/gm, "")
     .replace(
       /^export\s+(?:(?:type\s+)?(?:\*|\{[^}\n]*\})\s+from\s+["'][^"']+["']\s*;?\s*|(?:default\s+)?(?:async\s+)?(?:const|let|var|function|class)\b.*)$/gm,
       "",
     )
     .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, "")
+    .replace(
+      /<(?!Card(?:Grid)?\b)(?<tag>[a-z][\w:-]*)(?:\s+(?:[^>"']+|"[^"]*"|'[^']*')*)?(?<!\/)>(?:[\s\S]*?<\/\k<tag>\s*>|[\s\S]*$)/gi,
+      "",
+    )
     .replace(
       /<Card\b(?=(?:[^>"']+|"[^"]*"|'[^']*')*\btitle=(?:"([^"]+)"|'([^']+)'|\{"([^"]+)"\}|\{'([^']+)'\}|\{\u0000(\d+)\u0000\}))(?:[^>"']+|"[^"]*"|'[^']*')*>\s*([\s\S]*?)\s*<\/Card>/g,
       (
@@ -92,7 +127,7 @@ function cleanMarkdown(body) {
     .replace(/\n{3,}/g, "\n\n")
     .replace(
       /\u0000(\d+)\u0000/g,
-      (_, index) => protectedSegments[Number(index)],
+      (placeholder, index) => protectedSegments[Number(index)] ?? placeholder,
     )
     .trim();
 }
@@ -110,7 +145,7 @@ async function ensureGeneratedOutputDirectory(directory) {
   }
 }
 
-async function writeGeneratedOutput(file, contents) {
+async function ensureGeneratedOutputFile(file) {
   try {
     const stats = await lstat(file);
     if (!stats.isFile() || stats.nlink > 1) {
@@ -121,7 +156,19 @@ async function writeGeneratedOutput(file, contents) {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
-  await writeFile(file, contents);
+}
+
+async function writeGeneratedOutput(file, contents) {
+  const temporaryDirectory = await mkdtemp(
+    join(output, ".fideslayer-docs-index-"),
+  );
+  const temporaryFile = join(temporaryDirectory, basename(file));
+  try {
+    await writeFile(temporaryFile, contents);
+    await rename(temporaryFile, file);
+  } finally {
+    await rm(temporaryDirectory, { force: true, recursive: true });
+  }
 }
 
 async function walk(directory) {
@@ -129,12 +176,13 @@ async function walk(directory) {
   const files = [];
   for (const entry of entries) {
     const path = join(directory, entry.name);
+    const extension = extname(entry.name);
     if (entry.isSymbolicLink()) {
       throw new Error(
         `Documentation source must not contain symbolic links: ${relative(root, path)}.`,
       );
     }
-    if ([".md", ".mdx"].includes(extname(entry.name))) {
+    if ([".md", ".mdx"].includes(extension)) {
       const stats = await lstat(path);
       if (!stats.isFile()) {
         throw new Error(
@@ -147,7 +195,20 @@ async function walk(directory) {
         );
       }
       files.push(path);
-    } else if (entry.isDirectory()) files.push(...(await walk(path)));
+    } else if (
+      entry.isFile() &&
+      [".md", ".mdx"].includes(extension.toLowerCase())
+    ) {
+      throw new Error(
+        `Documentation source uses an unsupported Markdown extension: ${relative(root, path)}.`,
+      );
+    } else if (entry.isDirectory()) {
+      files.push(...(await walk(path)));
+    } else if (!entry.isFile()) {
+      throw new Error(
+        `Documentation source must be a regular file or directory: ${relative(root, path)}.`,
+      );
+    }
   }
   return files;
 }
@@ -155,10 +216,10 @@ async function walk(directory) {
 const documents = [];
 const documentFilesBySlug = new Map();
 for (const file of (await walk(root)).sort()) {
-  const source = await readFile(file, "utf8");
+  const relativePath = relative(root, file).split(sep).join("/");
+  const source = decodeDocumentationSource(await readFile(file), relativePath);
   validatePublicContent(source, file);
   const { metadata, body } = parseFrontmatter(source);
-  const relativePath = relative(root, file).split(sep).join("/");
   const slug = relativePath
     .replace(/\.(?:md|mdx)$/, "")
     .replace(/(?:^|\/)index$/, "");
@@ -196,6 +257,12 @@ for (const file of (await walk(root)).sort()) {
   });
 }
 
+if (documents.length === 0) {
+  throw new Error(
+    "Documentation source root must contain at least one Markdown page.",
+  );
+}
+
 const orderedDocuments = documents.toSorted((first, second) =>
   first.slug < second.slug ? -1 : Number(first.slug > second.slug),
 );
@@ -227,16 +294,20 @@ const bundle = {
 };
 
 await ensureGeneratedOutputDirectory(output);
+const generatedOutputPaths = generatedOutputFiles.map((fileName) =>
+  join(output, fileName),
+);
+await Promise.all(generatedOutputPaths.map(ensureGeneratedOutputFile));
 await writeGeneratedOutput(
-  join(output, "docs-index.json"),
+  generatedOutputPaths[0],
   `${JSON.stringify(bundle, null, 2)}\n`,
 );
 await writeGeneratedOutput(
-  join(output, "llms.txt"),
+  generatedOutputPaths[1],
   `# FidesLayer documentation\n\n${orderedDocuments.map((doc) => `- [${doc.title}](${doc.url}): ${doc.description}`).join("\n")}\n`,
 );
 await writeGeneratedOutput(
-  join(output, "llms-full.txt"),
+  generatedOutputPaths[2],
   `# FidesLayer documentation\n\n${orderedDocuments.map((doc) => `## ${doc.title}\n\nSource: ${doc.url}\n\n${doc.markdown}`).join("\n\n---\n\n")}\n`,
 );
 
