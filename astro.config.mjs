@@ -22,9 +22,47 @@ export default defineConfig({
           dir: "rtl",
         },
       },
-      logo: {
-        replacesTitle: true,
-        src: "./src/assets/fideslayer-mark.svg",
+      favicon: "/icons/fideslayer-favicon.svg",
+      head: [
+        {
+          tag: "link",
+          attrs: {
+            rel: "icon",
+            href: "/icons/fideslayer-favicon.ico",
+            sizes: "32x32",
+          },
+        },
+        {
+          tag: "link",
+          attrs: {
+            rel: "apple-touch-icon",
+            href: "/icons/fideslayer-apple-touch-icon-180x180.png",
+          },
+        },
+      ],
+      components: {
+        Header: "./src/components/Header.astro",
+        SiteTitle: "./src/components/SiteTitle.astro",
+        PageTitle: "./src/components/PageTitle.astro",
+      },
+      tableOfContents: false,
+      expressiveCode: {
+        styleOverrides: {
+          borderRadius: "0",
+          borderColor: "var(--fl-color-rule)",
+          codeBackground: "var(--fl-color-paper)",
+          codeFontFamily: "var(--sl-font-mono)",
+          codeFontSize: "var(--fl-typography-font-size-body-md)",
+          codeLineHeight: "var(--fl-layout-space-1-375)",
+          codePaddingBlock: "var(--fl-layout-space-4)",
+          codePaddingInline: "var(--fl-layout-space-4)",
+          frames: {
+            shadowColor: "transparent",
+            editorTabBarBackground: "var(--fl-color-paper)",
+            editorActiveTabBackground: "var(--fl-color-paper)",
+            terminalTitlebarBackground: "var(--fl-color-paper)",
+          },
+        },
       },
 
       sidebar: [
@@ -39,6 +77,7 @@ export default defineConfig({
             },
             { label: "Create and edit a Flow", slug: "create-a-flow" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
+            { label: "Gate pull requests", slug: "gate-pull-requests" },
             {
               label: "Review a Run report and evidence",
               slug: "review-run-report-evidence",

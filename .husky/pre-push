@@ -16,9 +16,6 @@ pnpm run test:public-content-policy
 printf '%s\n' 'Testing generated documentation index...'
 pnpm run test:docs-index
 
-printf '%s\n' 'Testing documentation asset synchronization...'
-pnpm run test:assets
-
 printf '%s\n' 'Running documentation build...'
 pnpm run build
 

@@ -16,7 +16,11 @@
     "WCAG",
     "axe",
     "cspell",
+    "esac",
     "llms",
+    "norun",
+    "notlinked",
+    "urlencode",
     "pnpm",
     "viewports"
   ]
