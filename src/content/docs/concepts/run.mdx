@@ -6,6 +6,12 @@ audience: operator
 
 A **Run** is a runtime execution of an existing Flow. It is not a System-definition component.
 
-A Run uses the selected Flow and runtime inputs. It can produce Reports and supporting Evidence Bundles.
+A Run uses the selected Flow and runtime inputs. It can produce several Reports and one supporting Evidence Bundle. The bundle belongs to the Run, and each Report links to the specific evidence items in the bundle that support it.
+
+## Execution isolation
+
+Every Run is isolated from other Runs. Each Run has its own execution State, including its users, sessions, and mutable test data. This separation is part of Run execution, not an option you enable or configure.
+
+Reusing a Flow definition reuses instructions, not another Run's live State. For example, two Runs can execute the same sign-in and profile-image Flow. Each executes in its own isolated context; neither inherits the other's signed-in session or profile-image changes.
 
 Read [Run a saved Flow](../../run-a-saved-flow/) to configure and start a Run. Read [Review a Run report and evidence](../../review-run-report-evidence/) to review its output.
