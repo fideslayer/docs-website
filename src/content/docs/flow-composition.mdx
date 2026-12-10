@@ -38,3 +38,5 @@ Keep target-specific access details in the Environment selected for the Run. Thi
 Use small standalone Flows for repeated prerequisites, such as sign-in. Then reference them from higher-level Flows that validate a complete user journey.
 
 This keeps common steps consistent while letting each parent Flow focus on its own outcome.
+
+Every Run is isolated from other Runs, including its users, sessions, and mutable test data. Calling the same prerequisite Flow reuses its instructions, not another Run's live State. This separation is built into Run execution, not a user choice. See [execution isolation](./concepts/run/#execution-isolation).

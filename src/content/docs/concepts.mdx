@@ -12,9 +12,9 @@ This target model defines the terms you use to describe validation behavior. Eac
 
 - [System](./concepts/system/) is the product boundary for a set of Flows.
 - [Flow](./concepts/flow/) is an ordered composition of Actions for a validation journey.
-- [State](./concepts/state/) is an observable application situation.
-- [Action](./concepts/action/) changes State.
-- [Test](./concepts/test/) observes and validates State.
+- [State](./concepts/state/) is the system's condition at a particular point in time. State is not necessarily a page or a UI component.
+- [Action](./concepts/action/) is an abstract entity that performs an operation that changes that State.
+- [Test](./concepts/test/) is a concrete entity, not abstract: an LLM-as-a-judge evaluation that observes State and checks it against acceptance criteria, then generates a Report from the Report template. A Test does not change the State it observes. Recording the result and its Evidence is not a change to that State.
 - [Report](./concepts/report/) is an instance of a user-managed Report template for a specific Test in a specific Run.
 - [Dynamic State Resolution](./concepts/dynamic-state-resolution/) is an abstract capability that lets an agent determine, construct, and execute a suitable Flow to reach a required State before performing Actions and Tests.
 
@@ -46,7 +46,7 @@ flowchart LR
   template[Report template] --> report
 ```
 
-Actions change State. Tests observe and validate State. You manage a Report template; each Report is an instance of that template for a specific Test in a specific Run.
+Action is abstract; Test is not. Actions change State. Tests are concrete LLM-as-a-judge evaluations that observe and validate State without changing it. You manage a Report template; the judging LLM generates each Report as an instance of that template for a specific Test in a specific Run.
 
 ## System scope
 
@@ -74,6 +74,10 @@ flowchart TD
 ```
 
 Read [Compose Flows](./flow-composition/) to learn how a Flow can call another Flow. Read [Review a Run report and evidence](./review-run-report-evidence/) to review runtime output.
+
+## Workflow
+
+**Workflow** is the conceptual term for how a Flow orchestrates Actions and Tests between a starting State and an ending State. Workflow describes this orchestration; it is not a new API entity. **Flow** remains the API resource name. Defining a Workflow does not add a persisted resource beyond the existing Flow, Run, and Report model.
 
 ## Connect an agent
 
