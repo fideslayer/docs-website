@@ -6,4 +6,6 @@ public/llms.txt
 public/llms-full.txt
 test-results/
 playwright-report/
+tests/**/screenshots.spec.mjs
+!tests/sidebar/screenshots.spec.mjs
 .DS_Store
