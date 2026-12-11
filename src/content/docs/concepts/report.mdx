@@ -4,7 +4,7 @@ description: Learn how Reports instantiate templates for Test executions.
 audience: builder
 ---
 
-A **Report template** is a user-managed definition of the report format for a Test. A **Report** is an instance of that template for a specific Test in a specific Run.
+A **Report template** is a user-managed definition of the report format for a Test. A **Report** is an instance of that template for a specific Test in a specific Run. The judging LLM that runs the Test generates each Report from the template.
 
 ```mermaid
 flowchart LR
@@ -14,3 +14,11 @@ flowchart LR
 ```
 
 A Run can produce a Report instance for each Test it executes. An Evidence Bundle contains evidence that supports a Report.
+
+## Open questions from the agent
+
+A Report can include an **Open questions from the agent** section. It records unresolved questions that you need to answer, such as missing setup information or an unclear route to a required State. The Report template defines how those questions appear alongside the result and supporting Evidence.
+
+In the intended [Dynamic State Resolution](../dynamic-state-resolution/) approach, if the agent cannot find a way to reach the State requested by `/dsr`, it fails the Flow's Tests and leaves open questions in the Report. The Report explains that setup could not be resolved; it must not imply that the downstream product behavior was exercised and observed to fail.
+
+For example, a profile image scenario might fail because the agent could not establish a signed-in user on their profile. The open question could be: “Which existing Flow provides authorized sign-in and profile navigation for this scenario?” The Report records the unmet starting condition and any supporting Evidence, rather than claiming that the image upload was tested.
