@@ -1,0 +1,54 @@
+---
+title: Create and manage Reports
+description: Define the report structure that a Flow should produce.
+audience: builder
+---
+
+A **Report** defines how you want FidesLayer to organize the results and evidence from a Run. Create a Report for the System you want to validate, then select it when you create or edit a Flow.
+
+## Before you begin
+
+Select the Workspace and System that need the Report. Reports are available from that System's **Reports** catalog and can be used by Flows for the same System.
+
+## Create a Report
+
+1. Open the System's **Reports** catalog.
+2. Click **Create report**.
+3. Enter a required **Report name**.
+4. Optionally add a **Description** to explain the report's purpose.
+5. Build the **Report template**.
+6. Click **Save report**.
+
+After FidesLayer creates the Report, you can return to the Reports catalog. You can also start a new Run with the Report selected. When you created the Report from a System catalog, you can choose **Use in Flow** to create a Flow with that Report selected.
+
+## Build the Report template
+
+Use the template controls to add the blocks you need:
+
+- **Section** groups related findings.
+- **Question** records answers to the checks you want the Run to make.
+- **Evidence** captures the supporting details for a finding.
+
+You can edit a block, remove it, and reorder blocks. Keep the template focused on the evidence and decisions people need when they review a Run.
+
+## Use a Report in a Flow
+
+Open a Flow from the System's **Flows** catalog. Select the Report rules that the Flow should check, then click **Save flow**. The Flow can use the Report structure when you run it.
+
+You can also open a Report in the System catalog and click **Use in Flow**. FidesLayer opens Flow creation with that Report selected.
+
+Read [Create and edit a Flow](./create-a-flow/) for the complete Flow workflow.
+
+## Edit and version a Report
+
+Open a Report from the System's Reports catalog and click **Edit**. Update its name, description, or template, then click **Save**.
+
+Use **Create version** when you need an immutable reference to the Report's current definition. The **Version history** lists created versions. Creating a version does not stop you from editing the current Report.
+
+Read [Project handbooks](./handbook/#version-flows-and-reports) to understand current definitions, entity versions, and Git history.
+
+## Delete a Report
+
+Open the Report you no longer need and click **Delete report**. Review the Report name and the permanent-deletion warning, then click **Delete report** in the confirmation dialog.
+
+You can click **Cancel** to keep the Report. If deletion fails, FidesLayer shows the error in the dialog so you can review it and try again. Deleting a Report is permanent.
