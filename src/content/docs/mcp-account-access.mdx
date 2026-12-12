@@ -27,6 +27,30 @@ The Documentation MCP is public, read-only, and token-free. It only searches and
 
 Signing in identifies your account. Authorization controls which account actions an agent can perform after sign-in. Do not treat a successful sign-in as permission for every action.
 
+## Sign in from a remote or headless machine
+
+Use these steps when your agent runs on a machine that cannot open a browser, such as a server you reach over SSH. This example uses Claude Code. The exact prompts can differ between Claude Code versions.
+
+1. On the remote machine, add the server:
+
+   ```sh
+   claude mcp add --scope user --transport http fideslayer https://mcp.fideslayer.com/mcp
+   ```
+
+2. Start Claude Code and run `/mcp`.
+3. Select the FidesLayer MCP server and choose **Authenticate**.
+4. Copy the sign-in URL that Claude Code prints. It starts with `https://mcp.fideslayer.com/oauth/authorize`.
+5. Open the URL in a browser on your own computer and sign in. Review the requested access before you approve it. See [Use the least access needed](#use-the-least-access-needed).
+6. After you approve, FidesLayer sends the browser to an `http://localhost:<port>/callback?code=...` address. The page shows a connection error. This is expected. The callback port listens on the remote machine, not on your computer.
+7. Copy the full URL from the browser address bar.
+8. Paste the URL at the `URL >` prompt in Claude Code on the remote machine.
+
+Claude Code then completes the sign-in. In a shell on the remote machine, run `claude mcp list` to confirm that the server shows as connected.
+
+The callback URL holds a short-lived sign-in code. Paste it soon after you sign in. Never share the callback URL with anyone. If the code expires or the paste fails, choose **Authenticate** again and use the new sign-in URL.
+
+If Claude Code shows no `URL >` prompt, forward the callback port instead. Read the port from the `redirect_uri` value in the current sign-in URL. Before you open that URL, run `ssh -L <port>:localhost:<port> <remote-host>` on your computer. The browser then reaches the remote machine, and the sign-in completes without a paste.
+
 ## Use the least access needed
 
 The FidesLayer MCP requests `fideslayer:read` for account-aware tool calls. `fideslayer:write` is an additional scope for tools that can change account data. Do not approve write access when public documentation search or read-only account work is enough.
