@@ -75,6 +75,10 @@ export default defineConfig({
               label: "Start a new assistant conversation",
               slug: "start-a-new-assistant-conversation",
             },
+            {
+              label: "Use the Dynamic dashboard",
+              slug: "use-the-dynamic-dashboard",
+            },
             { label: "Create and edit a Flow", slug: "create-a-flow" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
             { label: "Gate pull requests", slug: "gate-pull-requests" },
