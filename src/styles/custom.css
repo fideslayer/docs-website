@@ -1,10 +1,186 @@
+@import "../../design-system/build/starlight/themes.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource/dm-mono/400.css";
+
+/* Swiss docs layout: Figma "Docs article template" (page 98:9249). */
 :root {
-  --sl-color-accent-low: #082f49;
-  --sl-color-accent: #0369a1;
-  --sl-color-accent-high: #075985;
+  --sl-font: "Inter Variable", system-ui, sans-serif;
+  --sl-font-mono: "DM Mono", ui-monospace, monospace;
+  --sl-sidebar-width: 19.5rem;
+  --sl-sidebar-pad-x: var(--fl-layout-space-4);
+  --sl-content-width: 66.5rem;
+}
+@media (min-width: 50rem) {
+  :root {
+    --sl-nav-height: 4.5rem;
+    --sl-nav-pad-x: var(--fl-layout-space-8);
+    --sl-sidebar-pad-x: var(--fl-layout-space-8);
+    --sl-content-pad-x: var(--fl-layout-space-8);
+  }
 }
 
-[data-theme="dark"] {
-  --sl-color-accent: #7dd3fc;
-  --sl-color-accent-high: #bae6fd;
+/* Swiss/label */
+.swiss-label {
+  font-size: var(--fl-typography-font-size-body-sm);
+  font-weight: var(--fl-typography-font-weight-medium);
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Docs nav */
+.sidebar-content ul {
+  --sl-sidebar-item-padding-inline: 0;
+}
+.sidebar-content .top-level > li + li {
+  margin-top: var(--fl-layout-space-1);
+}
+.sidebar-content summary {
+  min-height: var(--fl-layout-space-6);
+  padding-block: 0;
+}
+.sidebar-content summary .large {
+  font-family: var(--sl-font-mono);
+  font-size: var(--fl-typography-font-size-body-md);
+  font-weight: var(--fl-typography-font-weight-regular);
+  line-height: var(--fl-layout-space-1-375);
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+.sidebar-content summary .caret {
+  width: var(--fl-component-control-icon-md);
+  height: var(--fl-component-control-icon-md);
+  color: var(--sl-color-gray-3);
+}
+.sidebar-content ul ul li {
+  margin-inline-start: 0;
+  border-inline-start: 0;
+}
+.sidebar-content ul ul ul li {
+  padding-inline-start: var(--fl-layout-space-4);
+}
+.sidebar-content a {
+  /* WCAG 2.5.8: 24px minimum target height. */
+  display: flex;
+  align-items: center;
+  min-height: var(--fl-layout-space-6);
+  padding-block: 0;
+  font-size: var(--fl-typography-font-size-body-md);
+  border-radius: 0;
+  color: var(--sl-color-text);
+}
+.sidebar-content a:hover {
+  text-decoration: underline;
+}
+.sidebar-content a[aria-current="page"] {
+  font-weight: var(--fl-typography-font-weight-regular);
+  color: var(--fl-color-go);
+  background-color: transparent;
+}
+
+/* Article */
+.sidebar-pane {
+  border-inline-end: 0;
+}
+.content-panel + .content-panel {
+  border-top: 0;
+  padding-top: 0;
+}
+.sl-markdown-content {
+  counter-reset: section;
+  font-size: var(--fl-typography-font-size-heading-sm);
+  line-height: 1.4;
+}
+.sl-markdown-content > * + * {
+  margin-top: var(--fl-layout-space-6);
+}
+.sl-markdown-content a {
+  color: var(--sl-color-text);
+  text-underline-offset: 0.2em;
+}
+
+/* Section header: "01 ——— LABEL" */
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: var(--fl-typography-font-size-body-sm);
+}
+.sl-markdown-content .level-h2 .sl-anchor-link {
+  position: absolute;
+  inset-inline-start: 100%;
+  padding-inline-start: var(--fl-layout-space-2);
+}
+.sl-markdown-content h2 {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--fl-layout-space-4);
+  padding-inline-end: 0;
+  counter-increment: section;
+  font-size: var(--fl-typography-font-size-body-sm);
+  font-weight: var(--fl-typography-font-weight-medium);
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-color-text);
+}
+.sl-markdown-content h2::before {
+  content: counter(section, decimal-leading-zero);
+  order: -2;
+}
+.sl-markdown-content h2::after {
+  content: "";
+  flex: 1;
+  order: -1;
+  border-top: var(--fl-stroke-width-default) solid currentColor;
+}
+.sl-markdown-content h3,
+.sl-markdown-content h4 {
+  font-size: var(--fl-typography-font-size-heading-sm);
+  font-weight: var(--fl-typography-font-weight-medium);
+  color: var(--sl-color-text);
+}
+
+/* Code */
+.sl-markdown-content :not(pre) > code {
+  padding: 0 var(--fl-layout-space-1);
+  border: var(--fl-stroke-width-default) solid var(--fl-color-rule);
+  border-radius: 0;
+  font-size: 0.85em;
+}
+
+/* Square corners and thin rules everywhere else. */
+/* Swiss/caption keeps tables inside the column on mobile. */
+.sl-markdown-content table {
+  font-size: var(--fl-typography-font-size-body-md);
+  line-height: 1.4;
+}
+.sl-markdown-content table,
+.sl-markdown-content th,
+.sl-markdown-content td {
+  border-color: var(--fl-color-rule);
+}
+.starlight-aside {
+  border: var(--fl-stroke-width-default) solid var(--fl-color-rule);
+  background-color: var(--fl-color-paper);
+}
+.starlight-aside__title {
+  color: var(--sl-color-text);
+}
+.pagination-links a,
+.sl-link-button,
+.card,
+site-search button,
+starlight-tabs [role="tab"] {
+  border-radius: 0;
+  box-shadow: none;
+}
+.card {
+  --sl-card-border: var(--fl-color-ink);
+  --sl-card-bg: var(--fl-color-paper);
+  border-color: var(--fl-color-rule);
+}
+.pagination-links a {
+  border-color: var(--fl-color-rule);
 }
