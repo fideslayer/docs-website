@@ -112,12 +112,6 @@
   inset-inline-start: 100%;
   padding-inline-start: var(--fl-layout-space-2);
 }
-@media (max-width: 50rem) {
-  /* Keep the anchor inside the viewport on narrow screens. */
-  .sl-markdown-content .level-h2 .sl-anchor-link {
-    position: static;
-  }
-}
 .sl-markdown-content h2:not(.not-content *) {
   display: flex;
   flex: 1;
