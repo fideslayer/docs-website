@@ -10,7 +10,9 @@ fail() { printf 'setup: %s\n' "$*" >&2; exit 1; }
 command -v git >/dev/null 2>&1 || fail "git is required. Install git, then run this script again."
 command -v node >/dev/null 2>&1 || fail "node is required (22 or newer). Install Node.js 22, then run this script again."
 node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' || fail "node 22 or newer is required; found $(node --version)."
-command -v pnpm >/dev/null 2>&1 || fail "pnpm is required (11.22.0 from packageManager). Run 'corepack enable' or install pnpm 11.22.0, then run this script again."
+command -v pnpm >/dev/null 2>&1 || fail "pnpm is required (packageManager in package.json). Run 'corepack enable' or install that version, then run this script again."
+want_pnpm="$(node -p 'require("./package.json").packageManager')"
+[ "$want_pnpm" = "pnpm@$(pnpm --version)" ] || fail "$want_pnpm is required; found pnpm $(pnpm --version). Run 'corepack enable' or install that version, then run this script again."
 
 echo "setup: node $(node --version), pnpm $(pnpm --version)"
 
