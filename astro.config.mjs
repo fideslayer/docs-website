@@ -72,6 +72,10 @@ export default defineConfig({
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
             {
+              label: "Start a new assistant conversation",
+              slug: "start-a-new-assistant-conversation",
+            },
+            {
               label: "Use the Dynamic dashboard",
               slug: "use-the-dynamic-dashboard",
             },
