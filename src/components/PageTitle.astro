@@ -12,7 +12,7 @@ const section = sidebar.find(
 const { title, description } = entry.data;
 ---
 
-{section && <p class="breadcrumb">{section.label} / {title}</p>}
+{section && <nav class="breadcrumb" aria-label="Breadcrumb">{section.label} / {title}</nav>}
 <h1 id={PAGE_TITLE_ID}>{title}</h1>
 {description && <p class="lede">{description}</p>}
 <hr class="title-rule" />

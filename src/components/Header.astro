@@ -12,7 +12,7 @@ const shouldRenderSearch = config.pagefind;
 
 <div class="header">
   <SiteTitle />
-  <p class="page-label swiss-label" aria-hidden="true">Docs</p>
+  <p class="page-label swiss-label" aria-hidden="true">{Astro.currentLocale === "he" ? "תיעוד" : "Docs"}</p>
   <div class="tools print:hidden">
     {shouldRenderSearch && <Search />}
     <div class="sl-hidden md:sl-flex right-group">
