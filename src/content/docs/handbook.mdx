@@ -1,6 +1,6 @@
 ---
 title: Project handbooks
-description: Manage each project's current desired state through a GitOps workflow.
+description: Manage each project's current desired state through a GitOps process.
 audience: builder
 ---
 
@@ -23,9 +23,19 @@ handbook when you want to review and reconcile a whole project's configuration.
 3. Request a plan for the committed document.
 4. Approve and apply that plan to reconcile the Workspace.
 
-The import and apply workflow reconciles the document as one authorized change.
+The import and apply process reconciles the document as one authorized change.
 Do not edit opaque resource identifiers in the exported file. Re-export when the
 transfer format changes.
+
+## Use the current transfer version
+
+Exported `main.json` files use the semantic-version string `"2.0.0"` in their
+top-level `version` field. Keep that value exactly as exported when you review,
+plan, and apply a transfer.
+
+If an older handbook uses a numeric version such as `2`, export the Workspace
+again before you create an import plan. The current import workflow accepts the
+supported semantic-version document format.
 
 ## Version Flows and Reports
 
@@ -35,7 +45,7 @@ current applied definition. This does not replace normal editing:
 - Editing a Flow or Report updates its current definition.
 - Git records the history of those desired-state edits.
 - Creating an entity version creates a fixed reference when you need to pin a
-  Flow or Report for a reproducible workflow or Run.
+  Flow or Report for a reproducible validation.
 
 Entity versions are operational records. They are not written into `main.json`
 as history.
