@@ -94,13 +94,14 @@
 .sl-markdown-content > * + * {
   margin-top: var(--fl-layout-space-6);
 }
-.sl-markdown-content a {
+/* Link buttons and cards keep their own link color. */
+.sl-markdown-content a:not(.sl-link-button, .card, .card *) {
   color: var(--sl-color-text);
   text-underline-offset: 0.2em;
 }
 
-/* Section header: "01 ——— LABEL" */
-.sl-markdown-content .sl-heading-wrapper.level-h2 {
+/* Section header: "01 ——— LABEL". Components inside .not-content opt out. */
+.sl-markdown-content .sl-heading-wrapper.level-h2:not(.not-content *) {
   position: relative;
   display: flex;
   align-items: center;
@@ -111,7 +112,13 @@
   inset-inline-start: 100%;
   padding-inline-start: var(--fl-layout-space-2);
 }
-.sl-markdown-content h2 {
+@media (max-width: 50rem) {
+  /* Keep the anchor inside the viewport on narrow screens. */
+  .sl-markdown-content .level-h2 .sl-anchor-link {
+    position: static;
+  }
+}
+.sl-markdown-content h2:not(.not-content *) {
   display: flex;
   flex: 1;
   align-items: center;
@@ -125,11 +132,11 @@
   text-transform: uppercase;
   color: var(--sl-color-text);
 }
-.sl-markdown-content h2::before {
+.sl-markdown-content h2:not(.not-content *)::before {
   content: counter(section, decimal-leading-zero);
   order: -2;
 }
-.sl-markdown-content h2::after {
+.sl-markdown-content h2:not(.not-content *)::after {
   content: "";
   flex: 1;
   order: -1;
