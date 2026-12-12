@@ -4,7 +4,7 @@ description: Learn how Tests observe and validate application State.
 audience: builder
 ---
 
-A **Test** observes a State and evaluates explicit expected criteria. A Test returns a Report. A Test does not change State.
+A **Test** is a concrete entity, not an abstract one: it is an LLM-as-a-judge evaluation that observes a State and evaluates it against explicit acceptance criteria. The judging LLM generates a Report from the user-managed Report template — an instance of that template for this Test in this Run. A Test does not change the State it observes.
 
 ```mermaid
 flowchart LR
