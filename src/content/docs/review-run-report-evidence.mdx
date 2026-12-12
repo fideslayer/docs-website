@@ -4,7 +4,7 @@ description: Review a completed Run, its Report, and its Evidence Bundle before 
 audience: builder
 ---
 
-A completed **Run** produces a **Report** and an **Evidence Bundle**. Review the Run first, then use the supporting evidence to understand the Report.
+A completed **Run** can produce several **Reports** and one **Evidence Bundle**. Review the Run first, then use each Report's evidence links to inspect the supporting material.
 
 A Run review is not a release approval. Your team makes the release decision.
 
@@ -14,9 +14,10 @@ Open a System's Run history when you need to find an earlier execution. Search
 by the Flow name or Run ID. You can narrow the results by Environment, UTC
 creation date, or human review outcome.
 
-The current filters and page are kept in the URL. You can share that URL with a
-teammate to show the same filtered history. If history cannot load, retry the
-request without losing your current filters.
+The current filters and page are kept in the URL. Click **Copy link** to copy
+that URL. Share it with a teammate to open the same filtered history. If your
+browser does not support copying, copy the URL from the address bar instead. If
+history cannot load, retry the request without losing your current filters.
 
 Results are shown in pages of 10 Runs. Changing a filter returns you to the
 first page. A shared link that points beyond the available results opens the
@@ -36,13 +37,13 @@ Use the Report as the Run's summary. Review it in the context of the Flow, the s
 
 ## Review the evidence
 
-Open the Run's Evidence Bundle when you need the material that supports the Report. Evidence supports the reported result. It does not replace your review of the result or your release decision.
+Open the Run's Evidence Bundle when you need supporting material. Each Report links to the specific evidence items it needs, so start from a Report when you need only its relevant evidence. Open the full bundle to inspect every captured artifact. Evidence supports reported results; it does not replace your review or release decision.
 
 Keep the distinction clear:
 
 - A **Run** records an execution of a Flow.
-- A **Report** is an output of that Run.
-- An **Evidence Bundle** contains evidence that supports the Report.
+- A **Report** is an output of that Run; a Run can have several Reports.
+- An **Evidence Bundle** belongs to that Run; each Report links to the evidence items in it that support that Report.
 - A **release decision** remains a human decision.
 
 ## Record your review decision
