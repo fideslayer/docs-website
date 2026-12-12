@@ -1,0 +1,25 @@
+name: Changesets
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  changeset-check:
+    runs-on: ubuntu-latest
+    steps:
+      # The repo allows only SHA-pinned actions/* steps, so the changed files come from git.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Require changeset
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
+          src="$(printf '%s\n' "$changed" | grep -v -E '^(\.changeset/|\.github/)' || true)"
+          changeset="$(printf '%s\n' "$changed" | grep -E '^\.changeset/.+\.md$' | grep -v -E '^\.changeset/README\.md$' || true)"
+          if [ -n "$src" ] && [ -z "$changeset" ]; then
+            echo '::error::Source files changed but no .changeset/*.md file was added. Run `npx changeset add` (or `npx changeset add --empty` if the change needs no release note).'
+            exit 1
+          fi
