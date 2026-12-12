@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/tupe12334/linecheck/main/schema/linecheck.schema.json
+
+# Per-file line limits. The first matching rule wins.
+rules:
+  # Three test files are already over 400 lines (largest: 2060).
+  # Tests warn only for now. Add `error: 400` after they are split.
+  - pattern: "**/*.test.mjs"
+    warn: 400
+    warn_message: "Split this test file by behaviour"
+  - pattern: "**/*.mjs"
+    warn: 200
+    warn_message: "Getting long; consider splitting this module"
+    error: 400
+    error_message: "Too large to review easily; split this file before merging"
+  - pattern: "**/*.js"
+    warn: 200
+    warn_message: "Getting long; consider splitting this module"
+    error: 400
+    error_message: "Too large to review easily; split this file before merging"
+  - pattern: "**/*.ts"
+    warn: 200
+    warn_message: "Getting long; consider splitting this module"
+    error: 400
+    error_message: "Too large to review easily; split this file before merging"
+  - pattern: "**/*.py"
+    warn: 200
+    warn_message: "Getting long; consider splitting this module"
+    error: 400
+    error_message: "Too large to review easily; split this file before merging"
+  - pattern: "**/*.sh"
+    warn: 200
+    warn_message: "Getting long; consider splitting this module"
+    error: 400
+    error_message: "Too large to review easily; split this file before merging"
+  - pattern: "**/*.md"
+    warn: 200
+    warn_message: "Long page; consider splitting it into smaller pages"
+    error: 400
+    error_message: "Page too long; split it into smaller pages"
+  - pattern: "**/*.mdx"
+    warn: 200
+    warn_message: "Long page; consider splitting it into smaller pages"
+    error: 400
+    error_message: "Page too long; split it into smaller pages"
+
+exclude:
+  - "node_modules/**"
+  - "dist/**"
+  - ".astro/**"
+  - "design-system/**"
+  - "pnpm-lock.yaml"
+  - "public/**"
+  - "test-results/**"
+  - "playwright-report/**"
