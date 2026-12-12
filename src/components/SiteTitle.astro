@@ -2,7 +2,7 @@
 import mark from "../../assets/logos/fideslayer-mark-small.svg";
 import markReversed from "../../assets/logos/fideslayer-mark-small-reversed.svg";
 
-const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+const { siteTitleHref } = Astro.locals.starlightRoute;
 ---
 
 <a href={siteTitleHref} class="site-title">
@@ -20,7 +20,7 @@ const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
     width="24"
     height="24"
   />
-  <span class="swiss-label" translate="no">{siteTitle}</span>
+  <span class="swiss-label" translate="no">FidesLayer</span>
 </a>
 
 <style>
