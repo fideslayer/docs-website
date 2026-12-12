@@ -20,11 +20,11 @@ This target model defines the terms you use to describe validation behavior. Eac
 
 ## Runtime components
 
-- [Run](./concepts/run/) is an execution of a Flow.
+- [Run](./concepts/run/) is an execution instance of a Flow. It does not own or contain the Flow.
 - [Run suite](./concepts/run-suite/) coordinates related Runs at runtime.
 - [Evidence Bundle](./concepts/evidence-bundle/) contains evidence that supports a Report.
 
-Runs and Run suites are runtime components. They are not System-definition components.
+Runs and Run suites are runtime components. A Run executes a Flow that the System defines. They are not System-definition components.
 
 ## Core relationships
 
@@ -47,6 +47,31 @@ flowchart LR
 ```
 
 Action is abstract; Test is not. Actions change State. Tests are concrete LLM-as-a-judge evaluations that observe and validate State without changing it. You manage a Report template; the judging LLM generates each Report as an instance of that template for a specific Test in a specific Run.
+
+## System scope
+
+A System is a definition-scope boundary that contains several Flows and their associated Tests. Each Flow connects to one to three Tests inside the System. Runs and a Run suite sit outside the System boundary: each Run is an execution instance of a Flow, and a Run suite coordinates related Runs.
+
+```mermaid
+flowchart TD
+  accTitle: A System scope contains Flow and Test groups, with Flow executions outside the boundary
+  accDescr: The System boundary contains Flow A, Flow B, and Flow C and their associated Tests. Flow A connects to two Tests, Flow B connects to one Test, and Flow C connects to three Tests. Outside the System boundary, a Run suite coordinates Run 1, an execution of Flow A, and Run 2, an execution of Flow B. A Run does not contain or own a Flow.
+  subgraph system[System]
+    flowA[Flow A]
+    flowB[Flow B]
+    flowC[Flow C]
+    flowA --> testA1[Test]
+    flowA --> testA2[Test]
+    flowB --> testB1[Test]
+    flowC --> testC1[Test]
+    flowC --> testC2[Test]
+    flowC --> testC3[Test]
+  end
+  runSuite[Run suite] -- coordinates --> run1[Run 1<br/>Flow A execution]
+  runSuite -- coordinates --> run2[Run 2<br/>Flow B execution]
+  flowA -- is executed as --> run1
+  flowB -- is executed as --> run2
+```
 
 Read [Compose Flows](./flow-composition/) to learn how a Flow can call another Flow. Read [Review a Run report and evidence](./review-run-report-evidence/) to review runtime output.
 
