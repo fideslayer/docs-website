@@ -13,7 +13,7 @@ flowchart LR
   template[Report template] --> test[Test] --> run[Run] --> report[Report instance]
 ```
 
-A Run can produce a Report instance for each Test it executes. An Evidence Bundle contains evidence that supports a Report.
+A Run can produce a Report instance for each Test it executes. Each Report links to the specific evidence items in that Run's Evidence Bundle that support it. An evidence item can support more than one Report.
 
 ## Open questions from the agent
 
