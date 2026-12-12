@@ -71,6 +71,10 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
+            {
+              label: "Use the Dynamic dashboard",
+              slug: "use-the-dynamic-dashboard",
+            },
             { label: "Create and edit a Flow", slug: "create-a-flow" },
             { label: "Find Reports", slug: "find-reports" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
