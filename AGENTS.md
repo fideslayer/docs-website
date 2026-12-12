@@ -24,6 +24,7 @@ The global/customer MCP is backed by `fideslayer/mcp-gateway`. The docs-only MCP
 
 - Write published pages for FidesLayer users and integrators, not the FidesLayer development team.
 - Never link to or name private repositories in `src/content/docs/` or generated public artifacts.
+- The verified public `fideslayer/onboarding` repository (and its `main` branch `SKILL.md` raw URL) is the one explicit exception: `scripts/public-content-policy.mjs` allowlists only that exact reference, not `fideslayer/*` generally. Do not widen the allowlist to other repositories or paths.
 - Do not describe internal services, deployment topology, hosting providers, repository layout, infrastructure, or implementation ownership in published pages.
 - Describe only public, user-observable product behavior and supported public interfaces.
 - Use active voice and second person (`you`).
@@ -36,12 +37,22 @@ The global/customer MCP is backed by `fideslayer/mcp-gateway`. The docs-only MCP
 
 ## Verification
 
-Before committing documentation changes:
+Before committing documentation changes, run the full local validation gate:
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm run lint
+pnpm run spellcheck
+pnpm run format:check
+pnpm run test:public-content-policy
+pnpm run test:docs-index
 pnpm run build
+pnpm run test:wcag
+pnpm run screenshots:update
+pnpm run screenshots:test
 git diff --check
 ```
+
+The pre-push hook runs this same gate. Commit the reviewed screenshot baselines when `screenshots:update` changes them.
 
 Before claiming a live deployment, verify the GitHub Actions run and the public HTTPS URL. Verify each MCP endpoint independently; a reachable static site is not proof that either MCP is healthy.

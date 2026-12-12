@@ -1,26 +1,58 @@
 ---
 title: Product concepts
-description: The nouns and boundaries used across FidesLayer.
+description: Learn the target entities and boundaries used across FidesLayer.
 audience: builder
 ---
 
-## Systems and Flows
+## Entity model
 
-A **System** is the product boundary that owns validation workflows. A **Flow** is a versioned workflow definition that belongs to a System.
+This target model defines the terms you use to describe validation behavior. Each entity has a dedicated page. The persistence model remains to be defined.
 
-## Standalone and composite Flows
+## Core entities
 
-A Flow can describe one journey on its own. It can also compose other Flows.
+- [System](./concepts/system/) is the product boundary for a set of Flows.
+- [Flow](./concepts/flow/) is an ordered composition of Actions for a validation journey.
+- [State](./concepts/state/) is the system's condition at a particular point in time. State is not necessarily a page or a UI component.
+- [Action](./concepts/action/) is an abstract entity that performs an operation that changes that State.
+- [Test](./concepts/test/) is a concrete entity, not abstract: an LLM-as-a-judge evaluation that observes State and checks it against acceptance criteria, then generates a Report from the Report template. A Test does not change the State it observes. Recording the result and its Evidence is not a change to that State.
+- [Report](./concepts/report/) is an instance of a user-managed Report template for a specific Test in a specific Run.
+- [Dynamic State Resolution](./concepts/dynamic-state-resolution/) is an abstract capability that lets an agent determine, construct, and execute a suitable Flow to reach a required State before performing Actions and Tests.
 
-To call another Flow, include `/<flow-name>` in the Flow instruction. For example, `/login-email-otp` calls the Flow named `login-email-otp` before the next instruction. References run in the order they appear in the instruction.
+## Runtime components
 
-A slash reference is a Flow name, not a URL. Keep target URLs, hostnames, ports, credentials, and other target-specific access details in the selected Environment.
+- [Run](./concepts/run/) is an execution of a Flow.
+- [Run suite](./concepts/run-suite/) coordinates related Runs at runtime.
+- [Evidence Bundle](./concepts/evidence-bundle/) contains evidence that supports a Report.
 
-## Runs, Reports, and Evidence
+Runs and Run suites are runtime components. They are not System-definition components.
 
-A **Run** is an execution of an existing Flow. A **Report** is the output of a Run. An **Evidence Bundle** contains the evidence that supports the Report.
+## Core relationships
 
-Runs are separate entities from Reports. A Run review is not a Release review.
+[States](./concepts/state/), [Actions](./concepts/action/), [Tests](./concepts/test/), and [Reports](./concepts/report/) have separate responsibilities:
+
+```mermaid
+flowchart LR
+  accTitle: State changes through an Action
+  accDescr: An Action takes an initial State and produces a later State.
+  stateBefore[State] --> action[Action] --> stateAfter[State]
+```
+
+```mermaid
+flowchart LR
+  accTitle: A Report instantiates a template for a Test in a Run
+  accDescr: A Report template combines with a Test and a Run to produce a Report instance.
+  test[Test] --> report[Report]
+  run[Run] --> report
+  template[Report template] --> report
+```
+
+Action is abstract; Test is not. Actions change State. Tests are concrete LLM-as-a-judge evaluations that observe and validate State without changing it. You manage a Report template; the judging LLM generates each Report as an instance of that template for a specific Test in a specific Run.
+
+Read [Compose Flows](./flow-composition/) to learn how a Flow can call another Flow. Read [Review a Run report and evidence](./review-run-report-evidence/) to review runtime output.
+
+## Workflow
+
+**Workflow** is the conceptual term for how a Flow orchestrates Actions and Tests between a starting State and an ending State. Workflow describes this orchestration; it is not a new API entity. **Flow** remains the API resource name. Defining a Workflow does not add a persisted resource beyond the existing Flow, Run, and Report model.
 
 ## Connect an agent
 
@@ -29,4 +61,4 @@ Choose the MCP connection that matches what you want your agent to do:
 - **FidesLayer MCP:** Use `https://mcp.fideslayer.com/mcp` to work with your account from a compatible agent.
 - **Documentation MCP:** Use `https://docs.fideslayer.com/mcp` to search and read public FidesLayer documentation.
 
-The Documentation MCP is public and read-only. The FidesLayer MCP may ask you to sign in before it can access your account.
+The Documentation MCP is public and read-only. The FidesLayer MCP may ask you to sign in before it can access your account. Read [Connect the FidesLayer MCP](./mcp-account-access/) before you connect an account-aware agent.

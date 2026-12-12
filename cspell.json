@@ -3,6 +3,7 @@
   "language": "en",
   "useGitignore": true,
   "words": [
+    "accDescr",
     "Astro",
     "Cloudflare",
     "FidesLayer",
@@ -15,7 +16,11 @@
     "WCAG",
     "axe",
     "cspell",
+    "esac",
     "llms",
+    "norun",
+    "notlinked",
+    "urlencode",
     "pnpm",
     "viewports"
   ]

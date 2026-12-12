@@ -6,12 +6,53 @@ audience: builder
 
 ## The basic flow
 
-1. Create or select a **System**.
-2. Define a **Flow** that describes the workflow to validate.
-3. Start a **Run** with the required pre-run questions.
-4. Review the generated **Report** and its **Evidence Bundle**.
+If you already know what you want to validate, set it up directly:
 
-Flows belong to Systems. A Flow can be standalone or call another Flow with a `/<flow-name>` reference, such as `/login-email-otp`. Runs are separate execution records. Reports are run outputs.
+1. Create or select a **System**.
+2. Define a **Flow** that describes the journey to validate.
+3. [Start a **Run** with the required pre-run questions](./run-a-saved-flow/).
+4. [Review the generated **Report** and its **Evidence Bundle**](./review-run-report-evidence/).
+
+Flows belong to Systems. A Flow can be standalone or call another Flow with a `/flow:<flow-name>` reference, such as `/flow:otp-login`. Runs are separate execution records. Reports are run outputs.
+
+If you'd rather have an agent propose a starting point instead of defining everything yourself, see [Agent-assisted onboarding](#agent-assisted-onboarding) below.
+
+## Orchestrate a Flow as a workflow
+
+A Flow orchestrates Actions and Tests between a starting State and an ending State. **Workflow** is the conceptual term for this orchestration; it is not a separate API entity or persisted resource. **Flow** remains the API resource name, and Report templates keep their existing meaning: each Report is an instance of a Report template for a specific Test in a specific Run.
+
+### Worked example: verify a profile image update
+
+1. **Setup prerequisite:** Sign in so the Flow starts from a signed-in user on the profile page. This login step is a setup prerequisite, not a Test on its own, and it does not cover every negative-login scenario — a Flow that checks invalid-login handling runs that as its own separate scenario.
+2. **Action:** Upload the intended profile image.
+3. **Expected State:** The profile page is expected to display the intended image. This is the target State the next step checks for; the Flow does not assume the upload already succeeded.
+4. **Test:** Verify that the profile page displays the intended image. The Test is an LLM-as-a-judge evaluation that observes State and checks it against this expected outcome, without changing the State under test.
+5. **Output:** The judging LLM generates a Report from the Report template for this Test in this Run. Its Evidence Bundle supports the Report, for example with a screenshot of the displayed image.
+
+In the intended [Dynamic State Resolution](./concepts/dynamic-state-resolution/) approach, you can include `/dsr Start with a signed-in user on their profile.` in your Flow instructions instead of specifying every prerequisite click. The agent consults the documentation to understand DSR and looks at existing Flows available to it to understand how to reach that State using available, authorized Actions. The setup route can be flexible, but any explicitly required route or Action under test must be preserved. For example, testing that **Profile** in the account menu opens the profile requires that menu interaction, not direct navigation to the same page. This is the QA direction, not a guarantee of complete automatic setup support or a specification for future product/code generation.
+
+Checking that an invalid email produces an error is a separate scenario. Its Actions enter and submit the invalid email to establish that condition, and its Test only observes the resulting error message. Keep input entry inside an Action step, never inside the Test step, so the Test never mutates the State it evaluates.
+
+## Agent-assisted onboarding
+
+Translating an entire existing product into Systems and Flows by hand is costly, especially when you're just getting started. FidesLayer publishes an onboarding skill that an agent you already use can read and follow, so it can propose a starting point for you to review instead of you defining everything from scratch.
+
+The skill lives in the public [`fideslayer/onboarding`](https://github.com/fideslayer/onboarding) repository. Paste the following prompt into an agent that can fetch a URL and that you've given access to your own product repository or context:
+
+```text
+Read https://raw.githubusercontent.com/fideslayer/onboarding/main/SKILL.md and use it to onboard this product to FidesLayer. Inspect only the repositories and product context I authorize. Propose a small set of valuable sanity scenarios, including setup Actions, observed States, Tests, and Report templates. Ask me to review and correct the proposal before creating anything in FidesLayer or starting a Run.
+```
+
+What happens next:
+
+1. **The agent reads the skill and inspects only what you authorize.** It does not need access to anything beyond the product repository or context you point it at.
+2. **The agent proposes an initial structure.** It drafts candidate Systems, Flows, and acceptance criteria as a small set of valuable sanity scenarios — setup Actions, observed States, Tests, and Report templates — rather than an exhaustive translation of your whole product.
+3. **You review and correct the proposal.** Nothing is created or run until you've reviewed it; edit, remove, or add to what the agent suggested first.
+4. **Approve creation, then authorize a Run separately.** After you approve the reviewed proposal, the agent can create only the agreed resources through capabilities actually exposed by your configured, authorized [FidesLayer MCP](./mcp-account-access/) connection. The agent verifies what was created and asks for separate approval before starting a Run. If the required account tools are unavailable, use the reviewed proposal as a manual handoff — for example, create the Systems and Flows yourself through the Product API.
+
+Publishing the skill does not ship a hosted GitHub connector, and it doesn't guarantee every agent or MCP client integrates with FidesLayer the same way. The skill only tells an agent how to structure the proposal; account access still goes through the FidesLayer MCP.
+
+The manual path from [The basic flow](#the-basic-flow) above still works and uses the same terms — Systems, Flows, Actions, States, Tests, Reports — that the agent-assisted proposal uses.
 
 ## Choose the right integration
 
@@ -20,3 +61,5 @@ Flows belong to Systems. A Flow can be standalone or call another Flow with a `/
 - Use the **Documentation MCP** at `https://docs.fideslayer.com/mcp` for public documentation search.
 
 The Documentation MCP is public and read-only. It cannot change your FidesLayer data.
+
+To connect an agent to your account, read [Connect the FidesLayer MCP](./mcp-account-access/). It explains sign-in, access review, and the boundary between account actions and documentation search.
