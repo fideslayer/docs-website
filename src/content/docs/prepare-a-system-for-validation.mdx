@@ -1,0 +1,47 @@
+---
+title: Prepare a System for validation
+description: Set up the resources a System needs before its first validation Run.
+audience: builder
+---
+
+Use a System to group the Environments, Flows, and Runs for one validation target. The System overview shows the next useful step as you complete the setup.
+
+## Before you begin
+
+Create or select the System that you want to validate. You need access to the workspace that contains it.
+
+## Add a complete Environment
+
+1. Open the System overview.
+2. Select **Review environments**.
+3. Add an Environment for the target that the Run will use.
+4. Give the Environment a name and a prompt.
+
+The prompt holds target-specific instructions, such as URLs, hostnames, ports, credentials, and other access details. Keep those details in the Environment instead of a Flow instruction.
+
+An Environment is ready for this setup when it has both a name and a prompt. Incomplete entries are not counted as ready.
+
+## Create a Flow
+
+1. Return to the System overview.
+2. Select **Review Flows**.
+3. Create a Flow that describes the validation journey.
+4. Save the Flow.
+
+A Flow belongs to one System. You can keep it standalone or [compose it from reusable Flows](./flow-composition/).
+
+## Start the first Run
+
+When the System has a ready Environment and a saved Flow, select **Review Runs** from the System overview. Choose the Flow and Environment, answer the pre-run questions, and start the Run.
+
+For the full setup sequence, read [Run a saved Flow](./run-a-saved-flow/).
+
+## Return to prior work
+
+After the System has recorded a Run, the System overview directs you to its Run history. Use the history to find prior executions, then [review the Run report and evidence](./review-run-report-evidence/).
+
+## If the next step is unavailable
+
+The next-step suggestion is a navigation aid. It does not create or change System data for you.
+
+If the System cannot load one of its resource lists, open the relevant Environment, Flow, or Run destination and retry there. The next-step suggestion returns after the required resource lists load.

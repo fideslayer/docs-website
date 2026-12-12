@@ -72,6 +72,10 @@ export default defineConfig({
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
             {
+              label: "Prepare a System for validation",
+              slug: "prepare-a-system-for-validation",
+            },
+            {
               label: "Use the Dynamic dashboard",
               slug: "use-the-dynamic-dashboard",
             },
