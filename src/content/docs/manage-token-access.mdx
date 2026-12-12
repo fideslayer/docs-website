@@ -1,0 +1,41 @@
+---
+title: Manage token access
+description: Request and review the capabilities available to your personal token.
+audience: operator
+---
+
+Your personal token can use only the capabilities that Registry applies to it. You can request the access you need and review the access that is currently effective.
+
+## Open token access
+
+1. Open **Settings**.
+2. In **Token attribute access**, select **Manage token access**.
+
+The page shows requested capabilities and effective capabilities separately. A saved request does not itself grant access.
+
+## Request the least access needed
+
+Under **Requested capabilities**, choose only the capabilities required for the task:
+
+- **Read access** lets your token view data available to it.
+- **Write access** requests permission for your token to make changes.
+
+Write access might be unavailable for your account. If it is unavailable, you cannot select it from this page.
+
+Select **Review changes** when you are ready. Confirm the request only after checking the selected capabilities.
+
+## Review effective capabilities
+
+After you confirm a request, Registry reviews it and applies the effective access level. The effective level can be more restrictive than the access you requested.
+
+Use **Effective capabilities** to see what your token can use now. The page also shows when the effective capabilities were last updated. If it shows **None**, your token has no effective capabilities.
+
+## Use token access with an agent
+
+A connected agent needs both the appropriate MCP scope and effective token capability for an account action. Requesting write access here does not authorize every change.
+
+For account-connected agents, approve only the access that matches the task. See [Connect the FidesLayer MCP](./mcp-account-access/) for the separate read and write scopes used during an MCP connection.
+
+## Fix a failed update
+
+If the page cannot load your access profile, select **Retry**. If saving fails, review your selected capabilities and try again. Your existing effective capabilities remain the source of truth until Registry applies a later update.
