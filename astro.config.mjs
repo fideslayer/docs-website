@@ -10,16 +10,16 @@ export default defineConfig({
     starlight({
       title: "FidesLayer Documentation",
       description: "Evidence-driven validation for production systems.",
+      // Only locales with translated content belong here. A locale declared
+      // without translations still builds a full page tree whose <html lang>
+      // contradicts its English body text, which fails WCAG 2.2 SC 3.1.1
+      // (Language of Page, Level A). Re-add `he` together with
+      // `src/content/docs/he/`.
       defaultLocale: "root",
       locales: {
         root: {
           label: "English",
           lang: "en",
-        },
-        he: {
-          label: "עברית",
-          lang: "he",
-          dir: "rtl",
         },
       },
       favicon: "/icons/fideslayer-favicon.svg",
@@ -135,6 +135,9 @@ export default defineConfig({
           ],
         },
       ],
+      components: {
+        MobileMenuToggle: "./src/components/MobileMenuToggle.astro",
+      },
       customCss: ["./src/styles/custom.css"],
     }),
   ],
