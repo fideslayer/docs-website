@@ -4,7 +4,7 @@ description: Learn how Actions change application State.
 audience: builder
 ---
 
-An **Action** is a discrete operation that changes State. Examples include submitting credentials, uploading a file, or selecting **Save** in a desktop application.
+An **Action** is an abstract entity: it describes a discrete operation that changes State, not a concrete executor, schema, or storage mechanism. Examples include submitting credentials, uploading a file, or selecting **Save** in a desktop application.
 
 ```mermaid
 flowchart LR
@@ -13,6 +13,6 @@ flowchart LR
   stateBefore[State] --> action[Action] --> stateAfter[State]
 ```
 
-An Action changes the application situation from one State to another. A Test has a different responsibility: it observes and validates State without changing it.
+An Action changes the application situation from one State to another. A Test has a different responsibility, and unlike Action, a Test is not abstract: it observes and validates State without changing it.
 
 A Flow is an ordered composition of Actions for a validation journey.
