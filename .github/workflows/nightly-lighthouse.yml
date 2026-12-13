@@ -1,0 +1,81 @@
+name: Nightly Lighthouse
+
+# Audits the deployed site once a night. A score below its minimum opens or
+# updates one issue; GITHUB_TOKEN is the only credential.
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-lighthouse
+  cancel-in-progress: false
+
+jobs:
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LH_URL: https://docs.fideslayer.com
+      # Minimum category scores (0-1), set just under the current scores. Raise them as the site improves.
+      LH_MIN_PERFORMANCE: "0.9"
+      LH_MIN_ACCESSIBILITY: "0.95"
+      LH_MIN_BEST_PRACTICES: "0.95"
+      LH_MIN_SEO: "0.95"
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Run Lighthouse
+        run: npx --yes lighthouse@12.6.1 "$LH_URL" --chrome-flags="--headless=new --no-sandbox" --output=json --output=html --output-path=./lighthouse --quiet
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: lighthouse.report.*
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Check minimum scores
+        run: |
+          node -e '
+            const r = require("./lighthouse.report.json");
+            const min = { performance: "PERFORMANCE", accessibility: "ACCESSIBILITY", "best-practices": "BEST_PRACTICES", seo: "SEO" };
+            let failed = false;
+            for (const [id, env] of Object.entries(min)) {
+              const score = r.categories[id].score, floor = Number(process.env["LH_MIN_" + env]);
+              console.log(id + ": " + score + " (min " + floor + ")");
+              if (score < floor) failed = true;
+            }
+            process.exit(failed ? 1 : 0);
+          '
+
+  report:
+    name: Report failures
+    permissions:
+      issues: write
+    needs: lighthouse
+    if: always() && needs.lighthouse.result == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open or update the Lighthouse failure issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Nightly Lighthouse failing"
+          body="Nightly Lighthouse run failed: $RUN_URL"
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
