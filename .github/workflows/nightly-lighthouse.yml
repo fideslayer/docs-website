@@ -1,5 +1,8 @@
 name: Nightly Lighthouse
 
+# GOAL: 100 in every category. The minimums below only stop regressions
+# until the site reaches 100; they are never the target. Raise them on each gain.
+#
 # Audits the deployed site once a night. A score below its minimum opens or
 # updates one issue; GITHUB_TOKEN is the only credential.
 
@@ -22,7 +25,7 @@ jobs:
     timeout-minutes: 15
     env:
       LH_URL: https://docs.fideslayer.com
-      # Minimum category scores (0-1), set just under the current scores. Raise them as the site improves.
+      # Regression floors (0-1), not goals. The goal is 1.00 in every category.
       LH_MIN_PERFORMANCE: "0.9"
       LH_MIN_ACCESSIBILITY: "0.95"
       LH_MIN_BEST_PRACTICES: "0.95"
@@ -51,7 +54,7 @@ jobs:
             let failed = false;
             for (const [id, env] of Object.entries(min)) {
               const score = r.categories[id].score, floor = Number(process.env["LH_MIN_" + env]);
-              console.log(id + ": " + score + " (min " + floor + ")");
+              console.log(id + ": " + score + " (floor " + floor + ", goal 1)");
               if (score < floor) failed = true;
             }
             process.exit(failed ? 1 : 0);
