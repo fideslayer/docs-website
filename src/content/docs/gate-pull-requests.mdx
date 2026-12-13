@@ -164,7 +164,7 @@ FidesLayer uses the newest run of each Flow. When Flows disagree, the worst verd
 The approval scope sets what a new commit does to an approval. Choose one of two options.
 
 - **Each new commit needs its own approved run** (`head_commit`, default). An approval for an earlier commit does not carry over.
-- **One approved run covers the whole pull request** (`pull_request`). New commits keep the approval. A newer run that fails removes it.
+- **One approved run covers the whole pull request** (`pull_request`). New commits keep the approval. A newer run that fails removes it. A "not applicable" record carries over the same way: if an agent recorded that no Flow applies to an earlier commit of the pull request, a new commit stays green until a newer run fails or is pending.
 
 The App posts the `validation` check on every new commit. If no run exists, the check shows that FidesLayer waits for a run.
 
