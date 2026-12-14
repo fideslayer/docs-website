@@ -1,0 +1,79 @@
+name: Throwaway baselines
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+          lfs: true
+          token: ${{ secrets.ASSETS_REPO_TOKEN || github.token }}
+
+      # fideslayer/assets stores the mp4 videos in Git LFS. A checkout that cannot
+      # fetch LFS objects leaves text pointer files that would ship as broken videos.
+      - name: Require real video files from the assets submodule
+        run: |
+          git submodule foreach --recursive 'git lfs pull'
+          if grep -l '^version https://git-lfs.github.com/spec' assets/exports/videos/*.mp4; then
+            echo "assets videos are LFS pointers, not videos" >&2
+            exit 1
+          fi
+
+      # The repo allows only SHA-pinned actions/* steps, so pnpm comes from corepack.
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Set up pnpm
+        run: corepack enable && corepack prepare pnpm@11.22.0 --activate
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint documentation source and generated types
+        run: pnpm run lint
+
+      - name: Spellcheck documentation source
+        run: pnpm run spellcheck
+
+      - name: Check documentation formatting
+        run: pnpm run format:check
+
+      - name: Test public content policy
+        run: pnpm run test:public-content-policy
+
+      - name: Test generated documentation index
+        run: pnpm run test:docs-index
+
+      - name: Build documentation
+        run: pnpm run build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Update screenshots
+        run: pnpm run screenshots:update
+
+      - name: Upload baselines
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: baselines
+          path: src/content/docs/**/screenshots/*.png
+          retention-days: 3
+
