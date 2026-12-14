@@ -71,6 +71,7 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
+            { label: "Create a workspace", slug: "create-a-workspace" },
             {
               label: "Use the Dynamic dashboard",
               slug: "use-the-dynamic-dashboard",
