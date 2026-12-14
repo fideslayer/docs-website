@@ -80,6 +80,7 @@ export default defineConfig({
               label: "Create and manage Reports",
               slug: "create-and-manage-reports",
             },
+            { label: "Manage a System", slug: "manage-a-system" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
             { label: "Gate pull requests", slug: "gate-pull-requests" },
             {
