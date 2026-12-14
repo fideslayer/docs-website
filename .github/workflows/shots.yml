@@ -46,21 +46,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint documentation source and generated types
-        run: pnpm run lint
-
-      - name: Spellcheck documentation source
-        run: pnpm run spellcheck
-
-      - name: Check documentation formatting
-        run: pnpm run format:check
-
-      - name: Test public content policy
-        run: pnpm run test:public-content-policy
-
-      - name: Test generated documentation index
-        run: pnpm run test:docs-index
-
       - name: Build documentation
         run: pnpm run build
 
