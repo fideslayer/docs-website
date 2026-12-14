@@ -2,7 +2,7 @@
 Output .run/terminal-connect-agent.mp4
 Set Shell "bash"
 Set FontFamily "Menlo"
-Set FontSize 30
+Set FontSize 28
 Set Width 1920
 Set Height 1080
 Set Padding 40
@@ -16,12 +16,12 @@ Enter
 Sleep 1s
 Show
 
-Sleep 3s
+Sleep 2s
 Type "claude mcp add --transport http fideslayer https://mcp.fideslayer.com/mcp"
-Sleep 1s
+Sleep 800ms
 Enter
-Sleep 8s
+Sleep 4s
 Type "claude mcp list"
-Sleep 1s
+Sleep 800ms
 Enter
-Sleep 14s
+Sleep 10s

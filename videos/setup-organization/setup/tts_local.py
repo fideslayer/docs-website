@@ -23,7 +23,7 @@ def main():
     VOICE.mkdir(exist_ok=True)
     scenes = json.loads((ROOT / "narration.json").read_text())["scenes"]
     model = Qwen3TTSModel.from_pretrained(os.environ["TTS_MODEL"], device_map="mps" if torch.backends.mps.is_available() else "cpu",
-                                          dtype=torch.float32, attn_implementation="sdpa")
+                                          dtype=getattr(torch, os.environ.get("TTS_DTYPE", "float32")), attn_implementation="sdpa")
     durations = {}
     for s in scenes:
         wavs, sr = model.generate_custom_voice(text=s["text"], language="English", speaker="Aiden", instruct=INSTRUCT)

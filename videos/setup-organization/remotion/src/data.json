@@ -1,0 +1,849 @@
+{
+ "fps": 30,
+ "totalFrames": 8084,
+ "stepCount": 9,
+ "scenes": [
+  {
+   "id": "intro",
+   "kind": "card",
+   "audio": "voice/intro.wav",
+   "audioDelay": 12,
+   "audioSeconds": 16.3,
+   "cues": [
+    {
+     "from": 12,
+     "to": 146,
+     "text": "This video shows how to set up FidesLayer for your own organization."
+    },
+    {
+     "from": 146,
+     "to": 260,
+     "text": "You will sign in, create a workspace, and create a System."
+    },
+    {
+     "from": 260,
+     "to": 380,
+     "text": "Then you will add an Environment, a Flow, and your first Run."
+    },
+    {
+     "from": 380,
+     "to": 502,
+     "text": "At the end, you will see how to connect GitHub and your agent."
+    }
+   ],
+   "clicks": [],
+   "title": "Set up FidesLayer in your organization",
+   "subtitle": "9 steps in the real app",
+   "points": [
+    "A workspace for your organization",
+    "A System, an Environment and a Flow",
+    "A first Run",
+    "GitHub and your agent connected"
+   ],
+   "frames": 561,
+   "start": 0
+  },
+  {
+   "id": "sign-in-card",
+   "kind": "card",
+   "step": 1,
+   "title": "Sign in",
+   "audio": "",
+   "audioDelay": 0,
+   "cues": [],
+   "clicks": [],
+   "frames": 75,
+   "start": 561
+  },
+  {
+   "id": "sign-in",
+   "kind": "web",
+   "audio": "voice/sign-in.wav",
+   "audioDelay": 12,
+   "audioSeconds": 14.05,
+   "cues": [
+    {
+     "from": 12,
+     "to": 30,
+     "text": "Sign in."
+    },
+    {
+     "from": 30,
+     "to": 150,
+     "text": "Open the FidesLayer app and enter your email address."
+    },
+    {
+     "from": 150,
+     "to": 238,
+     "text": "FidesLayer sends you a link and a code."
+    },
+    {
+     "from": 238,
+     "to": 286,
+     "text": "There is no password."
+    },
+    {
+     "from": 286,
+     "to": 354,
+     "text": "Open the link from your email."
+    },
+    {
+     "from": 354,
+     "to": 433,
+     "text": "This video blurs the email address."
+    }
+   ],
+   "clicks": [
+    {
+     "t": 5.65,
+     "label": "email",
+     "rect": {
+      "x": 996,
+      "y": 218.6875,
+      "w": 828,
+      "h": 66
+     }
+    }
+   ],
+   "step": 1,
+   "title": "Sign in",
+   "footage": "web.mp4",
+   "footFrom": 0,
+   "frames": 561,
+   "start": 636
+  },
+  {
+   "id": "workspace-card",
+   "kind": "card",
+   "step": 2,
+   "title": "Create a workspace",
+   "audio": "",
+   "audioDelay": 0,
+   "cues": [],
+   "clicks": [],
+   "frames": 75,
+   "start": 1197
+  },
+  {
+   "id": "workspace",
+   "kind": "web",
+   "audio": "voice/workspace.wav",
+   "audioDelay": 12,
+   "audioSeconds": 15.32,
+   "cues": [
+    {
+     "from": 12,
+     "to": 103,
+     "text": "Create a workspace for your organization."
+    },
+    {
+     "from": 103,
+     "to": 207,
+     "text": "Open the profile menu and choose User settings."
+    },
+    {
+     "from": 207,
+     "to": 260,
+     "text": "Select Create workspace."
+    },
+    {
+     "from": 260,
+     "to": 402,
+     "text": "Enter your organization name, and select Create workspace again."
+    },
+    {
+     "from": 402,
+     "to": 471,
+     "text": "Then select your new workspace."
+    }
+   ],
+   "clicks": [
+    {
+     "t": 1.51,
+     "label": "profile menu",
+     "rect": {
+      "x": 1758.296875,
+      "y": 9.5,
+      "w": 137.703125,
+      "h": 53
+     }
+    },
+    {
+     "t": 4.01,
+     "label": "user settings",
+     "rect": {
+      "x": 2521,
+      "y": 208.1875,
+      "w": 316,
+      "h": 52.546875
+     }
+    },
+    {
+     "t": 7.52,
+     "label": "create workspace",
+     "rect": {
+      "x": 1272.015625,
+      "y": 1389.921875,
+      "w": 382.984375,
+      "h": 73.1875
+     }
+    },
+    {
+     "t": 10.75,
+     "label": "workspace name",
+     "rect": {
+      "x": 67,
+      "y": 430.359375,
+      "w": 1588,
+      "h": 54
+     }
+    },
+    {
+     "t": 13.98,
+     "label": "create workspace button",
+     "rect": {
+      "x": 67,
+      "y": 502.359375,
+      "w": 1588,
+      "h": 54
+     }
+    },
+    {
+     "t": 19.34,
+     "label": "select workspace",
+     "rect": {
+      "x": 283.609375,
+      "y": 828.921875,
+      "w": 239.1875,
+      "h": 54
+     }
+    }
+   ],
+   "step": 2,
+   "title": "Create a workspace",
+   "footage": "web.mp4",
+   "footFrom": 935,
+   "frames": 664,
+   "start": 1272
+  },
+  {
+   "id": "system-card",
+   "kind": "card",
+   "step": 3,
+   "title": "Create a System",
+   "audio": "",
+   "audioDelay": 0,
+   "cues": [],
+   "clicks": [],
+   "frames": 75,
+   "start": 1936
+  },
+  {
+   "id": "system",
+   "kind": "web",
+   "audio": "voice/system.wav",
+   "audioDelay": 12,
+   "audioSeconds": 14.85,
+   "cues": [
+    {
+     "from": 12,
+     "to": 48,
+     "text": "Create a System."
+    },
+    {
+     "from": 48,
+     "to": 178,
+     "text": "A System is the product or site that you want to validate."
+    },
+    {
+     "from": 178,
+     "to": 281,
+     "text": "Open the Create menu and choose Create system."
+    },
+    {
+     "from": 281,
+     "to": 368,
+     "text": "Enter a name, and select Create system."
+    },
+    {
+     "from": 368,
+     "to": 458,
+     "text": "FidesLayer then shows your next options."
+    }
+   ],
+   "clicks": [
+    {
+     "t": 0.29,
+     "label": "create menu",
+     "rect": {
+      "x": 1696.296875,
+      "y": 9,
+      "w": 50,
+      "h": 54
+     }
+    },
+    {
+     "t": 2.51,
+     "label": "create system",
+     "rect": {
+      "x": 2296.4375,
+      "y": 113.5,
+      "w": 316,
+      "h": 52.546875
+     }
+    },
+    {
+     "t": 5.74,
+     "label": "system name",
+     "rect": {
+      "x": 85,
+      "y": 418.203125,
+      "w": 982,
+      "h": 63
+     }
+    },
+    {
+     "t": 8.44,
+     "label": "create system button",
+     "rect": {
+      "x": 834.890625,
+      "y": 705.078125,
+      "w": 232.109375,
+      "h": 54
+     }
+    }
+   ],
+   "step": 3,
+   "title": "Create a System",
+   "footage": "web.mp4",
+   "footFrom": 1599,
+   "frames": 500,
+   "start": 2011
+  },
+  {
+   "id": "environment-card",
+   "kind": "card",
+   "step": 4,
+   "title": "Add an Environment",
+   "audio": "",
+   "audioDelay": 0,
+   "cues": [],
+   "clicks": [],
+   "frames": 75,
+   "start": 2511
+  },
+  {
+   "id": "environment",
+   "kind": "web",
+   "audio": "voice/environment.wav",
+   "audioDelay": 12,
+   "audioSeconds": 17.9,
+   "cues": [
+    {
+     "from": 12,
+     "to": 54,
+     "text": "Add an Environment."
+    },
+    {
+     "from": 54,
+     "to": 223,
+     "text": "An Environment holds the target address and the sign-in hints for one target."
+    },
+    {
+     "from": 223,
+     "to": 348,
+     "text": "Open the System and select Edit systems and environments."
+    },
+    {
+     "from": 348,
+     "to": 398,
+     "text": "Select Add environment."
+    },
+    {
+     "from": 398,
+     "to": 475,
+     "text": "Enter a name and an initial prompt."
+    },
+    {
+     "from": 475,
+     "to": 550,
+     "text": "Create the Environment, then save."
+    }
+   ],
+   "clicks": [
+    {
+     "t": 0.28,
+     "label": "view system",
+     "rect": {
+      "x": 85,
+      "y": 499.828125,
+      "w": 982,
+      "h": 54
+     }
+    },
+    {
+     "t": 6.31,
+     "label": "edit environments",
+     "rect": {
+      "x": 1313.21875,
+      "y": 431.3125,
+      "w": 539.78125,
+      "h": 73.1875
+     }
+    },
+    {
+     "t": 14.4,
+     "label": "add environment",
+     "rect": {
+      "x": 67,
+      "y": 2602.171875,
+      "w": 396.671875,
+      "h": 54
+     }
+    },
+    {
+     "t": 16.7,
+     "label": "environment name",
+     "rect": {
+      "x": 654,
+      "y": 406.53125,
+      "w": 612,
+      "h": 54
+     }
+    },
+    {
+     "t": 18.18,
+     "label": "initial prompt",
+     "rect": {
+      "x": 655,
+      "y": 594.71875,
+      "w": 610,
+      "h": 216
+     }
+    },
+    {
+     "t": 25.6,
+     "label": "create environment",
+     "rect": {
+      "x": 931.484375,
+      "y": 835.71875,
+      "w": 334.515625,
+      "h": 54
+     }
+    },
+    {
+     "t": 29.97,
+     "label": "save environments",
+     "rect": {
+      "x": 803.734375,
+      "y": 3909.953125,
+      "w": 326.6875,
+      "h": 54
+     }
+    }
+   ],
+   "step": 4,
+   "title": "Add an Environment",
+   "footage": "web.mp4",
+   "footFrom": 2098,
+   "frames": 1029,
+   "start": 2586
+  },
+  {
+   "id": "flow-card",
+   "kind": "card",
+   "step": 5,
+   "title": "Create a Flow",
+   "audio": "",
+   "audioDelay": 0,
+   "cues": [],
+   "clicks": [],
+   "frames": 75,
+   "start": 3615
+  },
+  {
+   "id": "flow",
+   "kind": "web",
+   "audio": "voice/flow.wav",
+   "audioDelay": 12,
+   "audioSeconds": 14.07,
+   "cues": [
+    {
+     "from": 12,
+     "to": 44,
+     "text": "Create a Flow."
+    },
+    {
+     "from": 44,
+     "to": 171,
+     "text": "A Flow describes one journey that you want to validate."
+    },
+    {
+     "from": 171,
+     "to": 259,
+     "text": "Open System Flows and select New flow."
+    },
+    {
+     "from": 259,
+     "to": 379,
+     "text": "Describe the journey and the result that you expect."
+    },
+    {
+     "from": 379,
+     "to": 434,
+     "text": "Then select Create flow."
+    }
+   ],
+   "clicks": [
+    {
+     "t": 0.29,
+     "label": "system flows",
+     "rect": {
+      "x": 587.0625,
+      "y": 73,
+      "w": 166.34375,
+      "h": 61.21875
+     }
+    },
+    {
+     "t": 6.38,
+     "label": "new flow",
+     "rect": {
+      "x": 36,
+      "y": 361.390625,
+      "w": 147.046875,
+      "h": 66
+     }
+    },
+    {
+     "t": 14.13,
+     "label": "flow prompt",
+     "rect": {
+      "x": 36,
+      "y": 358.6875,
+      "w": 378,
+      "h": 216
+     }
+    },
+    {
+     "t": 27.65,
+     "label": "create flow",
+     "rect": {
+      "x": 36,
+      "y": 1162.3125,
+      "w": 1560,
+      "h": 54
+     }
+    }
+   ],
+   "step": 5,
+   "title": "Create a Flow",
+   "footage": "web.mp4",
+   "footFrom": 3127,
+   "frames": 1205,
+   "start": 3690
+  },
+  {
+   "id": "run-card",
+   "kind": "card",
+   "step": 6,
+   "title": "Start a Run",
+   "audio": "",
+   "audioDelay": 0,
+   "cues": [],
+   "clicks": [],
+   "frames": 75,
+   "start": 4895
+  },
+  {
+   "id": "run",
+   "kind": "web",
+   "audio": "voice/run.wav",
+   "audioDelay": 12,
+   "audioSeconds": 17.12,
+   "cues": [
+    {
+     "from": 12,
+     "to": 40,
+     "text": "Start a Run."
+    },
+    {
+     "from": 40,
+     "to": 140,
+     "text": "A Run connects one Flow to one Environment."
+    },
+    {
+     "from": 140,
+     "to": 180,
+     "text": "Select Start run."
+    },
+    {
+     "from": 180,
+     "to": 292,
+     "text": "FidesLayer creates the Run and shows each stage."
+    },
+    {
+     "from": 292,
+     "to": 444,
+     "text": "In this recording, the agent container did not report its status."
+    },
+    {
+     "from": 444,
+     "to": 526,
+     "text": "So the Report shows Needs evidence."
+    }
+   ],
+   "clicks": [
+    {
+     "t": 0.3,
+     "label": "start run",
+     "rect": {
+      "x": 1306.109375,
+      "y": 741.3125,
+      "w": 115.71875,
+      "h": 39
+     }
+    }
+   ],
+   "step": 6,
+   "title": "Start a Run",
+   "footage": "web.mp4",
+   "footFrom": 4332,
+   "frames": 568,
+   "start": 4970
+  },
+  {
+   "id": "github-card",
+   "kind": "card",
+   "step": 7,
+   "title": "Install the GitHub App",
+   "audio": "",
+   "audioDelay": 0,
+   "cues": [],
+   "clicks": [],
+   "frames": 75,
+   "start": 5538
+  },
+  {
+   "id": "github",
+   "kind": "web",
+   "audio": "voice/github.wav",
+   "audioDelay": 12,
+   "audioSeconds": 20.8,
+   "cues": [
+    {
+     "from": 12,
+     "to": 88,
+     "text": "Install the FidesLayer GitHub App."
+    },
+    {
+     "from": 88,
+     "to": 219,
+     "text": "Open the public App page and install it on your repository."
+    },
+    {
+     "from": 219,
+     "to": 308,
+     "text": "Then link the repository to your System."
+    },
+    {
+     "from": 308,
+     "to": 448,
+     "text": "FidesLayer posts a check named validation on each pull request."
+    },
+    {
+     "from": 448,
+     "to": 519,
+     "text": "The app has no link control yet."
+    },
+    {
+     "from": 519,
+     "to": 635,
+     "text": "The Gate pull requests page shows the link commands."
+    }
+   ],
+   "clicks": [],
+   "step": 7,
+   "title": "Install the GitHub App",
+   "footage": "web.mp4",
+   "footFrom": 5398,
+   "frames": 679,
+   "start": 5613
+  },
+  {
+   "id": "token-card",
+   "kind": "card",
+   "step": 8,
+   "title": "Review token access",
+   "audio": "",
+   "audioDelay": 0,
+   "cues": [],
+   "clicks": [],
+   "frames": 75,
+   "start": 6292
+  },
+  {
+   "id": "token",
+   "kind": "web",
+   "audio": "voice/token.wav",
+   "audioDelay": 12,
+   "audioSeconds": 14.82,
+   "cues": [
+    {
+     "from": 12,
+     "to": 68,
+     "text": "Review your token access."
+    },
+    {
+     "from": 68,
+     "to": 168,
+     "text": "Open User settings, then Manage token access."
+    },
+    {
+     "from": 168,
+     "to": 232,
+     "text": "Read access can be requested."
+    },
+    {
+     "from": 232,
+     "to": 343,
+     "text": "Write access cannot be requested for this account."
+    },
+    {
+     "from": 343,
+     "to": 456,
+     "text": "Your effective access can differ from your request."
+    }
+   ],
+   "clicks": [
+    {
+     "t": 0.3,
+     "label": "profile menu",
+     "rect": {
+      "x": 1758.296875,
+      "y": 9.5,
+      "w": 137.703125,
+      "h": 53
+     }
+    },
+    {
+     "t": 2.57,
+     "label": "user settings",
+     "rect": {
+      "x": 2521,
+      "y": 208.1875,
+      "w": 316,
+      "h": 52.546875
+     }
+    },
+    {
+     "t": 6.11,
+     "label": "manage token access",
+     "rect": {
+      "x": 1248.640625,
+      "y": 1198.921875,
+      "w": 406.359375,
+      "h": 110.375
+     }
+    }
+   ],
+   "step": 8,
+   "title": "Review token access",
+   "footage": "web.mp4",
+   "footFrom": 4899,
+   "frames": 499,
+   "start": 6367
+  },
+  {
+   "id": "agent-card",
+   "kind": "card",
+   "step": 9,
+   "title": "Connect your agent",
+   "audio": "",
+   "audioDelay": 0,
+   "cues": [],
+   "clicks": [],
+   "frames": 75,
+   "start": 6866
+  },
+  {
+   "id": "agent",
+   "kind": "term",
+   "audio": "voice/agent.wav",
+   "audioDelay": 12,
+   "audioSeconds": 18.35,
+   "cues": [
+    {
+     "from": 12,
+     "to": 55,
+     "text": "Connect your agent."
+    },
+    {
+     "from": 55,
+     "to": 154,
+     "text": "Add the FidesLayer MCP server to your agent."
+    },
+    {
+     "from": 154,
+     "to": 222,
+     "text": "This example uses Claude Code."
+    },
+    {
+     "from": 222,
+     "to": 321,
+     "text": "Run the add command, then list your servers."
+    },
+    {
+     "from": 321,
+     "to": 429,
+     "text": "The server reports that it needs authentication."
+    },
+    {
+     "from": 429,
+     "to": 562,
+     "text": "Sign in from your agent, and review the access it asks for."
+    }
+   ],
+   "clicks": [],
+   "step": 9,
+   "title": "Connect your agent",
+   "footage": "terminal.mp4",
+   "footFrom": 0,
+   "frames": 655,
+   "start": 6941
+  },
+  {
+   "id": "recap",
+   "kind": "card",
+   "audio": "voice/recap.wav",
+   "audioDelay": 12,
+   "audioSeconds": 13.85,
+   "cues": [
+    {
+     "from": 12,
+     "to": 174,
+     "text": "You now have a workspace, a System, an Environment, a Flow, and a first Run."
+    },
+    {
+     "from": 174,
+     "to": 302,
+     "text": "Next, link your repository and require the validation check."
+    },
+    {
+     "from": 302,
+     "to": 428,
+     "text": "Read the Gate pull requests page on the documentation site."
+    }
+   ],
+   "clicks": [],
+   "title": "What you have now",
+   "subtitle": "",
+   "points": [
+    "Workspace, System, Environment, Flow, first Run",
+    "Next: link your repository, require the validation check"
+   ],
+   "frames": 488,
+   "start": 7596
+  }
+ ]
+}

@@ -50,12 +50,12 @@ def main():
     rec = Path(sys.argv[1])
     term = Path(sys.argv[2])
     narr = {s["id"]: s for s in json.loads((ROOT / "narration.json").read_text())["scenes"]}
-    dur = json.loads((ROOT / "voice" / "durations.json").read_text())
+    dur = json.loads(Path(os.environ.get("DUR_FILE", ROOT / "voice" / "durations.json")).read_text())
     marks = json.loads((rec / "marks.json").read_text())
     pub = ROOT / "remotion" / "public"
     (pub / "voice").mkdir(parents=True, exist_ok=True)
     for f in (ROOT / "voice").glob("*.wav"):
-        shutil.copy(f, pub / "voice" / f.name)
+        ffmpeg("-i", str(f), "-af", "loudnorm=I=-19:TP=-2", "-ar", "24000", str(pub / "voice" / f.name))
     ffmpeg("-i", str(rec / "web.webm"), "-r", str(FPS), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-an", str(pub / "web.mp4"))
     ffmpeg("-i", str(term), "-r", str(FPS), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-an", str(pub / "terminal.mp4"))
     term_len = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(pub / "terminal.mp4")], capture_output=True, text=True, check=True).stdout)

@@ -72,6 +72,10 @@ export default defineConfig({
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
             {
+              label: "Set up your organization",
+              slug: "set-up-your-organization",
+            },
+            {
               label: "Use the Dynamic dashboard",
               slug: "use-the-dynamic-dashboard",
             },
