@@ -14,6 +14,7 @@ FPS = 30
 CARD_SECONDS = 2.5
 LEAD = 0.4   # seconds before narration starts inside a scene
 TAIL = 1.2   # seconds after narration ends
+LEADIN = 1.0  # seconds of earlier footage before a scene whose first click comes at once, so the zoom does not start cut
 WEB_STEPS = ["sign-in", "workspace", "system", "environment", "flow", "run", "github", "token"]
 STEP_ORDER = ["sign-in", "workspace", "system", "environment", "flow", "run", "github", "token", "agent"]
 INTRO_POINTS = ["A workspace for your organization", "A System, an Environment and a Flow", "A first Run", "GitHub and your agent connected"]
@@ -56,8 +57,9 @@ def main():
     (pub / "voice").mkdir(parents=True, exist_ok=True)
     for f in (ROOT / "voice").glob("*.wav"):
         ffmpeg("-i", str(f), "-af", "loudnorm=I=-19:TP=-2", "-ar", "24000", str(pub / "voice" / f.name))
-    ffmpeg("-i", str(rec / "web.webm"), "-r", str(FPS), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-an", str(pub / "web.mp4"))
-    ffmpeg("-i", str(term), "-r", str(FPS), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-an", str(pub / "terminal.mp4"))
+    if not os.environ.get("SKIP_MEDIA"):  # SKIP_MEDIA=1 rebuilds only the timeline from the converted files
+        ffmpeg("-i", str(rec / "web.webm"), "-r", str(FPS), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-an", str(pub / "web.mp4"))
+        ffmpeg("-i", str(term), "-r", str(FPS), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-an", str(pub / "terminal.mp4"))
     term_len = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(pub / "terminal.mp4")], capture_output=True, text=True, check=True).stdout)
 
     scenes, t = [], 0
@@ -83,8 +85,12 @@ def main():
             m = marks["steps"][sid]
             foot = m["end"] - m["start"]
             clicks = [{"t": round(c["t"] - m["start"], 2), "label": c["label"], "rect": c["rect"]} for c in marks["clicks"] if c["step"] == sid]
-            s = narrated(sid, "web", step=i, title=n["title"], footage="web.mp4", footFrom=round(m["start"] * FPS), clicks=clicks)
-            s["frames"] = math.ceil(max(foot, LEAD + dur[sid] + TAIL) * FPS)
+            lead = round(LEADIN * FPS) if clicks and clicks[0]["t"] < LEADIN and m["start"] >= LEADIN else 0
+            clicks = [{**c, "t": round(c["t"] + lead / FPS, 2)} for c in clicks]
+            s = narrated(sid, "web", step=i, title=n["title"], footage="web.mp4", footFrom=round(m["start"] * FPS) - lead, clicks=clicks)
+            s["audioDelay"] += lead
+            s["cues"] = [{**c, "from": c["from"] + lead, "to": c["to"] + lead} for c in s["cues"]]
+            s["frames"] = math.ceil(max(foot, LEAD + dur[sid] + TAIL) * FPS) + lead
         else:
             s = narrated(sid, "term", step=i, title=n["title"], footage="terminal.mp4", footFrom=0)
             s["frames"] = math.ceil(max(min(term_len, 60), LEAD + dur[sid] + TAIL) * FPS)

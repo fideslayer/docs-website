@@ -12,6 +12,9 @@ type Scene = {
 const scenes = data.scenes as Scene[];
 const TOTAL = data.stepCount;
 
+// Seconds of typing per field in the recording (characters x 0.085).
+const TYPED: Record<string, number> = { email: 2.5, 'workspace name': 1.5, 'system name': 1, 'environment name': 0.6, 'initial prompt': 5.4, 'flow prompt': 11 };
+
 const BAR = 84;
 const Counter = ({ step, title }: { step: number; title: string }) => (
   <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: BAR, background: color.paper, borderBottom: `2px solid ${color.rule}`, display: 'flex', gap: 20, alignItems: 'center', padding: '0 48px', fontFamily: font, zIndex: 10 }}>
@@ -44,22 +47,29 @@ const Footage = ({ scene }: { scene: Scene }) => {
   const t = f / fps;
   // Zoom toward the clicked control, hold, then ease back.
   let scale = 1;
-  let cx = 960;
   let cy = 540;
   let ring = 0;
   let rect: Rect | null = null;
   for (const c of scene.clicks) {
+    // Typed fields: keep the zoom until the text is fully typed (85 ms per character in the recording).
+    const hold = Math.max(0, (TYPED[c.label] ?? 0) + 0.6 - 1.4);
+    const r = c.rect;
+    // Popup items report rectangles outside the frame: no zoom or ring for those.
+    const inFrame = r.x >= 0 && r.y >= 0 && r.x + r.w <= 1920 && r.y + r.h <= 1080;
+    if (!inFrame) continue;
+    // Zoom is anchored at the left edge, so it never crops the left of the page. It shrinks if the control would leave the frame.
+    const maxScale = Math.max(1, Math.min(1.3, 1920 / (r.x + r.w + 60)));
     const rel = t - c.t;
-    if (rel > -0.9 && rel < 2.4) {
-      const s = interpolate(rel, [-0.9, -0.2, 1.4, 2.4], [1, 1.3, 1.3, 1], { easing: Easing.inOut(Easing.cubic), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-      if (s > scale) { scale = s; cx = c.rect.x + c.rect.w / 2; cy = c.rect.y + c.rect.h / 2; }
-      if (rel > -0.4 && rel < 1.6) {
-        ring = interpolate(rel, [-0.4, 0, 1.6], [0, 1, 0.55], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-        rect = c.rect;
+    if (rel > -0.9 && rel < 2.4 + hold) {
+      const s = interpolate(rel, [-0.9, -0.2, 1.4 + hold, 2.4 + hold], [1, maxScale, maxScale, 1], { easing: Easing.inOut(Easing.cubic), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+      if (s > scale) { scale = s; cy = r.y + r.h / 2; }
+      if (rel > -0.4 && rel < 1.6 + hold) {
+        ring = interpolate(rel, [-0.4, 0, 1.6 + hold], [0, 1, 0.55], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+        rect = r;
       }
     }
   }
-  const tx = Math.min(0, Math.max(1920 - 1920 * scale, 960 - scale * cx));
+  const tx = 0;
   const ty = Math.min(0, Math.max(1080 - 1080 * scale, 540 - scale * cy));
   const fit = (1080 - BAR) / 1080;
   return (
