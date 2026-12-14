@@ -73,6 +73,10 @@ export default defineConfig({
             { label: "Quickstart", slug: "quickstart" },
             { label: "Create a workspace", slug: "create-a-workspace" },
             {
+              label: "Prepare a System for validation",
+              slug: "prepare-a-system-for-validation",
+            },
+            {
               label: "Use the Dynamic dashboard",
               slug: "use-the-dynamic-dashboard",
             },
