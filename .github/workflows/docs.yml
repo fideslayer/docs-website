@@ -71,7 +71,14 @@ jobs:
         run: pnpm run test:wcag
 
       - name: Validate documentation screenshots
-        run: pnpm run screenshots:test
+        run: pnpm run screenshots:update
+
+      - name: Upload rendered screenshots
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: shots
+          path: src/content/docs/**/screenshots/*.png
+          retention-days: 1
 
       - name: Require committed generated artifacts
         run: git diff --check && git diff --exit-code
