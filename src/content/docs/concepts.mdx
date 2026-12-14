@@ -22,7 +22,7 @@ This target model defines the terms you use to describe validation behavior. Eac
 
 - [Run](./concepts/run/) is an execution instance of a Flow. It does not own or contain the Flow.
 - [Run suite](./concepts/run-suite/) coordinates related Runs at runtime.
-- [Evidence Bundle](./concepts/evidence-bundle/) contains evidence that supports a Report.
+- [Evidence Bundle](./concepts/evidence-bundle/) belongs to a Run; each Report links to the specific evidence items in it that support that Report.
 
 Runs and Run suites are runtime components. A Run executes a Flow that the System defines. They are not System-definition components.
 
@@ -40,13 +40,16 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: A Report instantiates a template for a Test in a Run
-  accDescr: A Report template combines with a Test and a Run to produce a Report instance.
+  accDescr: A Report template combines with a Test and a Run to produce a Report instance. The Run owns an Evidence Bundle that contains Evidence items, and the Report links to the Evidence items that support it.
   test[Test] --> report[Report]
   run[Run] --> report
   template[Report template] --> report
+  run --> evidence[Evidence Bundle]
+  evidence --> item[Evidence item]
+  report -. links to .-> item
 ```
 
-Action is abstract; Test is not. Actions change State. Tests are concrete LLM-as-a-judge evaluations that observe and validate State without changing it. You manage a Report template; the judging LLM generates each Report as an instance of that template for a specific Test in a specific Run.
+Action is abstract; Test is not. Actions change State. Tests are concrete LLM-as-a-judge evaluations that observe and validate State without changing it. You manage a Report template; the judging LLM generates each Report as an instance of that template for a specific Test in a specific Run. A Report can link to one or more evidence items in the Run's Evidence Bundle, and the same evidence item can be linked from more than one Report.
 
 ## System scope
 
