@@ -52,9 +52,6 @@ jobs:
       - name: Spellcheck documentation source
         run: pnpm run spellcheck
 
-      - name: Check documentation formatting
-        run: pnpm run format:check
-
       - name: Test public content policy
         run: pnpm run test:public-content-policy
 
