@@ -50,7 +50,7 @@ Action is abstract; Test is not. Actions change State. Tests are concrete LLM-as
 
 ## System scope
 
-A System is a definition-scope boundary that contains several Flows and their associated Tests. Each Flow connects to one to three Tests inside the System. Runs and a Run suite sit outside the System boundary: each Run is an execution instance of a Flow, and a Run suite coordinates related Runs.
+A System is a definition-scope boundary that contains several Flows and their associated Tests. Each Flow connects to the Tests inside the System that it uses; the diagram below shows an example System in which each Flow connects to between one and three Tests. Runs and a Run suite sit outside the System boundary: each Run is an execution instance of a Flow, and a Run suite coordinates related Runs.
 
 ```mermaid
 flowchart TD
