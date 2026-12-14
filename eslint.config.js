@@ -5,6 +5,7 @@ export default [
     ignores: [
       "dist/**",
       "design-system/**",
+      "videos/**",
       ".astro/**",
       "node_modules/**",
       "playwright-report/**",
