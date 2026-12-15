@@ -71,7 +71,15 @@ jobs:
         run: pnpm run test:wcag
 
       - name: Validate documentation screenshots
-        run: pnpm run screenshots:test
+        run: pnpm run screenshots:update
+
+      - name: Upload regenerated screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gate-shots
+          path: src/content/docs/gate-pull-requests/screenshots/*.png
+          if-no-files-found: error
 
       - name: Require committed generated artifacts
         run: git diff --check && git diff --exit-code
