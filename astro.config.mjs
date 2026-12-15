@@ -44,6 +44,7 @@ export default defineConfig({
         Header: "./src/components/Header.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
         PageTitle: "./src/components/PageTitle.astro",
+        MobileMenuToggle: "./src/components/MobileMenuToggle.astro",
       },
       tableOfContents: false,
       expressiveCode: {
@@ -150,9 +151,6 @@ export default defineConfig({
           ],
         },
       ],
-      components: {
-        MobileMenuToggle: "./src/components/MobileMenuToggle.astro",
-      },
       customCss: ["./src/styles/custom.css"],
     }),
   ],
