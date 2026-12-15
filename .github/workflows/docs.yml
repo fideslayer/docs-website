@@ -29,7 +29,7 @@ jobs:
       - name: Require real video files from the assets submodule
         run: |
           git submodule foreach --recursive 'git lfs pull'
-          if grep -l '^version https://git-lfs.github.com/spec' assets/exports/videos/*.mp4; then
+          if grep -rl --include='*.mp4' '^version https://git-lfs.github.com/spec' assets/exports/videos; then
             echo "assets videos are LFS pointers, not videos" >&2
             exit 1
           fi

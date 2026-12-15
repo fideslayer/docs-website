@@ -78,6 +78,10 @@ export default defineConfig({
               slug: "prepare-a-system-for-validation",
             },
             {
+              label: "Set up your organization",
+              slug: "set-up-your-organization",
+            },
+            {
               label: "Use the Dynamic dashboard",
               slug: "use-the-dynamic-dashboard",
             },
