@@ -1,0 +1,7 @@
+node_modules/
+.run/
+raw/
+out/
+voice/*.wav
+remotion/public/
+remotion/out/
