@@ -82,6 +82,10 @@ export default defineConfig({
               slug: "set-up-your-organization",
             },
             {
+              label: "Start a new assistant conversation",
+              slug: "start-a-new-assistant-conversation",
+            },
+            {
               label: "Use the Dynamic dashboard",
               slug: "use-the-dynamic-dashboard",
             },
