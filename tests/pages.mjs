@@ -36,10 +36,6 @@ export function discoverDocumentationRoutes({
 }
 
 export const pages = discoverDocumentationRoutes().map(({ route }) => route);
-export const localizedPages = pages.map((path) =>
-  path === "/" ? "/he/" : `/he${path}`,
-);
-export const auditedPages = [...pages, ...localizedPages];
 
 export function pageSlug(path) {
   return path === "/" ? "index" : path.replaceAll("/", "");
