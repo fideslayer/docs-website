@@ -53,6 +53,6 @@ pnpm run screenshots:test
 git diff --check
 ```
 
-The pre-push hook runs this same gate. Commit the reviewed screenshot baselines when `screenshots:update` changes them.
+The `Documentation CI/CD` workflow runs this same gate on every pull request. Commit the reviewed screenshot baselines when `screenshots:update` changes them.
 
 Before claiming a live deployment, verify the GitHub Actions run and the public HTTPS URL. Verify each MCP endpoint independently; a reachable static site is not proof that either MCP is healthy.
