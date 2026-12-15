@@ -7,7 +7,8 @@ const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /* Guards against a new route shipping without an audit: the audited list must
    cover every route Astro emitted. */
-test("every built route is covered by the WCAG audit", () => {
+test("every built route is covered by the WCAG audit", ({}, testInfo) => {
+  test.skip(testInfo.project.name !== "wcag-desktop", "Viewport independent.");
   const uncovered = builtRoutes().filter((route) => !pages.includes(route));
   expect(uncovered).toEqual([]);
 });
@@ -70,11 +71,11 @@ for (const path of pages) {
     page,
   }) => {
     await page.goto(path, { waitUntil: "networkidle" });
-    const document_ = await page.evaluate(() => ({
+    const htmlAttributes = await page.evaluate(() => ({
       lang: document.documentElement.lang,
       dir: document.documentElement.dir,
     }));
-    expect(document_.lang).toMatch(/^en\b/);
-    expect(document_.dir).toBe("ltr");
+    expect(htmlAttributes.lang).toMatch(/^en\b/);
+    expect(htmlAttributes.dir).toBe("ltr");
   });
 }
