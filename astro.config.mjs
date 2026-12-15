@@ -82,6 +82,10 @@ export default defineConfig({
               slug: "set-up-your-organization",
             },
             {
+              label: "Start a new assistant conversation",
+              slug: "start-a-new-assistant-conversation",
+            },
+            {
               label: "Use the Dynamic dashboard",
               slug: "use-the-dynamic-dashboard",
             },
@@ -90,6 +94,7 @@ export default defineConfig({
               label: "Create and manage Reports",
               slug: "create-and-manage-reports",
             },
+            { label: "Find Reports", slug: "find-reports" },
             { label: "Manage a System", slug: "manage-a-system" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
             { label: "Gate pull requests", slug: "gate-pull-requests" },
