@@ -77,7 +77,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: shots
-          path: tests/**/*.png
+          path: src/content/docs/quickstart/screenshots/*.png
 
       - name: Require committed generated artifacts
         run: git diff --check && git diff --exit-code
