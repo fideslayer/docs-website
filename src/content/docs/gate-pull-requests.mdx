@@ -42,30 +42,33 @@ Do these steps once for each repository.
    gh api repos/acme/shop --jq .id
    ```
 
-5. Link the repository to your FidesLayer System. Replace the placeholders with your values. Use an access token for `https://registry.fideslayer.com` with the `fideslayer:write` scope.
+5. Link the repository to your FidesLayer System. Use your coding agent with the FidesLayer MCP server at `https://mcp.fideslayer.com/mcp`. Call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and a `body`. Use a token with the `fideslayer:write` scope.
 
-   ```sh
-   REPO=acme/shop
-   REPO_ID=$(gh api repos/$REPO --jq .id)
-   jq -cn --arg id "$REPO_ID" --arg name "$REPO" '{repository_id: $id, repository: $name}' \
-     | curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
-       -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
-       -H "Content-Type: application/json" \
-       --data @-
+   ```json
+   { "repository_id": "123456", "repository": "acme/shop" }
    ```
 
-6. Read the link to confirm it. The response shows the `repository_id` and `repository` that you set.
+   Use the numeric id from step 4 for `repository_id`.
 
-   ```sh
-   curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
-     -H "Authorization: Bearer $FIDESLAYER_TOKEN"
-   ```
+6. Read the link to confirm it. Call the MCP tool `get_system_github_repository` with `system_id` and `workspace_id`. The response shows the `repository_id` and `repository` that you set.
 
 7. Require the check. Click **Settings**, then **Rules**, then **Rulesets**. Open a branch ruleset. Turn on **Require status checks to pass**. Add `validation` and set its source to **Any source**.
 
 Leave the check optional during a pilot. Require it when you trust the gate.
 
-There is no web page or MCP tool for the link yet. Use the API commands above.
+If your client cannot use MCP tools, use the API instead. Replace the placeholders with your values.
+
+```sh
+REPO=acme/shop
+REPO_ID=$(gh api repos/$REPO --jq .id)
+jq -cn --arg id "$REPO_ID" --arg name "$REPO" '{repository_id: $id, repository: $name}' \
+  | curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
+    -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
+    -H "Content-Type: application/json" \
+    --data @-
+curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
+  -H "Authorization: Bearer $FIDESLAYER_TOKEN"
+```
 
 ## Set up the App (for agents)
 
@@ -80,24 +83,11 @@ Inputs. Read them from the environment. Do not print them and do not write them 
 
 Steps:
 1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
-2. Run the link command. It reads the numeric repository id with gh.
-3. Run the read command. Confirm that repository_id matches the id from step 2.
-4. Do not change branch rules. The owner sets the required check.
-5. Report the link result to the owner.
-```
-
-Commands for the agent:
-
-```sh
-REPO=acme/shop
-REPO_ID=$(gh api repos/$REPO --jq .id)
-jq -cn --arg id "$REPO_ID" --arg name "$REPO" '{repository_id: $id, repository: $name}' \
-  | curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
-    -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
-    -H "Content-Type: application/json" \
-    --data @-
-curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
-  -H "Authorization: Bearer $FIDESLAYER_TOKEN"
+2. Read the numeric repository id with `gh api repos/acme/shop --jq .id`.
+3. Call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and `body` set to `{"repository_id": "<id from step 2>", "repository": "acme/shop"}`.
+4. Call the MCP tool `get_system_github_repository`. Confirm that repository_id matches the id from step 2.
+5. Do not change branch rules. The owner sets the required check.
+6. Report the link result to the owner.
 ```
 
 ## Validate each pull request (for agents)
