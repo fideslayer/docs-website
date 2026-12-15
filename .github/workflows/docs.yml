@@ -71,7 +71,13 @@ jobs:
         run: pnpm run test:wcag
 
       - name: Validate documentation screenshots
-        run: pnpm run screenshots:test
+        run: pnpm run screenshots:update
+
+      - name: Upload baselines
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: tests/**/*.png
 
       - name: Require committed generated artifacts
         run: git diff --check && git diff --exit-code
