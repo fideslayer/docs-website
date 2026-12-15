@@ -7,7 +7,8 @@ const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /* Guards against a new route shipping without an audit: the audited list must
    cover every route Astro emitted. */
-test("every built route is covered by the WCAG audit", (_fixtures, testInfo) => {
+// eslint-disable-next-line no-empty-pattern -- Playwright requires a destructured first argument.
+test("every built route is covered by the WCAG audit", ({}, testInfo) => {
   test.skip(testInfo.project.name !== "wcag-desktop", "Viewport independent.");
   const uncovered = builtRoutes().filter((route) => !pages.includes(route));
   expect(uncovered).toEqual([]);
