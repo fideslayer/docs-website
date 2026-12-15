@@ -1,15 +1,13 @@
 {
   "name": "pw",
   "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "scripts": {},
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
     "playwright": "^1.66.0"
-  }
+  },
+  "private": true
 }

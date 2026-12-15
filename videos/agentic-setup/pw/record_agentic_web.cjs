@@ -39,6 +39,7 @@ const INIT = `
   await sleep(6000);
   mark('flows');
   const href = await p.getByRole('link', { name: /add an environment/i }).first().getAttribute('href');
+  if (!href) throw new Error('no add-an-environment link: is the System created?');
   const flows = href.replace(/\/environments$/, '/flows');
   await p.goto('https://app.fideslayer.com' + flows, { waitUntil: 'networkidle' });
   await sleep(3500);

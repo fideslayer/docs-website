@@ -1,13 +1,13 @@
 // Signs in a throwaway account, approves the MCP sign-in URL, saves the browser state.
 // Usage: node auth_mcp.cjs <email> <state.json> [authorize-url]
 const { chromium } = require('playwright');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const [EMAIL, STATE, AUTH] = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const INBOX = process.env.INBOX;
-const lastMailId = () => 0;
-const readMail = () => { try { return JSON.parse(execSync(`python3 ${__dirname}/../setup/read_signin_mail_tm.py ${INBOX}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { return null; } };
+if (!INBOX || !fs.existsSync(INBOX)) throw new Error("set INBOX to the inbox.json file");
+const readMail = () => { try { return JSON.parse(execFileSync('python3', [`${__dirname}/../setup/read_signin_mail_tm.py`, INBOX], { stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { return null; } };
 (async () => {
   const browser = await chromium.launch({ headless: false });
   const ctx = fs.existsSync(STATE) ? await browser.newContext({ storageState: STATE, viewport: { width: 1440, height: 900 } }) : await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -15,11 +15,11 @@ const readMail = () => { try { return JSON.parse(execSync(`python3 ${__dirname}/
   await p.goto('https://app.fideslayer.com', { waitUntil: 'networkidle' });
   await sleep(2000);
   if (await p.getByLabel(/email/i).count()) {
-    const before = lastMailId();
+    const before = readMail()?.id;
     await p.getByLabel(/email/i).fill(EMAIL);
     await p.keyboard.press('Enter');
     let mail;
-    for (let i = 0; i < 25 && !mail; i++) { await sleep(3000); mail = readMail(before); }
+    for (let i = 0; i < 25 && !mail; i++) { await sleep(3000); { const m = readMail(); if (m && m.id !== before) mail = m; } }
     if (!mail || !mail.link) throw new Error('no sign-in mail');
     await p.goto(mail.link, { waitUntil: 'networkidle' });
     await sleep(4000);

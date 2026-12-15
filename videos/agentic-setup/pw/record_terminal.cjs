@@ -18,4 +18,4 @@ const [OUT, URL, DONE] = process.argv.slice(2);
   await ctx.close();
   fs.renameSync(await v.path(), `${OUT}/terminal.webm`);
   await browser.close();
-})();
+})().catch((e) => { console.error(e); process.exit(1); });
