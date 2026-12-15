@@ -42,7 +42,7 @@ Do these steps once for each repository.
    gh api repos/acme/shop --jq .id
    ```
 
-5. Link the repository to your FidesLayer System. Use your coding agent with the FidesLayer MCP server at `https://mcp.fideslayer.com/mcp`. Call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and a `body`. Use a token with the `fideslayer:write` scope.
+5. Link the repository to your FidesLayer System. Use your coding agent with the FidesLayer MCP server at `https://mcp.fideslayer.com/mcp`. Get `workspace_id` from the MCP tool `fideslayer_list_workspaces`. Get `system_id` from the MCP tool `list_systems`. Call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and a `body`. Use a token with the `fideslayer:write` scope.
 
    ```json
    { "repository_id": "123456", "repository": "acme/shop" }
@@ -56,7 +56,11 @@ Do these steps once for each repository.
 
 Leave the check optional during a pilot. Require it when you trust the gate.
 
-If your client cannot use MCP tools, use the API instead. Replace the placeholders with your values.
+If your client cannot use MCP tools, use the API instead. Set these values first:
+
+- `SYSTEM_ID`: the FidesLayer System id for the repository.
+- `FIDESLAYER_TOKEN`: an access token for `https://registry.fideslayer.com` with the `fideslayer:write` scope.
+- `REPO`: the repository in `owner/name` form. The example uses `acme/shop`.
 
 ```sh
 REPO=acme/shop
@@ -72,20 +76,20 @@ curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repos
 
 ## Set up the App (for agents)
 
-Give this prompt to your agent. Your agent runs the commands in the next block. Do not put the token in the prompt.
+Give this prompt to your agent. Do not put any token in the prompt.
 
 ```text
 Set up the FidesLayer PR gate for the repository acme/shop.
 
-Inputs. Read them from the environment. Do not print them and do not write them to files.
-- FIDESLAYER_TOKEN: access token for https://registry.fideslayer.com with scope fideslayer:write.
-- SYSTEM_ID: the FidesLayer System id for this repository.
+Use the FidesLayer MCP server at https://mcp.fideslayer.com/mcp with a token that has the fideslayer:write scope. Get the token from your MCP client. Do not print it and do not write it to files.
+- workspace_id: call the MCP tool fideslayer_list_workspaces and use the workspace for this repository.
+- system_id: call the MCP tool list_systems and use the System for this repository.
 
 Steps:
 1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
 2. Read the numeric repository id with `gh api repos/acme/shop --jq .id`.
 3. Call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and `body` set to `{"repository_id": "<id from step 2>", "repository": "acme/shop"}`.
-4. Call the MCP tool `get_system_github_repository`. Confirm that repository_id matches the id from step 2.
+4. Call the MCP tool `get_system_github_repository` with `system_id` and `workspace_id`. Confirm that repository_id matches the id from step 2.
 5. Do not change branch rules. The owner sets the required check.
 6. Report the link result to the owner.
 ```
