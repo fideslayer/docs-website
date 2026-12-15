@@ -11,7 +11,7 @@ const DUR = process.env.DUR ? JSON.parse(fs.readFileSync(process.env.DUR, 'utf8'
 const W = 1920, H = 1080, ZOOM = 1.5;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const lastMailId = () => Number(execSync(`himalaya --account personal envelope list --page-size 1 | grep -oE '^│ *[0-9]+' | grep -oE '[0-9]+'`, { shell: '/bin/bash' }).toString().trim());
-const readMail = (min) => { try { return JSON.parse(execSync(`python3 ../setup/read_signin_mail.py personal ${min}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { return null; } };
+const readMail = (min) => { try { return JSON.parse(execSync(`python3 ${__dirname}/../setup/read_signin_mail.py personal ${min}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { return null; } };
 
 const INIT = `
 (() => {
@@ -19,7 +19,7 @@ const INIT = `
   const scan = () => {
     document.querySelectorAll('input').forEach((i) => { if ((i.value || '').includes('@') || /mail/i.test(i.type + i.name + i.id + (i.autocomplete || ''))) blur(i); });
     const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
-    let n; while ((n = walker.nextNode())) { if (/@gmail\\.com/i.test(n.nodeValue) && n.parentElement) blur(n.parentElement); }
+    let n; while ((n = walker.nextNode())) { if (/\\S+@\\S+\\.\\S+/.test(n.nodeValue) && n.parentElement) blur(n.parentElement); }
   };
   setInterval(scan, 100);
   document.addEventListener('DOMContentLoaded', () => {

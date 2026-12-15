@@ -20,11 +20,12 @@ One video. Every product frame is a real recording. Browser steps use Playwright
 
     cd pw && npm i && npx playwright install chromium && cd ..
     (cd remotion && npm i)
+    # setup/tts_kokoro.py is a lighter fallback for the next line when the model is too slow.
     TTS_DTYPE=bfloat16 TTS_MODEL=<model folder> python setup/tts_local.py
     DUR=voice/durations.json node pw/record_web.cjs <you+alias@example.com> .run/rec
     vhs setup/terminal-connect-agent.tape
     python3 setup/prep_timeline.py .run/rec .run/terminal-connect-agent.mp4
-    (cd remotion && npx remotion render src/index.ts Setup ../out/setup-organization.mp4 --codec=h264 --crf=20)
+    setup/render_chunks.sh   # resumable; writes out/setup-organization-new.mp4
 
 Each recording creates a real workspace in the account you sign in with. Use a throwaway account.
 
