@@ -42,51 +42,25 @@ Do these steps once for each repository.
    gh api repos/acme/shop --jq .id
    ```
 
-5. Link the repository to your FidesLayer System. Replace the placeholders with your values. Use an access token for `https://registry.fideslayer.com` with the `fideslayer:write` scope.
+5. Link the repository to your FidesLayer System. Use your coding agent with the FidesLayer MCP server at `https://mcp.fideslayer.com/mcp`. Get `workspace_id` from the MCP tool `fideslayer_list_workspaces`. Get `system_id` from the MCP tool `list_systems`. Call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and a `body`. Use a token with the `fideslayer:write` scope.
 
-   ```sh
-   REPO=acme/shop
-   REPO_ID=$(gh api repos/$REPO --jq .id)
-   jq -cn --arg id "$REPO_ID" --arg name "$REPO" '{repository_id: $id, repository: $name}' \
-     | curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
-       -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
-       -H "Content-Type: application/json" \
-       --data @-
+   ```json
+   { "repository_id": "123456", "repository": "acme/shop" }
    ```
 
-6. Read the link to confirm it. The response shows the `repository_id` and `repository` that you set.
+   Use the numeric id from step 4 for `repository_id`.
 
-   ```sh
-   curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
-     -H "Authorization: Bearer $FIDESLAYER_TOKEN"
-   ```
+6. Read the link to confirm it. Call the MCP tool `get_system_github_repository` with `system_id` and `workspace_id`. The response shows the `repository_id` and `repository` that you set.
 
 7. Require the check. Click **Settings**, then **Rules**, then **Rulesets**. Open a branch ruleset. Turn on **Require status checks to pass**. Add `validation` and set its source to **Any source**.
 
 Leave the check optional during a pilot. Require it when you trust the gate.
 
-There is no web page or MCP tool for the link yet. Use the API commands above.
+If your client cannot use MCP tools, use the API instead. Set these values first:
 
-## Set up the App (for agents)
-
-Give this prompt to your agent. Your agent runs the commands in the next block. Do not put the token in the prompt.
-
-```text
-Set up the FidesLayer PR gate for the repository acme/shop.
-
-Inputs. Read them from the environment. Do not print them and do not write them to files.
-- FIDESLAYER_TOKEN: access token for https://registry.fideslayer.com with scope fideslayer:write.
-- SYSTEM_ID: the FidesLayer System id for this repository.
-
-Steps:
-1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
-2. Run the link command. It reads the numeric repository id with gh.
-3. Run the read command. Confirm that repository_id matches the id from step 2.
-4. Do not change branch rules. The owner sets the required check.
-5. Report the link result to the owner.
-```
-
-Commands for the agent:
+- `SYSTEM_ID`: the FidesLayer System id for the repository.
+- `FIDESLAYER_TOKEN`: an access token for `https://registry.fideslayer.com` with the `fideslayer:write` scope.
+- `REPO`: the repository in `owner/name` form. The example uses `acme/shop`.
 
 ```sh
 REPO=acme/shop
@@ -98,6 +72,26 @@ jq -cn --arg id "$REPO_ID" --arg name "$REPO" '{repository_id: $id, repository: 
     --data @-
 curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
   -H "Authorization: Bearer $FIDESLAYER_TOKEN"
+```
+
+## Set up the App (for agents)
+
+Give this prompt to your agent. Do not put any token in the prompt.
+
+```text
+Set up the FidesLayer PR gate for the repository acme/shop.
+
+Use the FidesLayer MCP server at https://mcp.fideslayer.com/mcp with a token that has the fideslayer:write scope. Get the token from your MCP client. Do not print it and do not write it to files.
+- workspace_id: call the MCP tool fideslayer_list_workspaces and use the workspace for this repository.
+- system_id: call the MCP tool list_systems and use the System for this repository.
+
+Steps:
+1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
+2. Read the numeric repository id with `gh api repos/acme/shop --jq .id`.
+3. Call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and `body` set to `{"repository_id": "<id from step 2>", "repository": "acme/shop"}`.
+4. Call the MCP tool `get_system_github_repository` with `system_id` and `workspace_id`. Confirm that repository_id matches the id from step 2.
+5. Do not change branch rules. The owner sets the required check.
+6. Report the link result to the owner.
 ```
 
 ## Validate each pull request (for agents)
@@ -164,7 +158,7 @@ FidesLayer uses the newest run of each Flow. When Flows disagree, the worst verd
 The approval scope sets what a new commit does to an approval. Choose one of two options.
 
 - **Each new commit needs its own approved run** (`head_commit`, default). An approval for an earlier commit does not carry over.
-- **One approved run covers the whole pull request** (`pull_request`). New commits keep the approval. A newer run that fails removes it.
+- **One approved run covers the whole pull request** (`pull_request`). New commits keep the approval. A newer run that fails removes it. A "not applicable" record carries over the same way: if an agent recorded that no Flow applies to an earlier commit of the pull request, a new commit stays green until a newer run fails or is pending.
 
 The App posts the `validation` check on every new commit. If no run exists, the check shows that FidesLayer waits for a run.
 

@@ -10,16 +10,16 @@ export default defineConfig({
     starlight({
       title: "FidesLayer Documentation",
       description: "Evidence-driven validation for production systems.",
+      // Only locales with translated content belong here. A locale declared
+      // without translations still builds a full page tree whose <html lang>
+      // contradicts its English body text, which fails WCAG 2.2 SC 3.1.1
+      // (Language of Page, Level A). Re-add `he` together with
+      // `src/content/docs/he/`.
       defaultLocale: "root",
       locales: {
         root: {
           label: "English",
           lang: "en",
-        },
-        he: {
-          label: "עברית",
-          lang: "he",
-          dir: "rtl",
         },
       },
       favicon: "/icons/fideslayer-favicon.svg",
@@ -44,6 +44,7 @@ export default defineConfig({
         Header: "./src/components/Header.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
         PageTitle: "./src/components/PageTitle.astro",
+        MobileMenuToggle: "./src/components/MobileMenuToggle.astro",
       },
       tableOfContents: false,
       expressiveCode: {
@@ -71,13 +72,35 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
+            { label: "Create a workspace", slug: "create-a-workspace" },
+            {
+              label: "Prepare a System for validation",
+              slug: "prepare-a-system-for-validation",
+            },
+            {
+              label: "Set up your organization",
+              slug: "set-up-your-organization",
+            },
+            {
+              label: "Start a new assistant conversation",
+              slug: "start-a-new-assistant-conversation",
+            },
             {
               label: "Use the Dynamic dashboard",
               slug: "use-the-dynamic-dashboard",
             },
             { label: "Create and edit a Flow", slug: "create-a-flow" },
+            {
+              label: "Create and manage Reports",
+              slug: "create-and-manage-reports",
+            },
+            { label: "Manage a System", slug: "manage-a-system" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
             { label: "Gate pull requests", slug: "gate-pull-requests" },
+            {
+              label: "Review assistant-proposed changes",
+              slug: "review-assistant-proposed-changes",
+            },
             {
               label: "Review a Run report and evidence",
               slug: "review-run-report-evidence",
@@ -127,6 +150,7 @@ export default defineConfig({
               label: "Connect the FidesLayer MCP",
               slug: "mcp-account-access",
             },
+            { label: "Manage token access", slug: "manage-token-access" },
             {
               label: "For developers",
               slug: "connect-your-agent-for-developers",
