@@ -1,0 +1,8 @@
+node_modules/
+.run/
+out/
+rec/
+voice/*.wav
+remotion/public/
+remotion/out/
+remotion/src/data.json
