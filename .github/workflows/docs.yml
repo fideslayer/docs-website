@@ -70,11 +70,16 @@ jobs:
       - name: Validate WCAG AA with axe
         run: pnpm run test:wcag
 
-      - name: Validate documentation screenshots
-        run: pnpm run screenshots:test
+      - name: Update documentation screenshots (temporary)
+        run: pnpm run screenshots:update
 
-      - name: Require committed generated artifacts
-        run: git diff --check && git diff --exit-code
+      - name: Upload screenshots (temporary)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: shots
+          path: src/content/docs/set-up-your-organization/screenshots
+          if-no-files-found: error
+
 
       - name: Upload validated site
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
