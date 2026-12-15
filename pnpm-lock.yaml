@@ -44,9 +44,6 @@ importers:
       eslint-config-agent:
         specifier: ^3.1.0
         version: 3.1.0(storybook@10.5.9(prettier@3.9.6)(react@19.2.8))(supports-color@7.2.0)(typescript@6.0.3)
-      husky:
-        specifier: ^9.1.7
-        version: 9.1.7
       parse5:
         specifier: ^8.0.1
         version: 8.0.1
@@ -5636,14 +5633,6 @@ packages:
       {
         integrity: sha512-dTxcvPXqPvXBQpq5dUr6mEMJX4oIEFv6bwom3FDwKRDsuIjjJGANqhBuoAn9c1RQJIdAKav33ED65E2ys+87QQ==,
       }
-
-  husky@9.1.7:
-    resolution:
-      {
-        integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==,
-      }
-    engines: { node: ">=18" }
-    hasBin: true
 
   i18next@26.3.6:
     resolution:
@@ -12526,8 +12515,6 @@ snapshots:
   html-whitespace-sensitive-tag-names@3.0.1: {}
 
   http-cache-semantics@4.2.0: {}
-
-  husky@9.1.7: {}
 
   i18next@26.3.6(typescript@6.0.3):
     optionalDependencies:
