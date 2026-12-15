@@ -1,0 +1,198 @@
+---
+title: Set up FidesLayer in your organization
+description: Create a workspace, a System, an Environment, a Flow and a first Run, then connect GitHub and your agent.
+audience: builder
+---
+
+Use this page to set up FidesLayer for your own organization. You sign in, create a workspace, and create a System. Then you add an Environment and a Flow, and you start a first Run. At the end, you connect GitHub and your agent.
+
+The steps match the product today. The [last section](#not-available-yet) lists what you cannot do yet.
+
+## Watch it
+
+<video
+  controls
+  preload="none"
+  width="100%"
+  poster="/videos/setup-organization/setup-organization.jpg"
+>
+  <source
+    src="/videos/setup-organization/setup-organization.mp4"
+    type="video/mp4"
+  />
+  <track
+    kind="captions"
+    srclang="en"
+    label="English"
+    default
+    src="/videos/setup-organization/setup-organization.vtt"
+  />
+  Your browser does not support video.
+</video>
+
+The video shows the real FidesLayer app and the real Claude Code command line. It blurs the email address. It has captions, and the [transcript](#transcript) is below.
+
+## Before you begin
+
+You need an email address that you can open now. You also need a GitHub repository that you own or administer.
+
+## Set up your organization
+
+### 1. Sign in
+
+1. Open `https://app.fideslayer.com`.
+2. Enter your email address.
+3. Open the link in the email that FidesLayer sends you. You can also use the code in the same email.
+
+FidesLayer does not use a password.
+
+### 2. Create a workspace
+
+A workspace holds the Systems of one organization.
+
+1. Click **Profile**, then **User settings**.
+2. Click **Create workspace**.
+3. Enter your organization name in **New workspace name**.
+4. Click **Create workspace**.
+5. On the workspace settings page, click the name of your new workspace under **Your workspaces**.
+
+### 3. Create a System
+
+A **System** is the product or site that you want to validate.
+
+1. Click **Create**, then **Create system**.
+2. Enter a **System display name**.
+3. Check that **Workspace** shows your new workspace.
+4. Click **Create system**.
+
+FidesLayer then asks what you want to do next. Click **View System**.
+
+### 4. Add an Environment
+
+An **Environment** holds the target address and the sign-in hints for one target.
+
+1. On the System page, click **Edit systems and environments**.
+2. Click **Add environment**.
+3. Enter an **Environment name**.
+4. Enter an **Initial prompt**. For example, give the address of your staging site and how to sign in.
+5. Click **Create system environment**.
+6. Click **Save system environments**.
+
+### 5. Create a Flow
+
+A **Flow** describes one journey that you want to validate. Read [Create and edit a Flow](./create-a-flow/) for more detail.
+
+1. Click **System Flows**.
+2. Click **New flow**.
+3. Write the journey and the result that you expect.
+4. Click **Create flow**.
+
+### 6. Start a Run
+
+A Run connects one Flow to one Environment. Read [Run a saved Flow](./run-a-saved-flow/) for more detail.
+
+1. On the **Flows** page, click **Start run** on your Flow.
+2. Watch the stages on the Run page: **Queued**, **Starting agent**, **Running checks**, **Collecting evidence** and **Report pending**.
+
+In the recording, the agent container did not report its status. The Report stayed at **Needs evidence**. See [Not available yet](#not-available-yet).
+
+### 7. Install the GitHub App
+
+FidesLayer posts a check named `validation` on your pull requests.
+
+1. Open the [FidesLayer App page](https://github.com/apps/fideslayer) and install the App on your repository.
+2. Link the repository to your System.
+3. Require the `validation` check in a branch ruleset.
+
+The System settings page has no control to link a repository. Follow [Gate pull requests](./gate-pull-requests/) for the link commands and the ruleset steps.
+
+### 8. Review token access
+
+1. Click **Profile**, then **User settings**.
+2. Click **Manage token access**.
+3. Review **Requested capabilities** and **Effective capabilities**.
+
+You can request read access. The page says that write access cannot be requested for the account in the recording. Your effective access can differ from your request.
+
+### 9. Connect your agent
+
+The FidesLayer MCP connects a compatible agent to your account. This example uses Claude Code.
+
+1. Add the server:
+
+   ```sh
+   claude mcp add --transport http fideslayer https://mcp.fideslayer.com/mcp
+   ```
+
+2. List your servers:
+
+   ```sh
+   claude mcp list
+   ```
+
+3. Read the status of the `fideslayer` server. Before you sign in, it shows `Needs authentication`.
+4. Sign in from your agent. Review the access that it asks for before you approve it.
+
+Read [Connect the FidesLayer MCP](./mcp-account-access/) for the sign-in and access boundary.
+
+## Not available yet
+
+- You cannot link a repository to a System in the app. Use the commands in [Gate pull requests](./gate-pull-requests/).
+- The video does not show a pull request with the `validation` check. The [Gate pull requests](./gate-pull-requests/) page shows one.
+- The Run in the recording did not finish. Running a Flow to a finished Report in your organization is not covered here.
+- The app shows token capabilities, but it has no control to create an access token.
+- The video stops before you sign in from your agent.
+
+## Transcript
+
+This transcript matches the narration in the video.
+
+**Set up FidesLayer in your organization**
+
+This video shows how to set up FidesLayer for your own organization. You will sign in, create a workspace, and create a System. Then you will add an Environment, a Flow, and your first Run. At the end, you will see how to connect GitHub and your agent.
+
+**Step 1: Sign in**
+
+Open the FidesLayer app and enter your email address. FidesLayer sends you a link and a code. There is no password. Open the link from your email. This video blurs the email address.
+
+**Step 2: Create a workspace**
+
+Open the profile menu and choose User settings. Select Create workspace. Enter your organization name, and select Create workspace again. Then select your new workspace.
+
+**Step 3: Create a System**
+
+A System is the product or site that you want to validate. Open the Create menu and choose Create system. Enter a name, and select Create system. FidesLayer then shows your next options.
+
+**Step 4: Add an Environment**
+
+An Environment holds the target address and the sign-in hints for one target. Open the System and select Edit systems and environments. Select Add environment. Enter a name and an initial prompt. Create the Environment, then save.
+
+**Step 5: Create a Flow**
+
+A Flow describes one journey that you want to validate. Open System Flows and select New flow. Describe the journey and the result that you expect. Then select Create flow.
+
+**Step 6: Start a Run**
+
+A Run connects one Flow to one Environment. Select Start run. FidesLayer creates the Run and shows each stage. In this recording, the agent container did not report its status. So the Report shows Needs evidence.
+
+**Step 7: Install the GitHub App**
+
+Open the public App page and install it on your repository. Then link the repository to your System. FidesLayer posts a check named validation on each pull request. The app has no link control yet. The Gate pull requests page shows the link commands.
+
+**Step 8: Review token access**
+
+Open User settings, then Manage token access. Read access can be requested. Write access cannot be requested for this account. Your effective access can differ from your request.
+
+**Step 9: Connect your agent**
+
+Add the FidesLayer MCP server to your agent. This example uses Claude Code. Run the add command, then list your servers. The server reports that it needs authentication. Sign in from your agent, and review the access it asks for.
+
+**What you have now**
+
+You now have a workspace, a System, an Environment, a Flow, and a first Run. Next, link your repository and require the validation check. Read the Gate pull requests page on the documentation site.
+
+## Next steps
+
+- [Gate pull requests](./gate-pull-requests/)
+- [Connect the FidesLayer MCP](./mcp-account-access/)
+- [Review a Run report and evidence](./review-run-report-evidence/)
