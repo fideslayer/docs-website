@@ -81,6 +81,10 @@ export default defineConfig({
               slug: "use-the-dynamic-dashboard",
             },
             { label: "Create and edit a Flow", slug: "create-a-flow" },
+            {
+              label: "Create and manage Reports",
+              slug: "create-and-manage-reports",
+            },
             { label: "Manage a System", slug: "manage-a-system" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
             { label: "Gate pull requests", slug: "gate-pull-requests" },
