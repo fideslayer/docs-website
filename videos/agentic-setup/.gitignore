@@ -6,3 +6,6 @@ voice/*.wav
 remotion/public/
 remotion/out/
 remotion/src/data.json
+inbox.json
+state.json
+*.state.json
