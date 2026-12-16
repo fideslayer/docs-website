@@ -12,14 +12,14 @@ The hybrid deployment is not available yet. This page describes the planned mode
 
 ## Who runs what
 
-| Component  | Who runs it | Notes                                                  |
-| ---------- | ----------- | ------------------------------------------------------ |
-| Registry   | You         | Stores your Systems, Flows, Runs and Reports.          |
-| PostgreSQL | You         | The registry database.                                 |
-| Web app    | FidesLayer  | Static files. Your browser loads them from FidesLayer. |
-| Sign-in    | FidesLayer  | Issues the tokens that your registry checks.           |
+| Component  | Who runs it | Notes                                                          |
+| ---------- | ----------- | -------------------------------------------------------------- |
+| Registry   | You         | Stores your Systems, Flows, Runs and Reports.                  |
+| PostgreSQL | You         | The registry database.                                         |
+| Web app    | FidesLayer  | Serves the web pages. Your browser loads them from FidesLayer. |
+| Sign-in    | FidesLayer  | Issues the tokens that your registry checks.                   |
 
-The FidesLayer web app does not store or proxy registry data. Your browser calls your registry directly.
+The browser calls your registry directly; no registry data passes through FidesLayer servers.
 
 ## How a workspace chooses its registry
 
@@ -41,7 +41,7 @@ sequenceDiagram
     participant S as FidesLayer sign-in
     participant R as Your registry
 
-    B->>W: Load the web app (static files)
+    B->>W: Load the web app pages
     B->>S: Sign in
     S-->>B: Sign-in session
     B->>S: Request a token for the workspace and registry URL
