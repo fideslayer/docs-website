@@ -164,7 +164,7 @@ export default defineConfig({
           items: [
             {
               label: "Self-hosted registry (hybrid deployment)",
-              slug: "self-hosted-registry",
+              slug: "deployment/self-hosted-registry",
             },
           ],
         },
