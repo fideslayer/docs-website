@@ -159,6 +159,15 @@ export default defineConfig({
             { label: "Connect with MCP", slug: "mcp" },
           ],
         },
+        {
+          label: "Deployment",
+          items: [
+            {
+              label: "Self-hosted registry (hybrid deployment)",
+              slug: "deployment/self-hosted-registry",
+            },
+          ],
+        },
       ],
       customCss: ["./src/styles/custom.css"],
     }),
