@@ -1,0 +1,78 @@
+---
+title: Self-hosted registry (hybrid deployment)
+description: Run the FidesLayer registry and its database in your own environment while FidesLayer hosts the web app and sign-in.
+audience: operator
+---
+
+In a hybrid deployment, you run the registry and its PostgreSQL database in your own environment. FidesLayer hosts the web app and sign-in. Your data stays in your registry.
+
+:::caution[Coming soon]
+The hybrid deployment is not available yet. This page describes the planned model. The steps below mark each part that is coming soon.
+:::
+
+## Who runs what
+
+| Component  | Who runs it | Notes                                                  |
+| ---------- | ----------- | ------------------------------------------------------ |
+| Registry   | You         | Stores your Systems, Flows, Runs and Reports.          |
+| PostgreSQL | You         | The registry database.                                 |
+| Web app    | FidesLayer  | Static files. Your browser loads them from FidesLayer. |
+| Sign-in    | FidesLayer  | Issues the tokens that your registry checks.           |
+
+The FidesLayer web app does not store or proxy registry data. Your browser calls your registry directly.
+
+## How a workspace chooses its registry
+
+Each workspace has a registry URL setting.
+
+- An empty setting uses the FidesLayer hosted registry.
+- A URL sets the workspace to your registry.
+
+Only workspace owners can change this setting. The URL must use `https`. Coming soon: the setting in the workspace.
+
+## How a request reaches your registry
+
+When you use a workspace, your browser sends a request to your registry. The request carries a short-lived token. The token works only for that workspace and that registry URL. A token from one workspace does not work in another.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant W as FidesLayer web app
+    participant S as FidesLayer sign-in
+    participant R as Your registry
+
+    B->>W: Load the web app (static files)
+    B->>S: Sign in
+    S-->>B: Sign-in session
+    B->>S: Request a token for the workspace and registry URL
+    S->>S: Read the workspace registry URL
+    S-->>B: Short-lived scoped token
+    B->>R: API request with the scoped token
+    R->>S: Check the caller's role in the workspace
+    S-->>R: Role result
+    R-->>B: API response
+```
+
+Your registry checks the token and the caller's role. Coming soon: the scoped token.
+
+## Set up your registry
+
+Complete these steps in your environment. The steps use the registry image and a PostgreSQL database.
+
+1. Run the registry and PostgreSQL with the Compose file. Coming soon: the registry-only Compose file.
+2. Set `API_CORS_ALLOWED_ORIGINS` on the registry to the origin of the FidesLayer web app. Coming soon: the published origin value.
+3. Allow outbound HTTPS from the registry to the FidesLayer sign-in service. The registry uses this connection to check roles.
+4. Set the registry URL for your workspace. Coming soon: the workspace setting. See [Create a workspace](/create-a-workspace/).
+
+TODO: add the registry image tag and the image pull instructions when the first versioned release is published.
+
+## Limits
+
+- MCP is not available for self-hosted registries yet.
+- A command-line interface is coming soon.
+- The registry must accept calls from the FidesLayer web app origin. Your browser must reach your registry over `https`.
+
+## Related
+
+- [Connect your agent](/connect-your-agent/)
+- [API reference](/api-reference/)
