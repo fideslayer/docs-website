@@ -6,6 +6,8 @@ permissions:
   contents: read
 jobs:
   changeset-check:
+    # Dependabot PRs add no changeset file, so they skip this check.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       # The repo allows only SHA-pinned actions/* steps, so the changed files come from git.
