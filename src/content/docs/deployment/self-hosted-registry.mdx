@@ -55,6 +55,17 @@ sequenceDiagram
 
 Your registry checks the token and the caller's role. Coming soon: the scoped token.
 
+## Install
+
+Coming soon: the install template. The steps below describe the planned flow.
+
+1. Use the FidesLayer registry deployment template to create your own repository. Coming soon: the template release.
+2. Set up OpenID Connect trust between GitHub Actions and your cloud account. The workflow then deploys without stored cloud keys.
+3. Edit the one file in your repository. Set your cloud, region and registry version.
+4. Merge the change to deploy.
+
+Updates arrive as pull requests in your repository. Review each update and merge it to apply it. Nothing updates without your approval.
+
 ## Set up your registry
 
 Complete these steps in your environment. The steps use the registry image and a PostgreSQL database.
