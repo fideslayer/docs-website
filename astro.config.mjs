@@ -5,6 +5,9 @@ import starlight from "@astrojs/starlight";
 
 export default defineConfig({
   site: "https://docs.fideslayer.com",
+  // Starlight 0.43 defaults to attribute scoping; keep the previous strategy so
+  // the existing component styles keep their specificity.
+  scopedStyleStrategy: "where",
   integrations: [
     mermaid({ enableLog: false }),
     starlight({
@@ -44,7 +47,6 @@ export default defineConfig({
         Header: "./src/components/Header.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
         PageTitle: "./src/components/PageTitle.astro",
-        MobileMenuToggle: "./src/components/MobileMenuToggle.astro",
       },
       tableOfContents: false,
       expressiveCode: {
