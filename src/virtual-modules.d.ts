@@ -11,7 +11,5 @@ declare module "virtual:starlight/project-context" {
 }
 
 declare module "virtual:starlight/pagefind-config" {
-  export const pagefindUserConfig:
-    | Record<string, unknown>
-    | undefined;
+  export const pagefindUserConfig: Record<string, unknown> | undefined;
 }
