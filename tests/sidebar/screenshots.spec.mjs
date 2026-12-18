@@ -11,7 +11,7 @@ test("sidebar navigation matches its visual baseline", async ({
 }) => {
   await page.goto(path, { waitUntil: "networkidle" });
   if (isMobile) {
-    await page.locator('button[aria-label="Menu"]').click();
+    await page.getByRole("button", { name: "Menu" }).click();
   }
   const sidebar = page.locator(sidebarSelector);
   await expect(sidebar).toBeVisible();
