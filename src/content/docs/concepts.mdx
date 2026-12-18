@@ -24,7 +24,7 @@ This target model defines the terms you use to describe validation behavior. Eac
 - [Run suite](./concepts/run-suite/) coordinates related Runs at runtime.
 - [Evidence Bundle](./concepts/evidence-bundle/) belongs to a Run; each Report links to the specific evidence items in it that support that Report.
 
-Runs and Run suites are runtime components. A Run executes a Flow that the System defines. They are not System-definition components.
+Runs and Run suites are runtime components. A Run executes a Flow that the System defines. Neither is a System-definition component.
 
 ## Core relationships
 
@@ -58,7 +58,7 @@ A System is a definition-scope boundary that contains several Flows and their as
 ```mermaid
 flowchart TD
   accTitle: A System scope contains Flow and Test groups, with Flow executions outside the boundary
-  accDescr: The System boundary contains Flow A, Flow B, and Flow C and their associated Tests. Flow A connects to two Tests, Flow B connects to one Test, and Flow C connects to three Tests. Outside the System boundary, a Run suite coordinates Run 1, an execution of Flow A, and Run 2, an execution of Flow B. A Run does not contain or own a Flow.
+  accDescr: The System boundary contains Flow A, Flow B, and Flow C, each connected to its Tests. Flow A has two Tests, Flow B has one, and Flow C has three. Outside the boundary, a Run suite coordinates Run 1, an execution of Flow A, and Run 2, an execution of Flow B. A Run does not own a Flow.
   subgraph system[System]
     flowA[Flow A]
     flowB[Flow B]
@@ -75,6 +75,8 @@ flowchart TD
   flowA -- is executed as --> run1
   flowB -- is executed as --> run2
 ```
+
+## Related pages
 
 Read [Compose Flows](./flow-composition/) to learn how a Flow can call another Flow. Read [Review a Run report and evidence](./review-run-report-evidence/) to review runtime output.
 
