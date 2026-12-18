@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { builtRoutes } from "./built-routes.mjs";
 import { pages } from "../pages.mjs";
+import { builtRoutes } from "./built-routes.mjs";
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
