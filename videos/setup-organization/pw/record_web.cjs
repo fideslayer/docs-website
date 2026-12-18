@@ -21,7 +21,10 @@ const INIT = `
     const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
     let n; while ((n = walker.nextNode())) { if (/\\S+@\\S+\\.\\S+/.test(n.nodeValue) && n.parentElement) blur(n.parentElement); }
   };
-  setInterval(scan, 100);
+  // Blur before paint: a MutationObserver callback runs before the next frame, so an email never shows unblurred.
+  new MutationObserver(scan).observe(document, { subtree: true, childList: true, characterData: true });
+  document.addEventListener('input', scan, true);
+  scan();
   document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.style.zoom = '${ZOOM}';
     const c = document.createElement('div');
@@ -166,7 +169,6 @@ const INIT = `
   await click(p.getByRole('button', { name: 'Start run' }).or(p.getByRole('link', { name: 'Start run' })).first(), 'start run');
   await sleep(9000);
   await shot('s6-a');
-  console.log('run page:', (await p.innerText('body')).replace(/\n+/g, ' | ').slice(0, 700));
   await end('run');
 
   // Token access
