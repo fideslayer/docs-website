@@ -1,5 +1,5 @@
 # Static FidesLayer documentation site image.
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /src
 ENV CI=true
 
