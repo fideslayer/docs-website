@@ -52,3 +52,16 @@ const shouldRenderSearch = config.pagefind;
     }
   }
 </style>
+
+<script>
+  // Starlight names the search button "Search" but also shows the "Ctrl K"
+  // hint. Make the accessible name contain the whole visible text.
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "site-search button[data-open-modal]",
+  )) {
+    const visibleText = button.textContent?.replace(/\s+/gu, " ").trim();
+    if (visibleText) {
+      button.setAttribute("aria-label", visibleText);
+    }
+  }
+</script>

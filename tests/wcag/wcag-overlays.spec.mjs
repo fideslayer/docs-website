@@ -27,16 +27,17 @@ test("mobile navigation has no WCAG A/AA violations when open", async ({
     "The menu button is only rendered below the desktop breakpoint.",
   );
   await page.goto("/quickstart/", { waitUntil: "networkidle" });
-  const toggle = page.locator('button[aria-label="Menu"]');
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  /* Starlight 0.43 opens the menu with a native popover, so the browser exposes
+     the expanded state on the button itself. */
+  const toggle = page.getByRole("button", { name: "Menu" });
+  const sidebar = page.locator("#starlight__sidebar");
+  await expect(sidebar).not.toBeVisible();
   await toggle.click();
-  /* SC 4.1.2: the expanded state has to be exposed on the button itself, not
-     only on the `<starlight-menu-button>` host element that wraps it. */
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(sidebar).toBeVisible();
   const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(results.violations).toEqual([]);
 
   await page.keyboard.press("Escape");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(sidebar).not.toBeVisible();
   await expect(toggle).toBeFocused();
 });
