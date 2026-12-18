@@ -6,6 +6,14 @@ audience: builder
 
 To set up FidesLayer for your whole organization, watch the [setup video and follow the steps](./set-up-your-organization/).
 
+## Require the validation check on your pull requests
+
+Require the `validation` check before a pull request merges.
+
+1. Set up the gate for your repository. Follow [Gate pull requests](./gate-pull-requests/).
+2. Open your repository **Settings**, then **Rules**, then **Rulesets**. Open a branch ruleset.
+3. Turn on **Require status checks to pass**. Add `validation`, and set its source to **Any source**.
+
 ## The basic flow
 
 If you already know what you want to validate, set it up directly:
