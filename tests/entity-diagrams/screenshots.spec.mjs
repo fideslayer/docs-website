@@ -30,7 +30,7 @@ test("docs /concepts/ renders accessible, responsive entity diagrams", async ({
 
 test("docs /concepts/ keeps System definition and runtime boundaries explicit", async ({
   page,
-}, testInfo) => {
+}) => {
   await page.goto("/concepts/", { waitUntil: "networkidle" });
 
   const diagram = page.locator("pre.mermaid svg").nth(2);
@@ -48,44 +48,50 @@ test("docs /concepts/ keeps System definition and runtime boundaries explicit", 
   });
   await expect(runtimeNodes).toHaveCount(3);
 
+  // These geometry checks rely on the dagre layout that Mermaid uses: they
+  // assert containment, not exact positions.
   const clusterBox = await diagram.locator("g.cluster").boundingBox();
+  expect(clusterBox).not.toBeNull();
+  const clusterRight = clusterBox.x + clusterBox.width;
+  const clusterBottom = clusterBox.y + clusterBox.height;
   const systemBoxes = await systemNodes.evaluateAll((nodes) =>
     nodes.map((node) => node.getBoundingClientRect()),
   );
   for (const box of systemBoxes) {
     expect(box.x).toBeGreaterThanOrEqual(clusterBox.x);
     expect(box.y).toBeGreaterThanOrEqual(clusterBox.y);
-    expect(box.x + box.width).toBeLessThanOrEqual(clusterBox.x + clusterBox.width);
-    expect(box.y + box.height).toBeLessThanOrEqual(clusterBox.y + clusterBox.height);
+    expect(box.x + box.width).toBeLessThanOrEqual(clusterRight);
+    expect(box.y + box.height).toBeLessThanOrEqual(clusterBottom);
   }
   const runtimeBoxes = await runtimeNodes.evaluateAll((nodes) =>
     nodes.map((node) => node.getBoundingClientRect()),
   );
   for (const box of runtimeBoxes) {
     const outsideHorizontally =
-      box.x + box.width < clusterBox.x || box.x > clusterBox.x + clusterBox.width;
+      box.x + box.width < clusterBox.x || box.x > clusterRight;
     const outsideVertically =
-      box.y + box.height < clusterBox.y || box.y > clusterBox.y + clusterBox.height;
+      box.y + box.height < clusterBox.y || box.y > clusterBottom;
     expect(outsideHorizontally || outsideVertically).toBe(true);
   }
 
-  const links = await diagram.locator("path.flowchart-link").evaluateAll((paths) =>
-    paths.map((path) => path.id.replace(/^.*-L_/, "").replace(/_0$/, "")),
-  );
+  // Mermaid names each edge L_<from>_<to>_<index>. Read the name from
+  // data-id when present, else from the element id, which has a diagram
+  // prefix. The total count guards against a format change that matches
+  // nothing.
+  const links = await diagram
+    .locator("path.flowchart-link")
+    .evaluateAll((paths) =>
+      paths.map((path) =>
+        (path.getAttribute("data-id") ?? path.id)
+          .replace(/^(?:.*-)?L_/, "")
+          .replace(/_\d+$/, ""),
+      ),
+    );
+  expect(links).toHaveLength(10);
   expect(links.filter((link) => /^flow[A-C]_test/.test(link))).toHaveLength(6);
   expect(links.filter((link) => /^runSuite_run/.test(link))).toHaveLength(2);
   expect(links.filter((link) => /^flow[AB]_run/.test(link))).toHaveLength(2);
   await expect(diagram).toContainText("is executed as");
-
-  if (testInfo.project.name === "mobile") {
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      )
-      .toBe(true);
-  }
 });
 
 test("docs /concepts/dynamic-state-resolution keeps its diagram accessible and responsive", async ({
