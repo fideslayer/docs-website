@@ -9,12 +9,13 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "lint": "astro check && eslint . && pnpm run test:theme",
+    "lint": "astro check && eslint . && pnpm run test:theme && pnpm run test:search-button",
     "spellcheck": "cspell lint --no-progress --config cspell.json --gitignore-root . README.md \"src/content/docs/**/*.{md,mdx}\"",
     "format:check": "prettier --check .",
     "test:public-content-policy": "node --test scripts/public-content-policy.test.mjs",
     "test:docs-index": "node --test scripts/build-docs-index.test.mjs",
     "test:theme": "node --test tests/theme-consumer.test.mjs",
+    "test:search-button": "node --test tests/search-button-a11y.test.mjs",
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "build": "pnpm run generate:docs-index && astro build",
     "screenshots:prepare": "node tests/generate-screenshot-specs.mjs",
@@ -25,22 +26,23 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.3",
-    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
     "@fontsource/dm-mono": "^5.3.1",
     "astro": "^7.5.1",
-    "astro-mermaid": "2.1.0",
+    "astro-mermaid": "2.2.2",
     "mermaid": "11.17.2"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@axe-core/playwright": "^4.13.0",
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@changesets/cli": "^3.2.0",
-    "@playwright/test": "^1.62.1",
+    "@pagefind/default-ui": "1.5.2",
+    "@playwright/test": "^1.66.0",
     "cspell": "^10.7.0",
     "eslint": "^10.17.0",
     "eslint-config-agent": "^3.1.0",
-    "parse5": "^8.0.1",
-    "prettier": "^3.9.6",
+    "parse5": "^8.1.1",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3"
   }
 }

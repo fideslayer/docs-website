@@ -5,8 +5,8 @@
 set -eu
 
 # Keep this version equal to @playwright/test in pnpm-lock.yaml. The check below enforces it.
-playwright_version=1.62.1
-image="mcr.microsoft.com/playwright:v${playwright_version}-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e"
+playwright_version=1.66.0
+image="mcr.microsoft.com/playwright:v${playwright_version}-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe"
 
 cd "$(dirname "$0")/.."
 
