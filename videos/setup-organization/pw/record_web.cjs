@@ -23,8 +23,12 @@ const INIT = `
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n; while ((n = walker.nextNode())) { if (/\\S+@\\S+\\.\\S+/.test(n.nodeValue) && n.parentElement) blur(n.parentElement); }
   };
-  // Blur before paint: a MutationObserver callback runs before the next frame, so an email never shows unblurred.
-  new MutationObserver(scan).observe(document, { subtree: true, childList: true, characterData: true });
+  // Blur before paint: the observer callback schedules the scan on the next frame, so an email
+  // never shows unblurred. All mutation batches of one frame share a single scan, so a busy page
+  // does not run a full-document scan per batch and drop frames.
+  let queued = false;
+  const scheduleScan = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; scan(); }); };
+  new MutationObserver(scheduleScan).observe(document, { subtree: true, childList: true, characterData: true });
   document.addEventListener('input', scan, true);
   // Backstop: input.value set by script or autofill fires no DOM mutation and no input event, so a
   // slow periodic scan still blurs those. Typed and added emails are blurred before paint below.
