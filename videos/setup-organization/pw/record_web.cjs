@@ -17,11 +17,23 @@ const INIT = `
 (() => {
   const blur = (el) => { el.style.setProperty('filter', 'blur(7px)', 'important'); };
   const scan = () => {
+    const root = document.body || document.documentElement;
+    if (!root) return; // init script runs before the DOM exists; without this guard createTreeWalker(null) throws
     document.querySelectorAll('input').forEach((i) => { if ((i.value || '').includes('@') || /mail/i.test(i.type + i.name + i.id + (i.autocomplete || ''))) blur(i); });
-    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n; while ((n = walker.nextNode())) { if (/\\S+@\\S+\\.\\S+/.test(n.nodeValue) && n.parentElement) blur(n.parentElement); }
   };
-  setInterval(scan, 100);
+  // Blur before paint: the observer callback schedules the scan on the next frame, so an email
+  // never shows unblurred. All mutation batches of one frame share a single scan, so a busy page
+  // does not run a full-document scan per batch and drop frames.
+  let queued = false;
+  const scheduleScan = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; scan(); }); };
+  new MutationObserver(scheduleScan).observe(document, { subtree: true, childList: true, characterData: true });
+  document.addEventListener('input', scan, true);
+  // Backstop: input.value set by script or autofill fires no DOM mutation and no input event, so a
+  // slow periodic scan still blurs those. Typed and added emails are blurred before paint below.
+  setInterval(scan, 250);
+  scan();
   document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.style.zoom = '${ZOOM}';
     const c = document.createElement('div');
@@ -166,7 +178,6 @@ const INIT = `
   await click(p.getByRole('button', { name: 'Start run' }).or(p.getByRole('link', { name: 'Start run' })).first(), 'start run');
   await sleep(9000);
   await shot('s6-a');
-  console.log('run page:', (await p.innerText('body')).replace(/\n+/g, ' | ').slice(0, 700));
   await end('run');
 
   // Token access
