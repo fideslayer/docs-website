@@ -58,7 +58,7 @@ A System is a definition-scope boundary that contains several Flows and their as
 ```mermaid
 flowchart TD
   accTitle: A System scope contains Flow and Test groups, with Flow executions outside the boundary
-  accDescr: The System boundary contains Flow A, Flow B, and Flow C, each connected to its Tests. Flow A has two Tests, Flow B has one, and Flow C has three. Outside the boundary, a Run suite coordinates Run 1, an execution of Flow A, and Run 2, an execution of Flow B. A Run does not own a Flow.
+  accDescr: The System boundary holds Flow A, Flow B, and Flow C with their Tests: two, one, and three. Outside it, a Run suite coordinates Run 1, an execution of Flow A, and Run 2, an execution of Flow B. A Run does not contain or own a Flow.
   subgraph system[System]
     flowA[Flow A]
     flowB[Flow B]
