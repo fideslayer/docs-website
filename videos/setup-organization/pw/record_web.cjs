@@ -17,8 +17,10 @@ const INIT = `
 (() => {
   const blur = (el) => { el.style.setProperty('filter', 'blur(7px)', 'important'); };
   const scan = () => {
+    const root = document.body || document.documentElement;
+    if (!root) return; // init script runs before the DOM exists; without this guard the first scan() throws
     document.querySelectorAll('input').forEach((i) => { if ((i.value || '').includes('@') || /mail/i.test(i.type + i.name + i.id + (i.autocomplete || ''))) blur(i); });
-    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n; while ((n = walker.nextNode())) { if (/\\S+@\\S+\\.\\S+/.test(n.nodeValue) && n.parentElement) blur(n.parentElement); }
   };
   // Blur before paint: a MutationObserver callback runs before the next frame, so an email never shows unblurred.
