@@ -26,6 +26,9 @@ const INIT = `
   // Blur before paint: a MutationObserver callback runs before the next frame, so an email never shows unblurred.
   new MutationObserver(scan).observe(document, { subtree: true, childList: true, characterData: true });
   document.addEventListener('input', scan, true);
+  // Backstop: input.value set by script or autofill fires no DOM mutation and no input event, so a
+  // slow periodic scan still blurs those. Typed and added emails are blurred before paint below.
+  setInterval(scan, 250);
   scan();
   document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.style.zoom = '${ZOOM}';
