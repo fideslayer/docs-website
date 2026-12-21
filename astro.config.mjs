@@ -113,7 +113,6 @@ export default defineConfig({
         {
           label: "Concepts",
           items: [
-            { label: "Product concepts", slug: "concepts" },
             {
               label: "Core entities",
               items: [
