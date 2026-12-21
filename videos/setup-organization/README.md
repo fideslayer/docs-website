@@ -13,7 +13,7 @@ One video. Every product frame is a real recording. Browser steps use Playwright
 ## Requirements
 
 - macOS or Linux with `node`, `python3`, `ffmpeg`, `vhs` and the `claude` command line.
-- A mailbox that you control, with plus-address aliases. `setup/read_signin_mail.py` reads the sign-in email through `himalaya`. The recorder blurs the address in the page.
+- A mailbox that you control, with plus-address aliases. `setup/read_signin_mail.py` reads the sign-in email through `himalaya`. The mailbox account must be named `personal`, or set `HIMALAYA_ACCOUNT` to its name. The recorder blurs the address in the page.
 - A Python 3.12 environment with `qwen-tts`, and the Qwen3-TTS CustomVoice model folder in `TTS_MODEL`.
 
 ## Run
