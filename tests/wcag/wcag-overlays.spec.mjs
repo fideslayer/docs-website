@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { builtRoutes } from "./built-routes.mjs";
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -26,7 +27,14 @@ test("mobile navigation has no WCAG A/AA violations when open", async ({
     testInfo.project.name !== "wcag-mobile",
     "The menu button is only rendered below the desktop breakpoint.",
   );
-  await page.goto("/getting-started/quickstart/", { waitUntil: "networkidle" });
+  /* Pick a built page at run time: hardcoding a route would tie this test to a
+     page that only exists once other doc reorganizations merge. The site home
+     is a custom landing page; every other built route renders the Starlight
+     docs layout with the mobile menu button. */
+  const [route] = builtRoutes()
+    .filter((route) => route !== "/")
+    .toSorted();
+  await page.goto(route, { waitUntil: "networkidle" });
   const toggle = page.locator("button.sl-menu-button");
   const menu = page.locator("#starlight__sidebar");
   await expect(menu).toBeHidden();
