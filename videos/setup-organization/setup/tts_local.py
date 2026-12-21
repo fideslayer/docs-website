@@ -22,7 +22,7 @@ def taper(wav, sr, ms=12):
 def main():
     VOICE.mkdir(exist_ok=True)
     scenes = json.loads((ROOT / "narration.json").read_text())["scenes"]
-    model = Qwen3TTSModel.from_pretrained(os.environ["TTS_MODEL"], device_map="mps" if torch.backends.mps.is_available() else "cpu",
+    model = Qwen3TTSModel.from_pretrained(os.environ["TTS_MODEL"], device_map="mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu",
                                           dtype=getattr(torch, os.environ.get("TTS_DTYPE", "float32")), attn_implementation="sdpa")
     durations = {}
     for s in scenes:
