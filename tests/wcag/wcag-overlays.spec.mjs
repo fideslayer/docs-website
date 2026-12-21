@@ -26,7 +26,7 @@ test("mobile navigation has no WCAG A/AA violations when open", async ({
     testInfo.project.name !== "wcag-mobile",
     "The menu button is only rendered below the desktop breakpoint.",
   );
-  await page.goto("/quickstart/", { waitUntil: "networkidle" });
+  await page.goto("/getting-started/quickstart/", { waitUntil: "networkidle" });
   const toggle = page.locator("button.sl-menu-button");
   const menu = page.locator("#starlight__sidebar");
   await expect(menu).toBeHidden();
