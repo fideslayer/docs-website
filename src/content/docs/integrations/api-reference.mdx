@@ -1,0 +1,45 @@
+---
+title: API reference
+description: Programmatic access to FidesLayer validation resources.
+audience: integrator
+---
+
+## Run Suite resources
+
+Use the versioned Product API to integrate with Systems, Flows, Runs, Reports, and Evidence Bundles.
+
+Use a Run Suite to group selected Flows under one Environment and change context.
+The Product API provides the Run Suite collection and manual start endpoint:
+
+```text
+GET  /api/v1/run-suites
+POST /api/v1/run-suites
+POST /api/v1/run-suites/start
+```
+
+Create a pending Run Suite when you want to prepare a group of Flows for
+review. Use the start endpoint to start the selected Flows as one Run Suite.
+The start response includes the Run Suite and the created Runs.
+
+`/api/v1/validations` is retired. Update integrations to use the Run Suite
+endpoints.
+
+Editing a Flow updates its current definition. It does not create a version automatically. Create an explicit immutable version of a Flow or Report when you need a fixed reference for a reproducible workflow or Run. Existing versions remain available as historical records. Run inputs are snapshotted at execution time.
+
+## Compose Flows
+
+A Flow instruction can be standalone or composite. Use `/<flow-name>` to call the Flow named `flow-name`. For example, `/login-email-otp` calls that login Flow before the following instruction. References run in textual order.
+
+`/<flow-name>` is a Flow reference, not a URL. Supply target-specific access details through the selected Environment.
+
+## Choose an integration
+
+Choose the interface that matches your use case:
+
+- Use the Product API when you are building an application integration.
+- Use `https://mcp.fideslayer.com/mcp` when you want a compatible personal agent to work with your FidesLayer account.
+- Use `https://docs.fideslayer.com/mcp` when you only need public documentation search.
+
+The Documentation MCP is read-only and cannot change your FidesLayer data.
+
+> Authentication requirements, request schemas, and available operations are published with each public API contract.
