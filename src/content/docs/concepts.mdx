@@ -10,25 +10,25 @@ This target model defines the terms you use to describe validation behavior. Eac
 
 ## Core entities
 
-- [System](./concepts/system/) is the product boundary for a set of Flows.
-- [Flow](./concepts/flow/) is an ordered composition of Actions for a validation journey.
-- [State](./concepts/state/) is the system's condition at a particular point in time. State is not necessarily a page or a UI component.
-- [Action](./concepts/action/) is an abstract entity that performs an operation that changes that State.
-- [Test](./concepts/test/) is a concrete entity, not abstract: an LLM-as-a-judge evaluation that observes State and checks it against acceptance criteria, then generates a Report from the Report template. A Test does not change the State it observes. Recording the result and its Evidence is not a change to that State.
-- [Report](./concepts/report/) is an instance of a user-managed Report template for a specific Test in a specific Run.
-- [Dynamic State Resolution](./concepts/dynamic-state-resolution/) is an abstract capability that lets an agent determine, construct, and execute a suitable Flow to reach a required State before performing Actions and Tests.
+- [System](/concepts/system/) is the product boundary for a set of Flows.
+- [Flow](/concepts/flow/) is an ordered composition of Actions for a validation journey.
+- [State](/concepts/state/) is the system's condition at a particular point in time. State is not necessarily a page or a UI component.
+- [Action](/concepts/action/) is an abstract entity that performs an operation that changes that State.
+- [Test](/concepts/test/) is a concrete entity, not abstract: an LLM-as-a-judge evaluation that observes State and checks it against acceptance criteria, then generates a Report from the Report template. A Test does not change the State it observes. Recording the result and its Evidence is not a change to that State.
+- [Report](/concepts/report/) is an instance of a user-managed Report template for a specific Test in a specific Run.
+- [Dynamic State Resolution](/concepts/dynamic-state-resolution/) is an abstract capability that lets an agent determine, construct, and execute a suitable Flow to reach a required State before performing Actions and Tests.
 
 ## Runtime components
 
-- [Run](./concepts/run/) is an execution instance of a Flow. It does not own or contain the Flow.
-- [Run suite](./concepts/run-suite/) coordinates related Runs at runtime.
-- [Evidence Bundle](./concepts/evidence-bundle/) belongs to a Run; each Report links to the specific evidence items in it that support that Report.
+- [Run](/concepts/run/) is an execution instance of a Flow. It does not own or contain the Flow.
+- [Run suite](/concepts/run-suite/) coordinates related Runs at runtime.
+- [Evidence Bundle](/concepts/evidence-bundle/) belongs to a Run; each Report links to the specific evidence items in it that support that Report.
 
 Runs and Run suites are runtime components. A Run executes a Flow that the System defines. Neither is a System-definition component.
 
 ## Core relationships
 
-[States](./concepts/state/), [Actions](./concepts/action/), [Tests](./concepts/test/), and [Reports](./concepts/report/) have separate responsibilities:
+[States](/concepts/state/), [Actions](/concepts/action/), [Tests](/concepts/test/), and [Reports](/concepts/report/) have separate responsibilities:
 
 ```mermaid
 flowchart LR
@@ -78,7 +78,7 @@ flowchart TD
 
 ## Related pages
 
-Read [Compose Flows](./flow-composition/) to learn how a Flow can call another Flow. Read [Review a Run report and evidence](./review-run-report-evidence/) to review runtime output.
+Read [Compose Flows](/flow-composition/) to learn how a Flow can call another Flow. Read [Review a Run report and evidence](/review-run-report-evidence/) to review runtime output.
 
 ## Workflow
 
