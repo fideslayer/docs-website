@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "lint": "astro check && eslint . && pnpm run test:theme && pnpm run test:search-button && pnpm run test:links",
+    "lint": "astro check && eslint . && pnpm run test:theme && pnpm run test:search-button && pnpm run test:links && pnpm run test:hardcoded-routes",
     "spellcheck": "cspell lint --no-progress --config cspell.json --gitignore-root . README.md \"src/content/docs/**/*.{md,mdx}\"",
     "format:check": "prettier --check .",
     "test:public-content-policy": "node --test scripts/public-content-policy.test.mjs",
@@ -17,6 +17,7 @@
     "test:theme": "node --test tests/theme-consumer.test.mjs",
     "test:search-button": "node --test tests/search-button-a11y.test.mjs",
     "test:links": "node --test tests/internal-links.test.mjs",
+    "test:hardcoded-routes": "node --test scripts/check-hardcoded-routes.test.mjs",
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "build": "pnpm run generate:docs-index && astro build",
     "screenshots:prepare": "node tests/generate-screenshot-specs.mjs",
