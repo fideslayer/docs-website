@@ -7,11 +7,12 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const [EMAIL, OUT] = process.argv.slice(2);
 const B = 'https://app.fideslayer.com';
+const ACCOUNT = process.env.HIMALAYA_ACCOUNT || 'personal'; // himalaya mailbox that receives the sign-in mail
 const DUR = process.env.DUR ? JSON.parse(fs.readFileSync(process.env.DUR, 'utf8')) : {};
 const W = 1920, H = 1080, ZOOM = 1.5;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const lastMailId = () => Number(execSync(`himalaya --account personal envelope list --page-size 1 | grep -oE '^│ *[0-9]+' | grep -oE '[0-9]+'`, { shell: '/bin/bash' }).toString().trim());
-const readMail = (min) => { try { return JSON.parse(execSync(`python3 ${__dirname}/../setup/read_signin_mail.py personal ${min}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { return null; } };
+const lastMailId = () => Number(execSync(`himalaya --account ${ACCOUNT} envelope list --page-size 1 | grep -oE '^│ *[0-9]+' | grep -oE '[0-9]+'`, { shell: '/bin/bash' }).toString().trim());
+const readMail = (min) => { try { return JSON.parse(execSync(`python3 ${__dirname}/../setup/read_signin_mail.py ${ACCOUNT} ${min}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { return null; } };
 
 const INIT = `
 (() => {
