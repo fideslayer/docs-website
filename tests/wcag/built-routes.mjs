@@ -30,6 +30,11 @@ export function builtRoutes(directory = "dist", prefix = "/") {
 // built output at run time so no spec pins a path a docs move can retire.
 // Throws descriptive errors instead of surfacing a raw ENOENT (missing
 // dist/) or handing back undefined (a build with no pages to audit).
+//
+// Selection is shallowest-first (fewest path segments), alphabetical among
+// equals. The docs split only ever nests pages deeper, so an added subpage
+// cannot change the pick and invalidate the visual baseline the way an
+// alphabetical-first choice would when a new page sorts earlier.
 export function pickAuditRoute(directory = "dist") {
   const routes = builtRoutes(directory).filter((route) => route !== "/");
   if (routes.length === 0) {
@@ -37,5 +42,6 @@ export function pickAuditRoute(directory = "dist") {
       `The build in "${directory}" emitted no documentation route besides the site home, so there is no page for the browser tests to audit.`,
     );
   }
-  return routes.toSorted()[0];
+  const depth = (route) => route.split("/").filter(Boolean).length;
+  return routes.toSorted((a, b) => depth(a) - depth(b) || a.localeCompare(b))[0];
 }
