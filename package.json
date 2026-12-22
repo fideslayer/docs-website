@@ -17,7 +17,7 @@
     "test:theme": "node --test tests/theme-consumer.test.mjs",
     "test:search-button": "node --test tests/search-button-a11y.test.mjs",
     "test:links": "node --test tests/internal-links.test.mjs",
-    "test:hardcoded-routes": "node --test scripts/check-hardcoded-routes.test.mjs",
+    "test:hardcoded-routes": "node --test scripts/route-check/check-hardcoded-routes.test.mjs",
     "generate:docs-index": "node scripts/build-docs-index.mjs",
     "build": "pnpm run generate:docs-index && astro build",
     "screenshots:prepare": "node tests/generate-screenshot-specs.mjs",

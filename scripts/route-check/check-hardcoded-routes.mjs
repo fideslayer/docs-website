@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { discoverDocumentationRoutes } from "../tests/pages.mjs";
+import { discoverDocumentationRoutes } from "../../tests/pages.mjs";
 
 /* A dedicated error type so consumers (tests, CI scripts) can tell a stale
    hardcoded-route failure apart from any other build or test error. */
@@ -12,7 +12,7 @@ export class HardcodedRouteError extends Error {
   }
 }
 
-const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
+const repositoryRoot = fileURLToPath(new URL("../..", import.meta.url));
 const repositoryTestsDirectory = join(repositoryRoot, "tests");
 
 /* Matches any quoted string literal (single, double, or template). */
