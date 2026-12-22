@@ -6,7 +6,7 @@ audience: integrator
 
 The merge hook is a local guard for Claude Code. Before Claude merges a pull request, the hook checks FidesLayer approval for that commit.
 
-The hook is not enforcement. It does not stop every merge. To require approval, use a required check in your repository. TODO: name the FidesLayer GitHub check that enforces approval.
+The hook is not enforcement. It does not stop every merge. To require approval, use a required check in your repository. The FidesLayer GitHub App posts the check named `validation`. Require that check. See [Gate pull requests](/gate-pull-requests/).
 
 ## Before you install
 
