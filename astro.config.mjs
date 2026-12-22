@@ -159,6 +159,7 @@ export default defineConfig({
               slug: "connect-your-agent-for-developers",
             },
             { label: "Connect with MCP", slug: "mcp" },
+            { label: "Install the merge hook", slug: "merge-hook" },
           ],
         },
         {
