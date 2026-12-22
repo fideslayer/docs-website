@@ -3,6 +3,15 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { discoverDocumentationRoutes } from "../tests/pages.mjs";
 
+/* A dedicated error type so consumers (tests, CI scripts) can tell a stale
+   hardcoded-route failure apart from any other build or test error. */
+export class HardcodedRouteError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "HardcodedRouteError";
+  }
+}
+
 const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
 const repositoryTestsDirectory = join(repositoryRoot, "tests");
 
@@ -65,7 +74,7 @@ export function checkHardcodedRoutes({
     ),
   );
   if (violations.length > 0) {
-    throw new Error(
+    throw new HardcodedRouteError(
       `Tests hardcode documentation routes that no longer exist:\n${violations.join("\n")}`,
     );
   }

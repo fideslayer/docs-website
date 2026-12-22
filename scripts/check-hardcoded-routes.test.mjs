@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
+  HardcodedRouteError,
   checkHardcodedRoutes,
   findHardcodedRouteViolations,
 } from "./check-hardcoded-routes.mjs";
@@ -69,10 +70,11 @@ test("fails on a fixture tree that hardcodes a retired route", async (t) => {
 
   assert.throws(
     () => checkHardcodedRoutes({ testsDirectory: directory, routes }),
-    {
-      message:
-        /documentation routes that no longer exist[\s\S]*nested\/screenshots\.spec\.mjs:1[\s\S]*\/concepts\/retired-page\//,
-    },
+    (error) =>
+      error instanceof HardcodedRouteError &&
+      /documentation routes that no longer exist[\s\S]*nested\/screenshots\.spec\.mjs:1[\s\S]*\/concepts\/retired-page\//.test(
+        error.message,
+      ),
   );
 });
 
