@@ -10,8 +10,10 @@ export default defineConfig({
   scopedStyleStrategy: "where",
   // Old root URLs of pages that moved into assistant/ (issue #319).
   redirects: {
-    "/review-assistant-proposed-changes": "/assistant/review-assistant-proposed-changes",
-    "/start-a-new-assistant-conversation": "/assistant/start-a-new-assistant-conversation",
+    "/review-assistant-proposed-changes":
+      "/assistant/review-assistant-proposed-changes",
+    "/start-a-new-assistant-conversation":
+      "/assistant/start-a-new-assistant-conversation",
     "/use-the-dynamic-dashboard": "/assistant/use-the-dynamic-dashboard",
   },
   integrations: [
