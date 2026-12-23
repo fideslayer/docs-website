@@ -2,4 +2,4 @@
 "fideslayer-docs": patch
 ---
 
-Replace the Python merge hook with the Rust `merge-hook` binary. The install page now downloads the release binary for your platform.
+The merge hook install page now uses the `fideslayer` CLI. Download it from the latest release, then run `fideslayer hook install`. Running the install command again replaces an older merge hook entry.
