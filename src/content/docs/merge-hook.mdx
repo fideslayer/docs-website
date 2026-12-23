@@ -46,11 +46,11 @@ The `hook install` command does three things:
 - Adds one `PreToolUse` entry to your Claude Code `settings.json` for Bash commands and MCP merge tools. The entry runs `fideslayer merge check`. It keeps every other setting and the file mode of `settings.json`.
 - Starts sign-in. Your browser opens to the FidesLayer sign-in page.
 
-Running `hook install` again does not add a second entry. It replaces the existing entry.
+Running `hook install` again does not add a second entry. It rewrites the existing settings entry, and it signs you in again.
 
 ## Move from the older merge hook
 
-If you installed an older merge hook, either the Rust `merge-hook` binary or the Python script (`merge-hook.py`), run `hook install` with the new binary as described above. The command replaces the old entry in `settings.json`. Claude Code then runs the new hook. You do not need to remove the old entry first. The command does not delete the old file. You can delete it yourself.
+If you installed an older merge hook, either the Rust binary at `~/.fideslayer/merge-hook` or the Python script at `~/.fideslayer/merge-hook.py`, run `hook install` with the new binary as described above. The command replaces the old entry in `settings.json`. Claude Code then runs the new hook. You do not need to remove the old entry first. The command does not delete the old file. You can delete it yourself.
 
 ## Sign in again
 
@@ -60,7 +60,7 @@ Run `hook install` again when the hook reports that you are signed out or that s
 ~/.fideslayer/fideslayer hook install
 ```
 
-This command signs you in again, and it does not add a second entry. The hook stores your sign-in in `~/.fideslayer/auth.json`. The file has file mode `0600` when it is created. The hook does not print your tokens.
+This command signs you in again. It also rewrites the settings entry, and it does not add a second entry. The hook stores your sign-in in `~/.fideslayer/auth.json`. The file has file mode `0600` when it is created. The hook does not print your tokens.
 
 ## What the hook blocks
 
@@ -103,3 +103,17 @@ The hook is a local guard, so it does not stop these merges:
 - Merge commands that the hook does not recognize, including the known gaps above.
 
 Use a required check in your repository to enforce approval for every merge.
+
+## Remove the hook
+
+The `fideslayer` command has no uninstall command. To remove the hook by hand:
+
+1. Open your Claude Code `settings.json`. It is `~/.claude/settings.json`, or `settings.json` in the folder named by `CLAUDE_CONFIG_DIR` when that variable is set.
+2. In `hooks.PreToolUse`, delete the entry whose `command` ends with `fideslayer" merge check`. The command looks like `"<your home folder>/.fideslayer/fideslayer" merge check`. If that matcher entry has no other hooks, delete the whole matcher entry. Keep every other setting.
+3. Delete the binary, your sign-in and the tracked list:
+
+   ```sh
+   rm -r ~/.fideslayer
+   ```
+
+   This also deletes `~/.fideslayer/auth.json` and `~/.fideslayer/tracked.json`.
