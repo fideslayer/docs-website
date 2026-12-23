@@ -17,7 +17,7 @@ const namedUrlEntities = {
 // trailing repository-name punctuation, or encoded/obscured copies. Markdown/HTML
 // delimiters allow normal links and code spans without granting prefix matches.
 const approvedPublicReferencePattern =
-  /(?<![^ \t\r\n\f`"'(<[{])(?:https:\/\/raw\.githubusercontent\.com\/fideslayer\/onboarding\/main\/SKILL\.md|https:\/\/github\.com\/fideslayer\/onboarding|fideslayer\/onboarding)(?=$|[ \t\r\n\f`"')>\]}])/g;
+  /(?<![^ \t\r\n\f`"'(<[{])(?:https:\/\/raw\.githubusercontent\.com\/fideslayer\/onboarding\/main\/SKILL\.md|https:\/\/github\.com\/fideslayer\/onboarding|fideslayer\/onboarding|https:\/\/github\.com\/fideslayer\/merge-hook\/releases\/latest)(?=$|[ \t\r\n\f`"')>\]}])/g;
 
 export const forbiddenPublicReferences = [
   {

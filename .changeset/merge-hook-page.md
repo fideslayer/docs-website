@@ -2,4 +2,4 @@
 "fideslayer-docs": patch
 ---
 
-Add the merge hook page and publish `merge-hook.py` for download.
+Replace the Python merge hook with the Rust `merge-hook` binary. The install page now downloads the release binary for your platform.

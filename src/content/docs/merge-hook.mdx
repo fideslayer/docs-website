@@ -4,81 +4,95 @@ description: Install a local Claude Code hook that checks FidesLayer approval be
 audience: integrator
 ---
 
+{/* cspell:ignore xattr */}
+
 The merge hook is a local guard for Claude Code. Before Claude merges a pull request, the hook checks FidesLayer approval for that commit.
 
 The hook is not enforcement. It does not stop every merge. To require approval, use a required check in your repository. The FidesLayer GitHub App posts the check named `validation`. Require that check. See [Gate pull requests](/gate-pull-requests/).
 
 ## Before you install
 
-- Install the GitHub CLI and sign in with `gh auth login`.
-- Install Python 3. The hook uses only the Python standard library.
+- Install the GitHub CLI (`gh`) and sign in with `gh auth login`. The hook runs `gh` to find each pull request. If `gh` is missing, the hook tells you to install it. If `gh` is not signed in, the hook tells you to run `gh auth login`.
 - Run Claude Code on the machine where you merge pull requests.
 
 ## Install the hook
 
-1. Download the hook:
+1. Download the hook binary for your machine from the [latest GitHub release](https://github.com/fideslayer/merge-hook/releases/latest) of the `merge-hook` project:
+
+   | Machine               | Asset                                 |
+   | --------------------- | ------------------------------------- |
+   | Apple silicon Mac     | `merge-hook-aarch64-apple-darwin`     |
+   | Intel Mac             | `merge-hook-x86_64-apple-darwin`      |
+   | Linux (x86_64, glibc) | `merge-hook-x86_64-unknown-linux-gnu` |
+
+   Each asset has a matching `.sha256` file. To check the download, run the command for your system with that file:
+
+   - macOS: `shasum -a 256 -c merge-hook-aarch64-apple-darwin.sha256`
+   - Linux: `sha256sum -c merge-hook-x86_64-unknown-linux-gnu.sha256`
+
+2. Make the file executable and run the install command. This example is for Apple silicon:
 
    ```sh
-   curl -fsSL https://docs.fideslayer.com/merge-hook.py -o merge-hook.py
+   chmod +x merge-hook-aarch64-apple-darwin
+   xattr -d com.apple.quarantine ./merge-hook-aarch64-apple-darwin
+   ./merge-hook-aarch64-apple-darwin install
    ```
 
-2. Run the install command:
-
-   ```sh
-   python3 merge-hook.py install
-   ```
+   On macOS, the `xattr` command removes the quarantine flag that the browser adds to a downloaded file. Without it, Gatekeeper blocks the binary. On Linux, skip the `xattr` command.
 
 The `install` command does three things:
 
-- Copies the hook to `~/.fideslayer/merge-hook.py`.
-- Adds one `PreToolUse` entry to your Claude Code `settings.json`. It keeps every other setting.
+- Copies the binary to `~/.fideslayer/merge-hook`.
+- Adds one `PreToolUse` entry to your Claude Code `settings.json` for Bash commands and MCP merge tools. It keeps every other setting and the file mode of `settings.json`.
 - Starts sign-in. Your browser opens to the FidesLayer sign-in page.
 
 Running `install` again does not add a second entry.
 
-If you keep Claude Code settings in another folder, set `CLAUDE_CONFIG_DIR` before you run `install`.
+To build the hook from source, run `cargo build --release` in the `merge-hook` repository. The binary is `target/release/merge-hook`.
+
+## Move from the Python script
+
+If you installed the older Python hook (`merge-hook.py`), install the new binary as described above. The `install` command replaces the old `merge-hook.py` entry in `settings.json`. Claude Code then runs the new hook. You do not need to remove the old entry first.
 
 ## Sign in again
 
 Run `login` when the hook reports that you are signed out or that sign-in expired:
 
 ```sh
-python3 ~/.fideslayer/merge-hook.py login
+~/.fideslayer/merge-hook login
 ```
 
-The hook stores your sign-in in `~/.fideslayer/auth.json` with file mode `0600`. It refreshes the sign-in for you. It does not print your tokens.
+The hook stores your sign-in in `~/.fideslayer/auth.json` with file mode `0600`. It does not print your tokens.
 
-## What the hook checks
+## What the hook blocks
 
-The hook acts on three kinds of tool calls:
+The hook checks two kinds of tool calls:
 
-- Bash commands that run `gh pr merge`.
-- Bash commands that call the GitHub API merge endpoint for a pull request, such as `gh api` with `pulls/{number}/merge`.
-- MCP tools whose name ends with `merge_pull_request`.
+- Bash commands that merge a pull request. These are `gh pr merge`, and `gh api` calls to the merge endpoint or to the GraphQL `mergePullRequest` or `enablePullRequestAutoMerge` mutations. The check also covers chains, pipes and `bash -c`.
+- MCP tools whose name ends with `merge_pull_request`. The `owner`, `repo` and `pull_number` arguments name the pull request.
 
-All other tool calls pass through. The hook makes no network call for them.
+All other tool calls pass through.
 
-For a merge call, the hook:
+For each merge, the hook:
 
-1. Finds the repository and pull request from the command, the URL, or the current directory.
-2. Reads the head commit of the pull request.
-3. Asks FidesLayer which Systems the repository is linked to.
-4. Checks each System for approval of that exact commit.
+1. Finds the repository, the pull request and its head commit with `gh`, in the directory where the merge runs.
+2. Lists the Systems of the repository in the FidesLayer registry.
+3. Blocks the merge unless every System has an `approved` validation for that commit.
 
-The hook allows the merge when the repository has no linked System. It also allows the merge when every System approves the commit.
+The hook allows the merge when the repository has no System. If one command merges two pull requests, the hook checks both.
 
-The hook blocks the merge when any System does not approve the commit. It exits with code `2` and prints the reason and the next step.
+If FidesLayer cannot be reached, or you are signed out, or the directory is unknown, the hook behaves in one of two ways. It blocks the merge when the repository was seen before with a System, which is recorded in `~/.fideslayer/tracked.json`. Otherwise it allows the merge and prints a visible warning.
 
-## When the hook cannot check
+The hook never prints a token. Each call has a timeout of 15 seconds.
 
-The hook cannot always reach FidesLayer or find the pull request. In these cases, the hook uses the repository's history:
+## Known gaps
 
-| Situation                                           | The repository was checked before | The repository was not checked before |
-| --------------------------------------------------- | --------------------------------- | ------------------------------------- |
-| FidesLayer cannot be reached, or you are signed out | Blocks the merge                  | Allows the merge and prints a warning |
-| The pull request cannot be found                    | Blocks the merge                  | Allows the merge and prints a warning |
-
-The hook records a repository after FidesLayer returns linked Systems for it. The record is in `~/.fideslayer/tracked.json`.
+- The hook checks only Bash commands and MCP tools whose name ends with `merge_pull_request`. Other MCP tools that merge a pull request are not checked.
+- An MCP merge without `pull_number` is unverified. The hook blocks it only when its repository is tracked.
+- An MCP merge without `owner` or `repo` cannot count as tracked. The hook allows it with a warning.
+- A command that hides `gh`, for example in a variable, an alias or a script file, is not checked.
+- A GraphQL merge without a pull request number is unverified.
+- The approval covers the head commit seen at check time. A merge with `--match-head-commit <sha>` is blocked when `<sha>` is not that commit. A merge without the flag is not pinned. A push between the check and the merge is not caught. The REST merge endpoint has no pin check.
 
 ## What the hook does not stop
 
@@ -88,7 +102,7 @@ The hook is a local guard, so it does not stop these merges:
 - Merges from another computer or another account.
 - Merges from a Claude Code session that does not have the hook installed.
 - Merges from a user who removes the hook.
-- Merge commands that the hook does not recognize.
+- Merge commands that the hook does not recognize, including the known gaps above.
 
 Use a required check in your repository to enforce approval for every merge.
 
@@ -97,9 +111,9 @@ Use a required check in your repository to enforce approval for every merge.
 To remove the hook entry, run:
 
 ```sh
-python3 ~/.fideslayer/merge-hook.py uninstall
+~/.fideslayer/merge-hook uninstall
 ```
 
-The command removes only the hook entry from your Claude Code settings. It keeps every other setting.
+The command removes only the hook entry from your Claude Code settings. It keeps the binary and your sign-in.
 
 To remove your sign-in, delete `~/.fideslayer/auth.json`.
