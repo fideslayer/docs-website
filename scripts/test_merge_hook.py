@@ -1,11 +1,14 @@
 """Unit tests for public/merge-hook.py. Standard library only; no network."""
 
 import base64
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
+import subprocess
 import tempfile
 import threading
 import time
@@ -105,6 +108,26 @@ class DetectionTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertIsNone(hook.target_of(bash(command)))
 
+    def test_option_values_are_not_the_pr_number(self):
+        command = "gh pr merge -t 7 -b 8 -F 3 -A 4 --match-head-commit 6 5 -R acme/api"
+        self.assertEqual(hook.target_of(bash(command)), {"repo": "acme/api", "pr": "5"})
+
+    def test_branch_argument_is_kept_as_the_target(self):
+        command = "gh pr merge feature-x -R acme/api"
+        self.assertEqual(hook.target_of(bash(command)), {"repo": "acme/api", "pr": "feature-x"})
+
+    def test_read_only_api_call_is_not_a_merge(self):
+        for command in [
+            "gh api repos/acme/api/pulls/9/merge",
+            "gh api -X GET repos/acme/api/pulls/9/merge",
+        ]:
+            with self.subTest(command=command):
+                self.assertIsNone(hook.target_of(bash(command)))
+
+    def test_api_repo_comes_from_the_same_url_as_the_pr(self):
+        command = "gh api repos/acme/api/pulls/1 && gh api -X PUT repos/other/lib/pulls/2/merge"
+        self.assertEqual(hook.target_of(bash(command)), {"repo": "other/lib", "pr": "2"})
+
     def test_mcp_merge_tool_is_detected(self):
         event = {
             "tool_name": "mcp__github__merge_pull_request",
@@ -153,6 +176,25 @@ class SettingsTests(HomeTestCase):
         hook.write_hook()
         hook.uninstall()
         self.assertEqual(json.loads(self.settings_path().read_text()), original)
+
+    def test_install_keeps_existing_settings_mode(self):
+        self.settings_path().parent.mkdir(parents=True)
+        self.settings_path().write_text("{}")
+        self.settings_path().chmod(0o640)
+        hook.write_hook()
+        self.assertEqual(self.settings_path().stat().st_mode & 0o777, 0o640)
+
+    def test_uninstall_keeps_existing_settings_mode(self):
+        self.settings_path().parent.mkdir(parents=True)
+        self.settings_path().write_text("{}")
+        self.settings_path().chmod(0o640)
+        hook.write_hook()
+        hook.uninstall()
+        self.assertEqual(self.settings_path().stat().st_mode & 0o777, 0o640)
+
+    def test_new_settings_file_is_mode_0600(self):
+        hook.write_hook()
+        self.assertEqual(self.settings_path().stat().st_mode & 0o777, 0o600)
 
 
 class FakeOAuth(FakeRegistry):
@@ -322,6 +364,106 @@ class VerdictTests(HomeTestCase):
     def test_other_commands_make_no_network_call(self):
         self.assertEqual(hook.evaluate(bash("git status")), (0, ""))
         self.assertEqual(self.fake.hits, [])
+
+    def test_expired_token_without_refresh_token_asks_for_login(self):
+        hook.save_json(
+            hook.state_dir() / "auth.json",
+            {"access_token": "test-token", "refresh_token": "", "expires_at": time.time() - 10},
+        )
+        code, message = self.merge()
+        self.assertEqual(code, 0)
+        self.assertIn("merge-hook.py login", message)
+
+    def test_registry_401_asks_for_login(self):
+        self.fake.systems = (401, {"error": "unauthorized"})
+        code, message = self.merge()
+        self.assertEqual(code, 0)
+        self.assertIn("merge-hook.py login", message)
+
+
+class DirectoryTests(HomeTestCase):
+    """The gh calls run in the directory of the merge command, never another one."""
+
+    def setUp(self):
+        super().setUp()
+        self.fake = FakeRegistry()
+        self.addCleanup(self.fake.close)
+        registry = mock.patch.object(hook, "REGISTRY_URL", self.fake.url)
+        registry.start()
+        self.addCleanup(registry.stop)
+        hook.save_json(
+            hook.state_dir() / "auth.json",
+            {"client_id": "c", "token_endpoint": self.fake.url + "/token",
+             "access_token": "test-token", "refresh_token": "r",
+             "expires_at": time.time() + 3600},
+        )
+        self.calls = []
+        run = mock.patch.object(hook.subprocess, "run", side_effect=self.fake_gh)
+        run.start()
+        self.addCleanup(run.stop)
+
+    def fake_gh(self, argv, **kwargs):
+        self.calls.append((argv, kwargs.get("cwd")))
+        if argv[1] == "pr":
+            out = {"headRefOid": "abc123", "url": "https://github.com/acme/api/pull/5"}
+        else:
+            out = {"id": 42}
+        return subprocess.CompletedProcess(argv, 0, stdout=json.dumps(out), stderr="")
+
+    def view_calls(self):
+        return [call for call in self.calls if call[0][1:3] == ["pr", "view"]]
+
+    def merge(self, command, cwd="/work"):
+        return hook.evaluate({"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": command}})
+
+    def test_merge_runs_gh_in_the_cd_directory(self):
+        self.merge("cd repo && gh pr merge")
+        self.assertEqual(self.view_calls()[0][1], os.path.join("/work", "repo"))
+
+    def test_semicolon_cd_directory_is_used(self):
+        self.merge("cd /srv/api; gh pr merge")
+        self.assertEqual(self.view_calls()[0][1], "/srv/api")
+
+    def test_merge_without_cd_runs_gh_in_the_event_cwd(self):
+        self.merge("gh pr merge")
+        self.assertEqual(self.view_calls()[0][1], "/work")
+
+    def test_branch_argument_is_passed_to_pr_view(self):
+        self.merge("gh pr merge feature-x")
+        self.assertIn("feature-x", self.view_calls()[0][0])
+
+    def test_unknown_directory_is_unverified_and_gh_is_not_run(self):
+        code, message = self.merge("cd $HOME/api && gh pr merge 5")
+        self.assertEqual(self.view_calls(), [])
+        self.assertEqual(code, 0)
+        self.assertIn("could not check", message)
+
+    def test_chained_cd_is_unverified_and_gh_is_not_run(self):
+        self.merge("cd a && cd b && gh pr merge 5")
+        self.assertEqual(self.view_calls(), [])
+
+
+class WarningTests(HomeTestCase):
+    def run_hook_with(self, evaluated, event=None):
+        event = event or bash("gh pr merge 5 -R acme/api")
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(hook.sys, "stdin", io.StringIO(json.dumps(event))), \
+                mock.patch.object(hook, "evaluate", return_value=evaluated), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = hook.run_hook()
+        return code, out.getvalue(), err.getvalue()
+
+    def test_allow_with_warning_prints_system_message_on_stdout(self):
+        code, out, err = self.run_hook_with((0, "FidesLayer merge hook could not check this merge. Allowing it.\n"))
+        self.assertEqual(code, 0)
+        self.assertIn("could not check", json.loads(out)["systemMessage"])
+        self.assertEqual(err, "")
+
+    def test_block_message_goes_to_stderr_with_exit_2(self):
+        code, out, err = self.run_hook_with((2, "FidesLayer merge hook blocked this merge.\n"))
+        self.assertEqual(code, 2)
+        self.assertIn("blocked", err)
+        self.assertEqual(out, "")
 
 
 if __name__ == "__main__":

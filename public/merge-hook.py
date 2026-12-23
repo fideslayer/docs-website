@@ -30,9 +30,17 @@ MARK = "merge-hook.py"
 MATCHER = "Bash|mcp__.*merge_pull_request"
 TIMEOUT = 15
 CLI_MERGE = re.compile(r"\bgh\s+pr\s+merge\b([^;&|\n]*)")
-API_MERGE = re.compile(r"\bgh\s+api\b[^;&|\n]*?pulls/(\d+)/merge\b")
-API_REPO = re.compile(r"repos/([^/\s{}]+)/([^/\s{}]+)/pulls/")
+GH_CALL = re.compile(r"\bgh\s+(?:pr\s+merge|api)\b")
+API_CALL = re.compile(r"\bgh\s+api\b([^;&|\n]*)")
+API_MERGE = re.compile(r"(?:repos/([^/\s{}]+)/([^/\s{}]+)/)?pulls/(\d+)/merge\b")
+CD_PREFIX = re.compile(r"\s*cd\s+(.+?)\s*(?:&&|;)\s*")
+UNSAFE_PREFIX = re.compile(r"\b(?:cd|pushd|popd)\b|[()`]|\$\(")
+DYNAMIC_PATH = re.compile(r"[$`*?\[{]")
 PR_URL = re.compile(r"https?://github\.com/([^/\s]+/[^/\s]+)/pull/(\d+)")
+# gh pr merge options that take a value; that value is not the pull request.
+VALUE_OPTIONS = {"-t", "--subject", "-b", "--body", "-F", "--body-file",
+                 "--match-head-commit", "-A", "--author-email"}
+API_FIELD_FLAGS = ("-f", "-F", "--field", "--raw-field", "--input")
 RELOGIN = "run `python3 ~/.fideslayer/merge-hook.py login`"
 
 
@@ -64,7 +72,13 @@ def save_json(path, data, mode=0o600):
     with os.fdopen(fd, "w") as f:
         json.dump(data, f, indent=2)
         f.write("\n")
+    os.chmod(tmp, mode)
     os.replace(tmp, path)
+
+
+def file_mode(path):
+    """Keep the mode of an existing file. A new file is private."""
+    return path.stat().st_mode & 0o777 if path.exists() else 0o600
 
 
 def request(url, data=None, form=False, headers=None):
@@ -102,8 +116,10 @@ def access_token():
     auth = load_json(path)
     if not auth or "access_token" not in auth:
         raise Unavailable(f"signed out, {RELOGIN}")
-    if auth.get("expires_at", 0) > time.time() + 60 or not auth.get("refresh_token"):
+    if auth.get("expires_at", 0) > time.time() + 60:
         return auth["access_token"]
+    if not auth.get("refresh_token"):
+        raise Unavailable(f"sign-in expired, {RELOGIN}")
     refresh = {"grant_type": "refresh_token", "refresh_token": auth["refresh_token"],
                "client_id": auth["client_id"]}
     status, tokens = request(auth["token_endpoint"], data=refresh, form=True)
@@ -116,23 +132,48 @@ def access_token():
     return auth["access_token"]
 
 
-def cli_target(args):
+def split(args):
     try:
-        tokens = iter(shlex.split(args))
+        return shlex.split(args)
     except ValueError:
-        tokens = iter(args.split())
+        return args.split()
+
+
+def cli_target(args):
+    """Return {"repo", "pr"}; "pr" is a number, a URL's number or a branch name."""
+    tokens = iter(split(args))
     repo = pr = None
     for token in tokens:
-        if token in ("-R", "--repo"):
+        if token in VALUE_OPTIONS:
+            next(tokens, None)
+        elif token in ("-R", "--repo"):
             repo = next(tokens, None)
         elif token.startswith("--repo="):
             repo = token[len("--repo=") :]
         elif token.startswith("-R") and len(token) > 2:
             repo = token[2:]
-        elif pr is None and (token.isdigit() or PR_URL.match(token)):
+        elif token.startswith("-"):
+            continue
+        elif pr is None:
             pr = token
     url = PR_URL.match(pr or "")
     return {"repo": url[1], "pr": url[2]} if url else {"repo": repo, "pr": pr}
+
+
+def api_writes(args):
+    """True for a non-GET method or any field flag. The merge endpoint needs one."""
+    tokens = iter(split(args))
+    method = "GET"
+    for token in tokens:
+        if token in ("-X", "--method"):
+            method = next(tokens, "GET")
+        elif token.startswith("--method="):
+            method = token.split("=", 1)[1]
+        elif token.startswith("-X"):
+            method = token[2:]
+        elif token.startswith(API_FIELD_FLAGS):
+            return True
+    return method.upper() != "GET"
 
 
 def target_of(event):
@@ -150,30 +191,58 @@ def target_of(event):
     cli = CLI_MERGE.search(command)
     if cli:
         return cli_target(cli[1])
-    api = API_MERGE.search(command)
-    if api:
-        repo = API_REPO.search(command)
-        return {"repo": f"{repo[1]}/{repo[2]}" if repo else None, "pr": api[1]}
+    for call in API_CALL.finditer(command):
+        match = API_MERGE.search(call[1])
+        if match and api_writes(call[1]):
+            repo = f"{match[1]}/{match[2]}" if match[1] else None
+            return {"repo": repo, "pr": match[3]}
     return None
 
 
-def gh(*args):
-    done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=TIMEOUT)
+def merge_dir(event):
+    """Return the directory the merge runs in, or None when it is not certain."""
+    cwd = event.get("cwd") or None
+    command = str((event.get("tool_input") or {}).get("command", ""))
+    start = GH_CALL.search(command)
+    before = command[: start.start()] if start else ""
+    if not UNSAFE_PREFIX.search(before):
+        return cwd
+    cd = CD_PREFIX.fullmatch(before)
+    if not cd:
+        return None
+    try:
+        parts = shlex.split(cd[1])
+    except ValueError:
+        return None
+    raw = parts[0] if len(parts) == 1 else ""
+    if not raw or raw == "-" or DYNAMIC_PATH.search(raw) or "~" in raw[1:]:
+        return None
+    target = os.path.expanduser(raw)
+    if os.path.isabs(target):
+        return os.path.normpath(target)
+    return os.path.normpath(os.path.join(cwd, target)) if cwd else None
+
+
+def gh(*args, cwd=None):
+    done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=TIMEOUT,
+                          cwd=cwd)
     if done.returncode:
         raise RuntimeError(done.stderr.strip() or f"gh {args[0]} failed")
     return done.stdout
 
 
-def resolve(target):
+def resolve(target, cwd):
     """Return (repo, pr, head_sha, numeric repository id) for the merge target."""
+    if cwd is None and not (target["repo"] and target["pr"]):
+        raise Unavailable("cannot tell which directory the merge runs in")
     view = ["pr", "view"]
     if target["pr"]:
         view.append(target["pr"])
     if target["repo"]:
         view += ["-R", target["repo"]]
-    info = json.loads(gh(*view, "--json", "headRefOid,url"))
+    info = json.loads(gh(*view, "--json", "headRefOid,url", cwd=cwd))
     url = PR_URL.match(info["url"])
-    repo_id = json.loads(gh("api", f"repos/{url[1]}"))["id"]
+    repo_id = json.loads(gh("api", f"repos/{url[1]}", cwd=cwd))["id"]
     return url[1], url[2], info["headRefOid"], int(repo_id)
 
 
@@ -187,6 +256,8 @@ def verdict(repo, pr, sha, rid):
     status, body = request(
         f"{REGISTRY_URL}/api/v1/github-repositories/{rid}/systems", headers=auth
     )
+    if status == 401:
+        raise Unavailable(f"sign-in was refused, {RELOGIN}")
     if status != 200 or "systems" not in body:
         raise Unavailable(f"systems lookup returned HTTP {status}")
     systems = body["systems"]
@@ -202,6 +273,8 @@ def verdict(repo, pr, sha, rid):
         status, body = request(
             f"{REGISTRY_URL}/api/v1/systems/{sid}/pr-validations?{query}", headers=auth
         )
+        if status == 401:
+            raise Unavailable(f"sign-in was refused, {RELOGIN}")
         if status == 200 and body.get("status") == "approved":
             continue
         reason = body.get("error") or body.get("status") or f"HTTP {status}"
@@ -235,7 +308,7 @@ def evaluate(event):
         if target is None:
             return 0, ""
         repo = target["repo"]
-        repo, pr, sha, rid = resolve(target)
+        repo, pr, sha, rid = resolve(target, merge_dir(event))
         return verdict(repo, pr, sha, rid)
     except Unavailable as err:
         return unverified(repo, rid, str(err))
@@ -249,8 +322,10 @@ def run_hook():
     except ValueError:
         return 0
     code, message = evaluate(event)
-    if message:
+    if message and code:
         print(message, end="", file=sys.stderr)
+    elif message:
+        print(json.dumps({"systemMessage": message.strip()}))
     return code
 
 
@@ -291,7 +366,7 @@ def write_hook():
     hooks = settings.setdefault("hooks", {})
     entry = {"matcher": MATCHER, "hooks": [{"type": "command", "command": f'python3 "{dst}"'}]}
     hooks["PreToolUse"] = without_ours(hooks.get("PreToolUse", [])) + [entry]
-    save_json(path, settings, 0o644)
+    save_json(path, settings, file_mode(path))
     return path
 
 
@@ -309,7 +384,7 @@ def uninstall():
     pre = settings.get("hooks", {}).get("PreToolUse")
     if pre is not None:
         settings["hooks"]["PreToolUse"] = without_ours(pre)
-    save_json(path, settings, 0o644)
+    save_json(path, settings, file_mode(path))
     print(f"Removed the hook from {path}.")
     return 0
 
