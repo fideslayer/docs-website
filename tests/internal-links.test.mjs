@@ -10,22 +10,80 @@ const route = (file) =>
     "/",
   );
 
+// Strip fenced code blocks so example links inside them are not checked.
+const withoutFences = (text) =>
+  text.replace(/^(```|~~~)[\s\S]*?^\1[^\n]*$/gm, "");
+
+// Heading text to anchor id, following GitHub-style slugs as Starlight does.
+const slugify = (text) =>
+  text
+    .replace(/\{#[^}]+\}\s*$/, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`*]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\p{M} _-]/gu, "")
+    .replace(/ /g, "-");
+
+const anchorsOf = (text) => {
+  const ids = new Set();
+  const seen = new Map();
+  for (const [, heading] of text.matchAll(/^#{1,6}[ \t]+(.+?)[ \t]*$/gm)) {
+    const base = slugify(heading);
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    ids.add(n ? `${base}-${n}` : base);
+    const custom = heading.match(/\{#([^}]+)\}\s*$/);
+    if (custom) ids.add(custom[1]);
+  }
+  for (const [, id] of text.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)) {
+    ids.add(id);
+  }
+  return ids;
+};
+
+// Inline links with or without a title, angle-bracket links, reference
+// definitions, and JSX href attributes.
+const hrefsOf = (text) =>
+  [
+    ...text.matchAll(
+      /\]\(\s*(?:<([^>\n]+)>|([^)\s]+))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g,
+    ),
+    ...text.matchAll(/^\s{0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]+)>|(\S+))/gm),
+    ...text.matchAll(
+      /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*"([^"]*)"\s*\})/g,
+    ),
+  ].map((m) => m[1] ?? m[2] ?? m[3] ?? m[4]);
+
 test("internal docs links resolve to a page", async () => {
   const files = (await readdir(docs, { recursive: true })).filter((f) =>
     /\.mdx?$/.test(f),
   );
-  const routes = new Set(files.map(route));
+  const texts = new Map();
+  for (const file of files) {
+    texts.set(file, withoutFences(await readFile(new URL(file, docs), "utf8")));
+  }
+  const routes = new Map(files.map((f) => [route(f), anchorsOf(texts.get(f))]));
   const broken = [];
   for (const file of files) {
     const page = new URL(route(file), "https://docs.invalid");
-    const text = await readFile(new URL(file, docs), "utf8");
-    for (const [, href] of text.matchAll(/\]\(([./][^)\s]*)\)/g)) {
-      if (href.startsWith("//")) continue;
-      const { pathname } = new URL(href, page);
-      // ponytail: page routes only; asset links would need a public/ lookup
-      if (/\.[a-z0-9]+$/i.test(pathname)) continue;
-      const target = pathname.endsWith("/") ? pathname : `${pathname}/`;
-      if (!routes.has(target)) broken.push(`${file}: ${href}`);
+    for (const href of hrefsOf(texts.get(file))) {
+      // Absolute URLs, protocol-relative links, and mailto: are out of scope.
+      if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue;
+      const url = new URL(href, page);
+      // Shortcut: page routes only; asset links need a public/ lookup.
+      if (/\.[a-z0-9]+$/i.test(url.pathname)) continue;
+      const target = url.pathname.endsWith("/")
+        ? url.pathname
+        : `${url.pathname}/`;
+      if (!routes.has(target)) {
+        broken.push(`${file}: ${href}`);
+        continue;
+      }
+      const fragment = decodeURIComponent(url.hash.slice(1));
+      if (fragment && !routes.get(target).has(fragment)) {
+        broken.push(`${file}: ${href} (no anchor "${fragment}")`);
+      }
     }
   }
   assert.deepEqual(broken, []);
