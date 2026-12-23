@@ -38,7 +38,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@changesets/cli": "^3.2.0",
     "@pagefind/default-ui": "1.5.2",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "cspell": "^10.7.0",
     "eslint": "^10.17.0",
     "eslint-config-agent": "^3.1.0",
