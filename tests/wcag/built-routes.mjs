@@ -43,5 +43,7 @@ export function pickAuditRoute(directory = "dist") {
     );
   }
   const depth = (route) => route.split("/").filter(Boolean).length;
-  return routes.toSorted((a, b) => depth(a) - depth(b) || a.localeCompare(b))[0];
+  return routes.toSorted(
+    (a, b) => depth(a) - depth(b) || a.localeCompare(b),
+  )[0];
 }
