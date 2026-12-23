@@ -7,7 +7,10 @@ permissions:
 jobs:
   changeset-check:
     # Dependabot PRs add no changeset file, so they skip this check; a push by anyone else still runs it.
-    if: github.event.pull_request.user.login != 'dependabot[bot]' || github.actor != 'dependabot[bot]'
+    # Release PRs made by `changeset version` (head branch changeset-release/*) delete changesets, so they skip this check too.
+    if: >-
+      (github.event.pull_request.user.login != 'dependabot[bot]' || github.actor != 'dependabot[bot]') &&
+      !startsWith(github.event.pull_request.head.ref, 'changeset-release/')
     runs-on: ubuntu-latest
     steps:
       # The repo allows only SHA-pinned actions/* steps, so the changed files come from git.
