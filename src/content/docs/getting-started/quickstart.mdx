@@ -10,7 +10,7 @@ To set up FidesLayer for your whole organization, watch the [setup video and fol
 
 Require the `validation` check before a pull request merges.
 
-1. Set up the gate for your repository. Follow [Gate pull requests](/runs-and-reports/gate-pull-requests/).
+1. Set up the gate for your repository. Follow [Gate pull requests](/gate-pull-requests/).
 2. Open your repository **Settings**, then **Rules**, then **Rulesets**. Open a branch ruleset.
 3. Turn on **Require status checks to pass**. Add `validation`, and set its source to **Any source**.
 
@@ -20,8 +20,8 @@ If you already know what you want to validate, set it up directly:
 
 1. Create or select a **System**.
 2. Define a **Flow** that describes the journey to validate.
-3. [Start a **Run** with the required pre-run questions](/runs-and-reports/run-a-saved-flow/).
-4. [Review the generated **Report** and its **Evidence Bundle**](/runs-and-reports/review-run-report-evidence/).
+3. [Start a **Run** with the required pre-run questions](/run-a-saved-flow/).
+4. [Review the generated **Report** and its **Evidence Bundle**](/review-run-report-evidence/).
 
 Flows belong to Systems. A Flow can be standalone or call another Flow with a `/flow:<flow-name>` reference, such as `/flow:otp-login`. Runs are separate execution records. Reports are run outputs.
 
@@ -58,7 +58,7 @@ What happens next:
 1. **The agent reads the skill and inspects only what you authorize.** It does not need access to anything beyond the product repository or context you point it at.
 2. **The agent proposes an initial structure.** It drafts candidate Systems, Flows, and acceptance criteria as a small set of valuable sanity scenarios — setup Actions, observed States, Tests, and Report templates — rather than an exhaustive translation of your whole product.
 3. **You review and correct the proposal.** Nothing is created or run until you've reviewed it; edit, remove, or add to what the agent suggested first.
-4. **Approve creation, then authorize a Run separately.** After you approve the reviewed proposal, the agent can create only the agreed resources through capabilities actually exposed by your configured, authorized [FidesLayer MCP](/integrations/mcp-account-access/) connection. The agent verifies what was created and asks for separate approval before starting a Run. If the required account tools are unavailable, use the reviewed proposal as a manual handoff — for example, create the Systems and Flows yourself through the Product API.
+4. **Approve creation, then authorize a Run separately.** After you approve the reviewed proposal, the agent can create only the agreed resources through capabilities actually exposed by your configured, authorized [FidesLayer MCP](/mcp-account-access/) connection. The agent verifies what was created and asks for separate approval before starting a Run. If the required account tools are unavailable, use the reviewed proposal as a manual handoff — for example, create the Systems and Flows yourself through the Product API.
 
 Publishing the skill does not ship a hosted GitHub connector, and it doesn't guarantee every agent or MCP client integrates with FidesLayer the same way. The skill only tells an agent how to structure the proposal; account access still goes through the FidesLayer MCP.
 
@@ -72,4 +72,4 @@ The manual path from [The basic flow](#the-basic-flow) above still works and use
 
 The Documentation MCP is public and read-only. It cannot change your FidesLayer data.
 
-To connect an agent to your account, read [Connect the FidesLayer MCP](/integrations/mcp-account-access/). It explains sign-in, access review, and the boundary between account actions and documentation search.
+To connect an agent to your account, read [Connect the FidesLayer MCP](/mcp-account-access/). It explains sign-in, access review, and the boundary between account actions and documentation search.
