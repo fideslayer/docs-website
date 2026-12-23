@@ -61,6 +61,9 @@ jobs:
       - name: Test generated documentation index
         run: pnpm run test:docs-index
 
+      - name: Test merge hook
+        run: pnpm run test:merge-hook
+
       - name: Build documentation
         run: pnpm run build
 

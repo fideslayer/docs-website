@@ -1,0 +1,105 @@
+---
+title: Install the merge hook
+description: Install a local Claude Code hook that checks FidesLayer approval before it runs a pull request merge.
+audience: integrator
+---
+
+The merge hook is a local guard for Claude Code. Before Claude merges a pull request, the hook checks FidesLayer approval for that commit.
+
+The hook is not enforcement. It does not stop every merge. To require approval, use a required check in your repository. The FidesLayer GitHub App posts the check named `validation`. Require that check. See [Gate pull requests](/gate-pull-requests/).
+
+## Before you install
+
+- Install the GitHub CLI and sign in with `gh auth login`.
+- Install Python 3. The hook uses only the Python standard library.
+- Run Claude Code on the machine where you merge pull requests.
+
+## Install the hook
+
+1. Download the hook:
+
+   ```sh
+   curl -fsSL https://docs.fideslayer.com/merge-hook.py -o merge-hook.py
+   ```
+
+2. Run the install command:
+
+   ```sh
+   python3 merge-hook.py install
+   ```
+
+The `install` command does three things:
+
+- Copies the hook to `~/.fideslayer/merge-hook.py`.
+- Adds one `PreToolUse` entry to your Claude Code `settings.json`. It keeps every other setting.
+- Starts sign-in. Your browser opens to the FidesLayer sign-in page.
+
+Running `install` again does not add a second entry.
+
+If you keep Claude Code settings in another folder, set `CLAUDE_CONFIG_DIR` before you run `install`.
+
+## Sign in again
+
+Run `login` when the hook reports that you are signed out or that sign-in expired:
+
+```sh
+python3 ~/.fideslayer/merge-hook.py login
+```
+
+The hook stores your sign-in in `~/.fideslayer/auth.json` with file mode `0600`. It refreshes the sign-in for you. It does not print your tokens.
+
+## What the hook checks
+
+The hook acts on three kinds of tool calls:
+
+- Bash commands that run `gh pr merge`.
+- Bash commands that call the GitHub API merge endpoint for a pull request, such as `gh api` with `pulls/{number}/merge`.
+- MCP tools whose name ends with `merge_pull_request`.
+
+All other tool calls pass through. The hook makes no network call for them.
+
+For a merge call, the hook:
+
+1. Finds the repository and pull request from the command, the URL, or the current directory.
+2. Reads the head commit of the pull request.
+3. Asks FidesLayer which Systems the repository is linked to.
+4. Checks each System for approval of that exact commit.
+
+The hook allows the merge when the repository has no linked System. It also allows the merge when every System approves the commit.
+
+The hook blocks the merge when any System does not approve the commit. It exits with code `2` and prints the reason and the next step.
+
+## When the hook cannot check
+
+The hook cannot always reach FidesLayer or find the pull request. In these cases, the hook uses the repository's history:
+
+| Situation                                           | The repository was checked before | The repository was not checked before |
+| --------------------------------------------------- | --------------------------------- | ------------------------------------- |
+| FidesLayer cannot be reached, or you are signed out | Blocks the merge                  | Allows the merge and prints a warning |
+| The pull request cannot be found                    | Blocks the merge                  | Allows the merge and prints a warning |
+
+The hook records a repository after FidesLayer returns linked Systems for it. The record is in `~/.fideslayer/tracked.json`.
+
+## What the hook does not stop
+
+The hook is a local guard, so it does not stop these merges:
+
+- Merges in the GitHub web interface.
+- Merges from another computer or another account.
+- Merges from a Claude Code session that does not have the hook installed.
+- Merges from a user who removes the hook.
+- Merge commands that the hook does not recognize.
+
+Use a required check in your repository to enforce approval for every merge.
+
+## Remove the hook
+
+To remove the hook entry, run:
+
+```sh
+python3 ~/.fideslayer/merge-hook.py uninstall
+```
+
+The command removes only the hook entry from your Claude Code settings. It keeps every other setting.
+
+To remove your sign-in, delete `~/.fideslayer/auth.json`.
