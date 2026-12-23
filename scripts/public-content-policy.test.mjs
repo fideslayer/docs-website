@@ -633,3 +633,28 @@ test("rejects the approved onboarding repository name used with a disallowed pro
     );
   }
 });
+
+test("allows the approved merge-hook releases link and still rejects other FidesLayer repositories", () => {
+  assert.doesNotThrow(() =>
+    validatePublicContent(
+      "Download it from the [latest release](https://github.com/fideslayer/merge-hook/releases/latest).",
+      "merge-hook.mdx",
+    ),
+  );
+  assert.throws(
+    () =>
+      validatePublicContent(
+        "See fideslayer/docs-website and https://github.com/fideslayer/merge-hook/releases/latest now",
+        "merge-hook.mdx",
+      ),
+    /FidesLayer repository name/,
+  );
+  assert.throws(
+    () =>
+      validatePublicContent(
+        "Clone https://github.com/fideslayer/merge-hook-private/releases/latest now",
+        "merge-hook.mdx",
+      ),
+    /private FidesLayer repository URL/,
+  );
+});
