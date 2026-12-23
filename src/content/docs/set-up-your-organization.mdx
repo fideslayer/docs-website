@@ -34,7 +34,7 @@ The video shows a real Claude Code session and the real FidesLayer web app. The 
 - Use an agent that can fetch a URL and use MCP tools. The video uses Claude Code.
 - Use a repository that you own and are allowed to share with your agent.
 - Have a FidesLayer account with a workspace. If you have more than one workspace, the agent asks which one to use.
-- Be ready to approve write access when your agent signs in to the FidesLayer MCP. The agent changes your account when it creates a System and Flows. Read [Connect the FidesLayer MCP](./mcp-account-access/) to review the access that you approve.
+- Be ready to approve write access when your agent signs in to the FidesLayer MCP. The agent changes your account when it creates a System and Flows. Read [Connect the FidesLayer MCP](/mcp-account-access/) to review the access that you approve.
 
 ## Set up your System with your agent
 
@@ -48,7 +48,7 @@ The FidesLayer MCP lets your agent work with your account.
    claude mcp add --transport http fideslayer https://mcp.fideslayer.com/mcp
    ```
 
-2. Start Claude Code and sign in to the server when it asks. Read [Connect the FidesLayer MCP](./mcp-account-access/) for the sign-in steps and for a remote machine.
+2. Start Claude Code and sign in to the server when it asks. Read [Connect the FidesLayer MCP](/mcp-account-access/) for the sign-in steps and for a remote machine.
 3. List your servers:
 
    ```sh
@@ -123,8 +123,8 @@ The video shows these steps end to end:
 ## Not available yet
 
 - The agent describes Actions, expected States and Tests inside the Flow instructions. The video does not create separate resources for them.
-- The video does not create Report templates, Environments, or Runs. Add an Environment in the app before you start a Run. Read [Run a saved Flow](./run-a-saved-flow/).
-- The video does not link a GitHub repository to the System. Read [Gate pull requests](./gate-pull-requests/).
+- The video does not create Report templates, Environments, or Runs. Add an Environment in the app before you start a Run. Read [Run a saved Flow](/run-a-saved-flow/).
+- The video does not link a GitHub repository to the System. Read [Gate pull requests](/gate-pull-requests/).
 - Check the System settings after the agent creates the System. In the video, the System came back with pull request gate enforcement on and approval scoped to the head commit. The agent reported these values as defaults that it did not choose.
 - The agent writes different text each time. Your proposal and your Flows differ from the video.
 - If your agent cannot use the FidesLayer MCP, use the reviewed proposal as a manual handoff. Create the System and the Flows yourself with the steps below.
@@ -239,7 +239,7 @@ An **Environment** holds the target address and the sign-in hints for one target
 
 ### 5. Create a Flow
 
-A **Flow** describes one journey that you want to validate. Read [Create and edit a Flow](./create-a-flow/) for more detail.
+A **Flow** describes one journey that you want to validate. Read [Create and edit a Flow](/create-a-flow/) for more detail.
 
 1. Click **System Flows**.
 2. Click **New flow**.
@@ -248,7 +248,7 @@ A **Flow** describes one journey that you want to validate. Read [Create and edi
 
 ### 6. Start a Run
 
-A Run connects one Flow to one Environment. Read [Run a saved Flow](./run-a-saved-flow/) for more detail.
+A Run connects one Flow to one Environment. Read [Run a saved Flow](/run-a-saved-flow/) for more detail.
 
 1. On the **Flows** page, click **Start run** on your Flow.
 2. Watch the stages on the Run page: **Queued**, **Starting agent**, **Running checks**, **Collecting evidence** and **Report pending**.
@@ -263,7 +263,7 @@ FidesLayer posts a check named `validation` on your pull requests.
 2. Link the repository to your System.
 3. Require the `validation` check in a branch ruleset.
 
-The System settings page has no control to link a repository. Follow [Gate pull requests](./gate-pull-requests/) for the link commands and the ruleset steps.
+The System settings page has no control to link a repository. Follow [Gate pull requests](/gate-pull-requests/) for the link commands and the ruleset steps.
 
 ### 8. Review token access
 
@@ -292,12 +292,12 @@ The FidesLayer MCP connects a compatible agent to your account. This example use
 3. Read the status of the `fideslayer` server. Before you sign in, it shows `Needs authentication`.
 4. Sign in from your agent. Review the access that it asks for before you approve it.
 
-Read [Connect the FidesLayer MCP](./mcp-account-access/) for the sign-in and access boundary.
+Read [Connect the FidesLayer MCP](/mcp-account-access/) for the sign-in and access boundary.
 
 ### Not available yet in the manual setup
 
-- You cannot link a repository to a System in the app. Use the commands in [Gate pull requests](./gate-pull-requests/).
-- The video does not show a pull request with the `validation` check. The [Gate pull requests](./gate-pull-requests/) page shows one.
+- You cannot link a repository to a System in the app. Use the commands in [Gate pull requests](/gate-pull-requests/).
+- The video does not show a pull request with the `validation` check. The [Gate pull requests](/gate-pull-requests/) page shows one.
 - The Run in the recording did not finish. Running a Flow to a finished Report in your organization is not covered here.
 - The app shows token capabilities, but it has no control to create an access token.
 - The video stops before you sign in from your agent.
@@ -352,6 +352,6 @@ You now have a workspace, a System, an Environment, a Flow, and a first Run. Nex
 
 ## Next steps
 
-- [Gate pull requests](./gate-pull-requests/)
-- [Connect the FidesLayer MCP](./mcp-account-access/)
-- [Review a Run report and evidence](./review-run-report-evidence/)
+- [Gate pull requests](/gate-pull-requests/)
+- [Connect the FidesLayer MCP](/mcp-account-access/)
+- [Review a Run report and evidence](/review-run-report-evidence/)
