@@ -4,6 +4,8 @@ description: Install a local Claude Code hook that checks FidesLayer approval be
 audience: integrator
 ---
 
+{/* cspell:ignore xattr */}
+
 The merge hook is a local guard for Claude Code. Before Claude merges a pull request, the hook checks FidesLayer approval for that commit.
 
 The hook is not enforcement. It does not stop every merge. To require approval, use a required check in your repository. The FidesLayer GitHub App posts the check named `validation`. Require that check. See [Gate pull requests](/gate-pull-requests/).
@@ -23,14 +25,20 @@ The hook is not enforcement. It does not stop every merge. To require approval, 
    | Intel Mac             | `merge-hook-x86_64-apple-darwin`      |
    | Linux (x86_64, glibc) | `merge-hook-x86_64-unknown-linux-gnu` |
 
-   Each asset has a matching `.sha256` file. To check the download, run `shasum -a 256 -c` with that file.
+   Each asset has a matching `.sha256` file. To check the download, run the command for your system with that file:
+
+   - macOS: `shasum -a 256 -c merge-hook-aarch64-apple-darwin.sha256`
+   - Linux: `sha256sum -c merge-hook-x86_64-unknown-linux-gnu.sha256`
 
 2. Make the file executable and run the install command. This example is for Apple silicon:
 
    ```sh
    chmod +x merge-hook-aarch64-apple-darwin
+   xattr -d com.apple.quarantine ./merge-hook-aarch64-apple-darwin
    ./merge-hook-aarch64-apple-darwin install
    ```
+
+   On macOS, the `xattr` command removes the quarantine flag that the browser adds to a downloaded file. Without it, Gatekeeper blocks the binary. On Linux, skip the `xattr` command.
 
 The `install` command does three things:
 
