@@ -6,7 +6,7 @@ audience: integrator
 
 {/* cspell:ignore xattr */}
 
-The merge hook is a local guard for Claude Code. Before Claude merges a pull request, the hook checks FidesLayer approval for that commit.
+The merge hook is a local guard for Claude Code. Before Claude merges a pull request, the hook checks FidesLayer approval for that commit. You install it with the `fideslayer` command-line tool.
 
 The hook is not enforcement. It does not stop every merge. To require approval, use a required check in your repository. The FidesLayer GitHub App posts the check named `validation`. Require that check. See [Gate pull requests](/gate-pull-requests/).
 
@@ -17,52 +17,50 @@ The hook is not enforcement. It does not stop every merge. To require approval, 
 
 ## Install the hook
 
-1. Download the hook binary for your machine from the [latest GitHub release](https://github.com/fideslayer/merge-hook/releases/latest) of the `merge-hook` project:
+1. Download the `fideslayer` binary for your machine from the [latest GitHub release](https://github.com/fideslayer/cli/releases/latest) of the `cli` project:
 
    | Machine               | Asset                                 |
    | --------------------- | ------------------------------------- |
-   | Apple silicon Mac     | `merge-hook-aarch64-apple-darwin`     |
-   | Intel Mac             | `merge-hook-x86_64-apple-darwin`      |
-   | Linux (x86_64, glibc) | `merge-hook-x86_64-unknown-linux-gnu` |
+   | Apple silicon Mac     | `fideslayer-aarch64-apple-darwin`     |
+   | Intel Mac             | `fideslayer-x86_64-apple-darwin`      |
+   | Linux (x86_64, glibc) | `fideslayer-x86_64-unknown-linux-gnu` |
 
    Each asset has a matching `.sha256` file. To check the download, run the command for your system with that file:
 
-   - macOS: `shasum -a 256 -c merge-hook-aarch64-apple-darwin.sha256`
-   - Linux: `sha256sum -c merge-hook-x86_64-unknown-linux-gnu.sha256`
+   - macOS: `shasum -a 256 -c fideslayer-aarch64-apple-darwin.sha256`
+   - Linux: `sha256sum -c fideslayer-x86_64-unknown-linux-gnu.sha256`
 
 2. Make the file executable and run the install command. This example is for Apple silicon:
 
    ```sh
-   chmod +x merge-hook-aarch64-apple-darwin
-   xattr -d com.apple.quarantine ./merge-hook-aarch64-apple-darwin
-   ./merge-hook-aarch64-apple-darwin install
+   chmod +x fideslayer-aarch64-apple-darwin
+   xattr -d com.apple.quarantine ./fideslayer-aarch64-apple-darwin
+   ./fideslayer-aarch64-apple-darwin hook install
    ```
 
    On macOS, the `xattr` command removes the quarantine flag that the browser adds to a downloaded file. Without it, Gatekeeper blocks the binary. On Linux, skip the `xattr` command.
 
-The `install` command does three things:
+The `hook install` command does three things:
 
-- Copies the binary to `~/.fideslayer/merge-hook`.
-- Adds one `PreToolUse` entry to your Claude Code `settings.json` for Bash commands and MCP merge tools. It keeps every other setting and the file mode of `settings.json`.
+- Copies the binary to `~/.fideslayer/fideslayer`.
+- Adds one `PreToolUse` entry to your Claude Code `settings.json` for Bash commands and MCP merge tools. The entry runs `fideslayer merge check`. It keeps every other setting and the file mode of `settings.json`.
 - Starts sign-in. Your browser opens to the FidesLayer sign-in page.
 
-Running `install` again does not add a second entry.
+Running `hook install` again does not add a second entry. It rewrites the existing settings entry, and it signs you in again.
 
-To build the hook from source, run `cargo build --release` in the `merge-hook` repository. The binary is `target/release/merge-hook`.
+## Move from the older merge hook
 
-## Move from the Python script
-
-If you installed the older Python hook (`merge-hook.py`), install the new binary as described above. The `install` command replaces the old `merge-hook.py` entry in `settings.json`. Claude Code then runs the new hook. You do not need to remove the old entry first.
+If you installed an older merge hook, either the Rust binary at `~/.fideslayer/merge-hook` or the Python script at `~/.fideslayer/merge-hook.py`, run `hook install` with the new binary as described above. The command replaces the old entry in `settings.json`. Claude Code then runs the new hook. You do not need to remove the old entry first. The command does not delete the old file. You can delete it yourself.
 
 ## Sign in again
 
-Run `login` when the hook reports that you are signed out or that sign-in expired:
+Run `hook install` again when the hook reports that you are signed out or that sign-in expired:
 
 ```sh
-~/.fideslayer/merge-hook login
+~/.fideslayer/fideslayer hook install
 ```
 
-The hook stores your sign-in in `~/.fideslayer/auth.json` with file mode `0600`. It does not print your tokens.
+This command signs you in again. It also rewrites the settings entry, and it does not add a second entry. The hook stores your sign-in in `~/.fideslayer/auth.json`. The file has file mode `0600` when it is created. The hook does not print your tokens.
 
 ## What the hook blocks
 
@@ -108,12 +106,14 @@ Use a required check in your repository to enforce approval for every merge.
 
 ## Remove the hook
 
-To remove the hook entry, run:
+The `fideslayer` command has no uninstall command. To remove the hook by hand:
 
-```sh
-~/.fideslayer/merge-hook uninstall
-```
+1. Open your Claude Code `settings.json`. It is `~/.claude/settings.json`, or `settings.json` in the folder named by `CLAUDE_CONFIG_DIR` when that variable is set.
+2. In `hooks.PreToolUse`, delete the entry whose `command` ends with `fideslayer" merge check`. The command looks like `"<your home folder>/.fideslayer/fideslayer" merge check`. If that matcher entry has no other hooks, delete the whole matcher entry. Keep every other setting.
+3. Delete the binary, your sign-in and the tracked list:
 
-The command removes only the hook entry from your Claude Code settings. It keeps the binary and your sign-in.
+   ```sh
+   rm -r ~/.fideslayer
+   ```
 
-To remove your sign-in, delete `~/.fideslayer/auth.json`.
+   This also deletes `~/.fideslayer/auth.json` and `~/.fideslayer/tracked.json`.
