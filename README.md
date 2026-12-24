@@ -51,6 +51,7 @@ The `Documentation CI/CD` workflow runs linting, spellchecking, formatting check
 - `astro.config.mjs` — site metadata and navigation.
 - `.github/workflows/docs.yml` — build and publication automation.
 - `DEPLOYMENT.md` — one-time Cloudflare and GitHub setup.
+- `.changeset/` — pending release notes for Changesets.
 
 ## MCP boundaries
 
