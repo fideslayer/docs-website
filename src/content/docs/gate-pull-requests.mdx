@@ -31,7 +31,7 @@ Use one gate for each repository. Delete the workflow file when you move to the 
 
 ## Set up the App (for humans)
 
-Do these steps once for each repository. Link each repository to your existing System. Do not create a new System. One System can hold many repositories.
+Do these steps once for each repository. Link each repository to your System. If you already have a System, use it. Do not create a second one for each repository.
 
 1. Sign in to GitHub. Open the [FidesLayer App page](https://github.com/apps/fideslayer). The page shows an **Install** button only after you sign in. Click **Install**.
 2. Open the account or organization **Settings**, then **Applications**. Click **FidesLayer**, then **Configure**.
@@ -46,28 +46,31 @@ Do these steps once for each repository. Link each repository to your existing S
 
    The output must be a number. If it is not, check `REPO`.
 
-5. Link the repository to your System. Use `REPO_ID` from step 4. Other links stay. Set these values first:
+5. Link the repository to your System. Use `REPO_ID` from step 4. Set `SYSTEM_ID` first. Your agent reads it with the MCP tool `list_systems`. Ask the System owner if more than one System could match. If you have no System yet, create one first.
 
-   - `SYSTEM_ID`: your agent reads it with the MCP tool `list_systems`. Ask the System owner if more than one System could match. If you have no System yet, create one first.
-   - `FIDESLAYER_TOKEN`: the FidesLayer app has no control to create an access token. Use a token with the `fideslayer:write` scope.
+   Then answer one question: does the System already have a repository? Ask your agent to call `get_system_github_repository`. A 404 answer means no.
 
-   ```sh
-   SYSTEM_ID="<your-system-id>"
-   FIDESLAYER_TOKEN="<your-access-token>"
-   curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repositories/$REPO_ID" \
-     -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
-     -H "Content-Type: application/json" \
-     -d "{\"repository\":\"$REPO\"}"
-   ```
+   - **No repository yet.** Use the coding agent with the MCP server `https://mcp.fideslayer.com/mcp`. No raw token is needed. The agent gets `workspace_id` from `fideslayer_list_workspaces` and `system_id` from `list_systems`. Then it calls `link_system_github_repository` with the body `{"repository_id","repository"}`. It confirms with `get_system_github_repository`.
+   - **The System already has a repository.** Do not use `link_system_github_repository`. It replaces a single link and fails with 409 when the System has more than one. Use the REST API. The PUT request adds a link. Other links stay. It needs an access token with the `fideslayer:write` scope. The FidesLayer website cannot create one today.
 
-   For the first repository of a System, skip this command. If `get_system_github_repository` answers 404, your agent can link the repository with the MCP tool `link_system_github_repository` instead. That needs no raw token. The MCP tool replaces a single link. It fails with 409 when the System has more than one repository.
+     ```sh
+     SYSTEM_ID="<your-system-id>"
+     FIDESLAYER_TOKEN="<your-access-token>"
+     curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repositories/$REPO_ID" \
+       -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
+       -H "Content-Type: application/json" \
+       -d "{\"repository\":\"$REPO\"}"
+     ```
 
-6. Read the list of links. Check that an entry has `repository_id` set to `REPO_ID`.
+6. Confirm the link.
 
-   ```sh
-   curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repositories" \
-     -H "Authorization: Bearer $FIDESLAYER_TOKEN"
-   ```
+   - **No repository yet:** ask your agent to call `get_system_github_repository`. The answer must show `REPO_ID`.
+   - **The System already has a repository:** read the list of links. Check that an entry has `repository_id` set to `REPO_ID`.
+
+     ```sh
+     curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repositories" \
+       -H "Authorization: Bearer $FIDESLAYER_TOKEN"
+     ```
 
 7. Require the check. Click **Settings**, then **Rules**, then **Rulesets**. Open a branch ruleset. Turn on **Require status checks to pass**. Add `validation` and set its source to **Any source**.
 
@@ -80,17 +83,19 @@ Give this prompt to your agent. Do not put any token in the prompt.
 ```text
 Set up the FidesLayer PR gate for the repository acme/shop.
 
-Use your existing FidesLayer System for this repository. Do not create a new System. One System can hold many repositories. Use the FidesLayer REST API at https://registry.fideslayer.com and the MCP server https://mcp.fideslayer.com/mcp. Use a token that has the fideslayer:write scope. Get the token from your client. If you cannot read the raw token from your client, stop and tell the owner. Do not print it and do not write it to files.
+If you already have a System, use it. Do not create a second one for each repository. One System can hold many repositories. Use the MCP server https://mcp.fideslayer.com/mcp and the FidesLayer REST API at https://registry.fideslayer.com.
 - `workspace_id`: call the MCP tool `fideslayer_list_workspaces` and use the workspace for this repository.
 - `system_id`: call the MCP tool `list_systems` and use the System for this repository. Ask the System owner if more than one System could match.
 
 Steps:
 1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
 2. Read the numeric repository id with `gh api repos/acme/shop --jq .id`.
-3. Send `PUT` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories/{repository_id}`. Send the same `fideslayer:write` token as a Bearer token. The body is `{"repository": "acme/shop"}`. For the first repository of a System, `get_system_github_repository` answers 404. Then you can call the MCP tool `link_system_github_repository` instead. It replaces a single link and fails with 409 when the System has more than one repository.
-4. Send `GET` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories`. Send the same token as a Bearer token. Confirm that the list holds the repository id from step 2.
-5. Do not change branch rules. The owner sets the required check.
-6. Report the link result to the owner.
+3. Call the MCP tool `get_system_github_repository` for `system_id`. A 404 answer means the System has no repository yet. Then do step 4. Otherwise do step 5.
+4. No repository yet: call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and the body `{"repository_id": "<repository id>", "repository": "acme/shop"}`. No raw token is needed. Then do step 6.
+5. The System already has a repository: do not call `link_system_github_repository`. It replaces a single link and fails with 409 when the System has more than one. Send `PUT` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories/{repository_id}` with the body `{"repository": "acme/shop"}`. Send an access token that has the fideslayer:write scope as a Bearer token. Get the token from your client. If you cannot get it, stop and tell the owner. Do not print the token and do not write it to files. Then send `GET` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories` with the same token. Confirm that the list holds the repository id from step 2.
+6. Confirm the link. Call `get_system_github_repository`. The answer must show the repository id from step 2.
+7. Do not change branch rules. The owner sets the required check.
+8. Report the link result to the owner.
 ```
 
 ## Validate each pull request (for agents)
@@ -204,7 +209,7 @@ Use the Action when you cannot install the App. The Action has no secret. It sig
 
 1. Copy the workflow below to `.github/workflows/fideslayer-validate.yml` in your repository.
 2. Paste your System id into `FIDESLAYER_SYSTEM_ID`. The id is not a secret.
-3. Link the repository to your System with the link command in [Set up the App (for humans)](#set-up-the-app-for-humans). The Action needs the link too.
+3. Link the repository to your System as described in step 5 of [Set up the App (for humans)](#set-up-the-app-for-humans). The Action needs the link too.
 4. Leave the check optional during a pilot. Then require `validation` with source **Any source**.
 5. When the check reports no run, follow the agent loop above. Then re-run the job:
 
@@ -329,7 +334,7 @@ jobs:
 
 Check these causes in order:
 
-- **The repository is not linked to a System.** Run the read command in [Set up the App (for humans)](#set-up-the-app-for-humans). An empty list, or no entry for the repository id, means no link exists.
+- **The repository is not linked to a System.** Run the check in step 6 of [Set up the App (for humans)](#set-up-the-app-for-humans). Use `get_system_github_repository` for the MCP way, or the read command for the REST way. A 404 answer, an empty list, or no entry for the repository id means no link exists.
 - **The App is not installed on the repository.** Open the account or organization **Settings**, then **Applications**, and check the FidesLayer entry.
 - **The run has no GitHub fields.** A run without `github` does not post a check. Create the run with the API request in the agent loop.
 
@@ -340,7 +345,7 @@ Check these causes in order:
 
 ### The Action reports `404` with `repository_not_linked`
 
-The repository is not linked to the System in the workflow. Run the link command, then re-run the job.
+The repository is not linked to the System in the workflow. Link it as described in step 5, then re-run the job.
 
 ### The Action reports `401`
 
