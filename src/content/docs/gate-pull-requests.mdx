@@ -256,7 +256,7 @@ permissions:
 
 env:
   REGISTRY_URL: https://registry.fideslayer.com
-  FIDESLAYER_SYSTEM_ID: "" # paste your System id here (not a secret)
+  FIDESLAYER_SYSTEM_ID: "" # your System id from the FidesLayer web app (not a secret)
   OIDC_AUDIENCE: https://registry.fideslayer.com
   POLL_INTERVAL_SECONDS: 30
   POLL_TIMEOUT_SECONDS: 1200
@@ -274,15 +274,23 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PR: ${{ github.event.pull_request.number }}
           RUN_ID: ${{ github.run_id }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
+          bad_json() { echo "Registry sent invalid JSON (HTTP $1) for $SHA (GitHub run $RUN_ID). Re-run this check. If it repeats, report it to FidesLayer." >&2; exit 1; }
+          comment_failed() { echo "Could not read or write the PR comment (gh api exit $1). The job needs pull-requests: write." >&2; exit "$1"; }
           if [ -z "$FIDESLAYER_SYSTEM_ID" ]; then
             echo "Set FIDESLAYER_SYSTEM_ID in the workflow env to your System id from the FidesLayer web app." >&2
+            exit 1
+          fi
+          if [ -n "$HEAD_REPO" ] && [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "Fork pull requests cannot use this gate: GitHub gives them no OIDC token. Open the PR from a branch in this repository." >&2
             exit 1
           fi
           deadline=$((SECONDS + POLL_TIMEOUT_SECONDS))
           status=pending
           run_id=
           report_url=
+          fault=
           pr_arg=()
           if [ -n "$PR" ]; then pr_arg=(--data-urlencode "pr=$PR"); fi
           while :; do
@@ -299,20 +307,31 @@ jobs:
               -H "Authorization: Bearer $jwt" \
               -G "$REGISTRY_URL/api/v1/systems/$FIDESLAYER_SYSTEM_ID/pr-validations" \
               --data-urlencode "sha=$SHA" "${pr_arg[@]}") || code=000
+            err= trace= reason= what=
+            if [ "$code" = 000 ]; then
+              what="the registry was not reachable (GitHub run $RUN_ID)"
+            elif [ "$code" != 200 ]; then
+              { read -r err; read -r trace; read -r reason; } < <(jq -r '(.error // "" | tostring | gsub("[\r\n]+"; " ")), (.trace_id // ""), (.reason // "")' resp.json 2>/dev/null) || true
+              [ -n "$err" ] || err=$([ "$code" = 429 ] && echo "the registry is busy" || echo "no error text")
+              what="HTTP $code: $err (GitHub run $RUN_ID${trace:+, trace code $trace})"
+            fi
+            refused="Registry returned HTTP $code for system $FIDESLAYER_SYSTEM_ID. Check the System id and the FidesLayer status. Registry answer: $what"
+            case "$code:$reason" in 200:*|404:no_run|404:repository_not_linked) ;; *) echo "Registry request failed: $what" ;; esac
             case "$code" in
               200)
-                status=$(jq -r '.status // "pending"' resp.json)
+                fault=
+                status=$(jq -r '.status // "pending"' resp.json) || bad_json 200
                 run_id=$(jq -r '.run_id // empty' resp.json)
                 report_url=$(jq -r '.report_url // empty' resp.json) ;;
               401|403) status=denied; break ;;
               404)
-                if [ "$(jq -r '.reason // empty' resp.json)" = repository_not_linked ]; then
-                  status=notlinked
-                else
-                  status=norun # no run: the agent must create one
-                fi
-                break ;;
-              *) status=pending ;; # registry not reachable: retry
+                case "$reason" in
+                  no_run) status=norun; break ;; # no run: the agent must create one
+                  repository_not_linked) status=notlinked; break ;;
+                  *) status=refused; break ;; # not retried; the final text says what failed
+                esac ;;
+              000|429|5??) fault=$what; status=pending ;; # retry; the last fault goes to the final text
+              *) echo "$refused" >&2; exit 1 ;;
             esac
             case "$status" in approved|failed|rejected) break ;; esac
             [ "$SECONDS" -ge "$deadline" ] && break
@@ -322,11 +341,17 @@ jobs:
           case "$status" in
             approved) text="FidesLayer: approved for $SHA." ;;
             failed|rejected) text="FidesLayer: $status for $SHA." ;;
-            denied) text="FidesLayer rejected the GitHub OIDC token for $REPO (audience or issuer mismatch)." ;;
+            denied) text="FidesLayer rejected the GitHub OIDC token for $REPO (audience or issuer mismatch). Registry answer: $what" ;;
             notlinked) text="This repository is not linked to a FidesLayer System. Link $REPO to your System in the FidesLayer web app, then re-run this check. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
+            refused) text="$refused" ;;
             norun) text="No FidesLayer run for $REPO@$SHA. Agent: pick the matching flows with list_flows and get_flow on the FidesLayer MCP server, build your plan, create a run with create_run_for_flow (flow_id plus github with repository_id, repository, pr_number and head_sha), run it, submit it with submit_run_result, then re-run this check. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
             *) text="Run ${run_id:-unknown} for $SHA is still pending. Re-run this check after it is submitted. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
           esac
+          if [ "$status" = pending ] && [ -n "$fault" ]; then
+            text="The last request to the registry failed, so the state of the run is not known. This is not a fault of the pull request."
+            [ -n "$run_id" ] && text="$text The last known FidesLayer run is $run_id."
+            text="$text Re-run later: gh run rerun $RUN_ID --repo $REPO (last registry fault: $fault)"
+          fi
           [ -n "$report_url" ] && text="$text [Report]($report_url)"
 
           echo "$text" >> "$GITHUB_STEP_SUMMARY"
@@ -335,12 +360,14 @@ jobs:
           if [ -n "$PR" ]; then
             marker='<!-- fideslayer-validate -->'
             msg="$marker"$'\n'"$text"
-            id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
-              -q "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")
+            # Only the bot's own marker comment counts: a person can copy the marker text.
+            found=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+              -q "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\")))][0].id // empty") || comment_failed $?
+            id=$(printf '%s\n' "$found" | head -n 1) # --paginate prints one result per page
             if [ -n "$id" ]; then
-              gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$msg" >/dev/null
+              gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$msg" >/dev/null || comment_failed $?
             else
-              gh api "repos/$REPO/issues/$PR/comments" -f body="$msg" >/dev/null
+              gh api "repos/$REPO/issues/$PR/comments" -f body="$msg" >/dev/null || comment_failed $?
             fi
           fi
 
