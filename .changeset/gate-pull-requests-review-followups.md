@@ -2,4 +2,4 @@
 "fideslayer-docs": patch
 ---
 
-Clarify how to link a repository to a System for the gate: match the System to the repository, show the MCP argument shape, and say that the human setup needs an agent or the API fallback.
+Gate pull requests: link each repository to your existing System with the REST PUT, and read the links with the REST GET. Agents must not use the MCP link tool on a System that already has a repository.
