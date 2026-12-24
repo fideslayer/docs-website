@@ -36,15 +36,18 @@ Do these steps once for each repository. Link each repository to your existing S
 1. Sign in to GitHub. Open the [FidesLayer App page](https://github.com/apps/fideslayer). The page shows an **Install** button only after you sign in. Click **Install**.
 2. Open the account or organization **Settings**, then **Applications**. Click **FidesLayer**, then **Configure**.
 3. Select **Only select repositories**. Select the repository that you want to gate.
-4. Get the numeric id of the repository:
+4. Get the numeric id of the repository. The command sets `REPO_ID` and prints it:
 
    ```sh
-   gh api repos/acme/shop --jq .id
+   REPO_ID=$(gh api repos/acme/shop --jq .id)
+   echo "$REPO_ID"
    ```
 
-5. Link the repository to your System. Use the id from step 4. Other links stay. Match the System to the repository. If more than one System exists, ask the owner which one to use. Set `SYSTEM_ID` to your System id. Set `FIDESLAYER_TOKEN` to a token with the `fideslayer:write` scope. Set `REPO_ID` to the id from step 4.
+5. Link the repository to your System. Use `REPO_ID` from step 4. Other links stay. Match the System to the repository. If more than one System exists, ask the owner which one to use. Set these values first. Use a token with the `fideslayer:write` scope.
 
    ```sh
+   SYSTEM_ID="<your-system-id>"
+   FIDESLAYER_TOKEN="<your-access-token>"
    curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repositories/$REPO_ID" \
      -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
      -H "Content-Type: application/json" \
@@ -76,8 +79,8 @@ Use your existing FidesLayer System for this repository. Do not create a new Sys
 Steps:
 1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
 2. Read the numeric repository id with `gh api repos/acme/shop --jq .id`.
-3. Send `PUT /api/v1/systems/{system_id}/github-repositories/{repository_id}` with the body `{"repository": "acme/shop"}`. Do not call the MCP tool `link_system_github_repository` on a System that already has a repository. It replaces the existing link.
-4. Send `GET /api/v1/systems/{system_id}/github-repositories`. Confirm that the list holds the repository id from step 2.
+3. Send `PUT` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories/{repository_id}`. Send the same `fideslayer:write` token as a Bearer token. The body is `{"repository": "acme/shop"}`. Do not call the MCP tool `link_system_github_repository` on a System that already has a repository. It replaces the existing link.
+4. Send `GET` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories`. Send the same token as a Bearer token. Confirm that the list holds the repository id from step 2.
 5. Do not change branch rules. The owner sets the required check.
 6. Report the link result to the owner.
 ```
