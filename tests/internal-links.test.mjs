@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
+import GithubSlugger from "github-slugger";
 
 const docs = new URL("../src/content/docs/", import.meta.url);
 
@@ -10,30 +11,20 @@ const route = (file) =>
     "/",
   );
 
-// Strip fenced code blocks so example links inside them are not checked.
+// Strip fenced code blocks, also when indented, so example links are not checked.
 const withoutFences = (text) =>
-  text.replace(/^(```|~~~)[\s\S]*?^\1[^\n]*$/gm, "");
+  text.replace(/^[ \t]*(```+|~~~+)[\s\S]*?^[ \t]*\1[^\n]*$/gm, "");
 
-// Heading text to anchor id, following GitHub-style slugs as Starlight does.
-const slugify = (text) =>
-  text
-    .replace(/\{#[^}]+\}\s*$/, "")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/[`*]/g, "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\p{M} _-]/gu, "")
-    .replace(/ /g, "-");
-
+// Starlight builds heading ids with github-slugger, so do the same here.
 const anchorsOf = (text) => {
-  const ids = new Set();
-  const seen = new Map();
+  const ids = new Set(["_top"]);
+  const slugger = new GithubSlugger();
   for (const [, heading] of text.matchAll(/^#{1,6}[ \t]+(.+?)[ \t]*$/gm)) {
-    const base = slugify(heading);
-    const n = seen.get(base) ?? 0;
-    seen.set(base, n + 1);
-    ids.add(n ? `${base}-${n}` : base);
     const custom = heading.match(/\{#([^}]+)\}\s*$/);
+    const plain = heading
+      .replace(/\{#[^}]+\}\s*$/, "")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+    ids.add(slugger.slug(plain));
     if (custom) ids.add(custom[1]);
   }
   for (const [, id] of text.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)) {
@@ -43,13 +34,13 @@ const anchorsOf = (text) => {
 };
 
 // Inline links with or without a title, angle-bracket links, reference
-// definitions, and JSX href attributes.
+// definitions (not footnotes), and JSX href attributes.
 const hrefsOf = (text) =>
   [
     ...text.matchAll(
       /\]\(\s*(?:<([^>\n]+)>|([^)\s]+))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g,
     ),
-    ...text.matchAll(/^\s{0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]+)>|(\S+))/gm),
+    ...text.matchAll(/^\s{0,3}\[(?!\^)[^\]\n]+\]:\s*(?:<([^>\n]+)>|(\S+))/gm),
     ...text.matchAll(
       /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*"([^"]*)"\s*\})/g,
     ),
@@ -80,7 +71,13 @@ test("internal docs links resolve to a page", async () => {
         broken.push(`${file}: ${href}`);
         continue;
       }
-      const fragment = decodeURIComponent(url.hash.slice(1));
+      let fragment;
+      try {
+        fragment = decodeURIComponent(url.hash.slice(1));
+      } catch {
+        broken.push(`${file}: ${href} (malformed anchor)`);
+        continue;
+      }
       if (fragment && !routes.get(target).has(fragment)) {
         broken.push(`${file}: ${href} (no anchor "${fragment}")`);
       }
