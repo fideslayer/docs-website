@@ -46,12 +46,12 @@ Do these steps once for each repository. Link each repository to your System. If
 
    The output must be a number. If it is not, check `REPO`.
 
-5. Link the repository to your System. Use `REPO_ID` from step 4. Set `SYSTEM_ID` first. Your agent reads it with the MCP tool `list_systems`. Ask the System owner if more than one System could match. If you have no System yet, create one first.
+5. Link the repository to your System. Use `REPO_ID` from step 4. The REST block below sets `SYSTEM_ID`. Your agent can read the id with the MCP tool `list_systems`. Ask the System owner if more than one System could match. If you have no System yet, create one first.
 
-   Then answer one question: does the System already have a repository? Ask your agent to call `get_system_github_repository`. A 404 answer means no.
+   Then answer one question: does the System already have a repository? Ask your agent to call `get_system_github_repository`. A 404 answer means no. A 409 answer means the System already has repositories. Use the REST way.
 
-   - **No repository yet.** Use the coding agent with the MCP server `https://mcp.fideslayer.com/mcp`. No raw token is needed. The agent gets `workspace_id` from `fideslayer_list_workspaces` and `system_id` from `list_systems`. Then it calls `link_system_github_repository` with the body `{"repository_id","repository"}`. It confirms with `get_system_github_repository`.
-   - **The System already has a repository.** Do not use `link_system_github_repository`. It replaces a single link and fails with 409 when the System has more than one. Use the REST API. The PUT request adds a link. Other links stay. It needs an access token with the `fideslayer:write` scope. The FidesLayer website cannot create one today.
+   - **No repository yet.** Use the coding agent with the MCP server `https://mcp.fideslayer.com/mcp`. This needs an MCP client. No raw token is needed. The agent gets `workspace_id` from `fideslayer_list_workspaces` and `system_id` from `list_systems`. Then it calls `link_system_github_repository` with the body `{"repository_id","repository"}`. It confirms with `get_system_github_repository`.
+   - **The System already has a repository, or your client cannot use MCP tools.** Do not use `link_system_github_repository`. It replaces a single link and fails with 409 when the System has more than one. Use the REST API. The PUT request adds a link. Other links stay. This also works for the first repository. It needs an access token with the `fideslayer:write` scope. The FidesLayer website cannot create one today.
 
      ```sh
      SYSTEM_ID="<your-system-id>"
@@ -64,8 +64,8 @@ Do these steps once for each repository. Link each repository to your System. If
 
 6. Confirm the link.
 
-   - **No repository yet:** ask your agent to call `get_system_github_repository`. The answer must show `REPO_ID`.
-   - **The System already has a repository:** read the list of links. Check that an entry has `repository_id` set to `REPO_ID`.
+   - **Linked with MCP tools:** ask your agent to call `get_system_github_repository`. The answer must show `REPO_ID`.
+   - **Linked with the REST API:** read the list of links with the `GET` request below. Check that an entry has `repository_id` set to `REPO_ID`.
 
      ```sh
      curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repositories" \
