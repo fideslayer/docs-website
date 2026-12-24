@@ -48,10 +48,14 @@ Do these steps once for each repository. Link each repository to your System. If
 
 5. Link the repository to your System. Use `REPO_ID` from step 4. The REST block below sets `SYSTEM_ID`. Your agent can read the id with the MCP tool `list_systems`. Ask the System owner if more than one System could match. If you have no System yet, create one first.
 
-   Then answer one question: does the System already have a repository? Ask your agent to call `get_system_github_repository`. A 404 answer means no. A 409 answer means the System already has repositories. Use the REST way.
+   Then answer one question: does the System already have a repository? Ask your agent to call `get_system_github_repository`. Read the answer:
 
-   - **No repository yet.** Use the coding agent with the MCP server `https://mcp.fideslayer.com/mcp`. This needs an MCP client. No raw token is needed. The agent gets `workspace_id` from `fideslayer_list_workspaces` and `system_id` from `list_systems`. Then it calls `link_system_github_repository` with the body `{"repository_id","repository"}`. It confirms with `get_system_github_repository`.
-   - **The System already has a repository, or your client cannot use MCP tools.** Do not use `link_system_github_repository`. It replaces a single link and fails with 409 when the System has more than one. Use the REST API. The PUT request adds a link. Other links stay. This also works for the first repository. It needs an access token with the `fideslayer:write` scope. The FidesLayer website cannot create one today.
+   - **404:** no repository. Use the MCP way below.
+   - **200:** one repository. If it is this same repository, it is already linked. Go to step 6. If it is another repository, use the REST way below.
+   - **409:** more than one repository. Use the REST way below.
+
+   - **MCP way (404).** Use the coding agent with the MCP server `https://mcp.fideslayer.com/mcp`. This needs an MCP client. No raw token is needed. The agent gets `workspace_id` from `fideslayer_list_workspaces` and `system_id` from `list_systems`. Then it calls `link_system_github_repository` with the body `{"repository_id": "<repository id>", "repository": "acme/shop"}`. It confirms with `get_system_github_repository`.
+   - **REST way (200 with another repository, 409, or no MCP tools).** Do not use `link_system_github_repository`. It replaces a single link and fails with 409 when the System has more than one. Use the REST API. The PUT request adds a link. Other links stay. This also works for the first repository. It needs an access token with the `fideslayer:write` scope. The FidesLayer website cannot create one today.
 
      ```sh
      SYSTEM_ID="<your-system-id>"
@@ -90,7 +94,7 @@ If you already have a System, use it. Do not create a second one for each reposi
 Steps:
 1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
 2. Read the numeric repository id with `gh api repos/acme/shop --jq .id`.
-3. Call the MCP tool `get_system_github_repository` for `system_id`. A 404 answer means the System has no repository yet. Then do step 4. If the System already has one repository, or the answer is 409, do step 5.
+3. Call the MCP tool `get_system_github_repository` with `system_id` and `workspace_id`. A 404 answer means the System has no repository yet. Then do step 4. If the answer is 200 and shows the repository id from step 2, the repository is already linked. Do not change it. Skip to step 8. If the answer is 200 and shows another repository, or the answer is 409, do step 5. On any other error, for example 401 or 403, stop and report it to the owner.
 4. No repository yet: call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and the body `{"repository_id": "<repository id>", "repository": "acme/shop"}`. No raw token is needed. Then do step 6.
 5. The System already has a repository: do not call `link_system_github_repository`. It replaces a single link and fails with 409 when the System has more than one. Send `PUT` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories/{repository_id}` with the body `{"repository": "acme/shop"}`. Send an access token that has the fideslayer:write scope as a Bearer token. Get the token from your client. If you cannot get it, stop and tell the owner. Do not print the token and do not write it to files. Then do step 6.
 6. Confirm the link. After step 4, call `get_system_github_repository`. The answer must show the repository id from step 2. After step 5, do not call `get_system_github_repository`. It can answer 409. Send `GET` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories` with the same token. The list must hold the repository id from step 2.
@@ -334,7 +338,7 @@ jobs:
 
 Check these causes in order:
 
-- **The repository is not linked to a System.** Run the check in step 6 of [Set up the App (for humans)](#set-up-the-app-for-humans). Use `get_system_github_repository` for the MCP way, or the read command for the REST way. A 404 answer, an empty list, or no entry for the repository id means no link exists.
+- **The repository is not linked to a System.** Run the check in step 6 of [Set up the App (for humans)](#set-up-the-app-for-humans). Use `get_system_github_repository` for the MCP way. A 409 answer means the System has more than one repository. Read the list with the GET request for the REST way. A 404 answer, an empty list, or no entry for the repository id means no link exists.
 - **The App is not installed on the repository.** Open the account or organization **Settings**, then **Applications**, and check the FidesLayer entry.
 - **The run has no GitHub fields.** A run without `github` does not post a check. Create the run with the API request in the agent loop.
 
@@ -345,7 +349,7 @@ Check these causes in order:
 
 ### The Action reports `404` with `repository_not_linked`
 
-The repository is not linked to the System in the workflow. Link it as described in step 5, then re-run the job.
+The repository is not linked to the System in the workflow. Link it as described in step 5 of [Set up the App (for humans)](#set-up-the-app-for-humans), then re-run the job.
 
 ### The Action reports `401`
 
