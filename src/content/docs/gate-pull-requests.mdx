@@ -90,10 +90,10 @@ If you already have a System, use it. Do not create a second one for each reposi
 Steps:
 1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
 2. Read the numeric repository id with `gh api repos/acme/shop --jq .id`.
-3. Call the MCP tool `get_system_github_repository` for `system_id`. A 404 answer means the System has no repository yet. Then do step 4. Otherwise do step 5.
+3. Call the MCP tool `get_system_github_repository` for `system_id`. A 404 answer means the System has no repository yet. Then do step 4. If the System already has one repository, or the answer is 409, do step 5.
 4. No repository yet: call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and the body `{"repository_id": "<repository id>", "repository": "acme/shop"}`. No raw token is needed. Then do step 6.
-5. The System already has a repository: do not call `link_system_github_repository`. It replaces a single link and fails with 409 when the System has more than one. Send `PUT` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories/{repository_id}` with the body `{"repository": "acme/shop"}`. Send an access token that has the fideslayer:write scope as a Bearer token. Get the token from your client. If you cannot get it, stop and tell the owner. Do not print the token and do not write it to files. Then send `GET` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories` with the same token. Confirm that the list holds the repository id from step 2.
-6. Confirm the link. Call `get_system_github_repository`. The answer must show the repository id from step 2.
+5. The System already has a repository: do not call `link_system_github_repository`. It replaces a single link and fails with 409 when the System has more than one. Send `PUT` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories/{repository_id}` with the body `{"repository": "acme/shop"}`. Send an access token that has the fideslayer:write scope as a Bearer token. Get the token from your client. If you cannot get it, stop and tell the owner. Do not print the token and do not write it to files. Then do step 6.
+6. Confirm the link. After step 4, call `get_system_github_repository`. The answer must show the repository id from step 2. After step 5, do not call `get_system_github_repository`. It can answer 409. Send `GET` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories` with the same token. The list must hold the repository id from step 2.
 7. Do not change branch rules. The owner sets the required check.
 8. Report the link result to the owner.
 ```
