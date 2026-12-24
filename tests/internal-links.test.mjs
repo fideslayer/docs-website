@@ -13,13 +13,15 @@ const route = (file) =>
 
 // Strip fenced code blocks, also when indented, so example links are not checked.
 const withoutFences = (text) =>
-  text.replace(/^[ \t]*(```+|~~~+)[\s\S]*?^[ \t]*\1[^\n]*$/gm, "");
+  text.replace(/^[ \t]*(```+|~~~+)[\s\S]*?^[ \t]*\1[ \t]*$/gm, "");
 
 // Starlight builds heading ids with github-slugger, so do the same here.
 const anchorsOf = (text) => {
   const ids = new Set(["_top"]);
   const slugger = new GithubSlugger();
-  for (const [, heading] of text.matchAll(/^#{1,6}[ \t]+(.+?)[ \t]*$/gm)) {
+  for (const [, heading] of text.matchAll(
+    /^#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/gm,
+  )) {
     const custom = heading.match(/\{#([^}]+)\}\s*$/);
     const plain = heading
       .replace(/\{#[^}]+\}\s*$/, "")
