@@ -46,7 +46,30 @@ Do these steps once for each repository. Link each repository to your System. If
 
    The output must be a number. If it is not, check `REPO`.
 
-5. Link the repository to your System. Use `REPO_ID` from step 4. Ask your agent to call the MCP tool `registry__put_system_github_repository` with `{"path":{"system_id":"<system id>","repository_id":"<REPO_ID>"},"body":{"repository":"acme/shop"},"workspace_id":"<workspace id>"}`. Send only `repository` in the body. The agent gets `workspace_id` from `fideslayer_list_workspaces` and `system_id` from `registry__list_systems` with `{"query":{},"workspace_id":"<workspace id>"}`. Ask the System owner if more than one System could match. If you have no System yet, create one first. If the tool is missing, reconnect the MCP session, because an old session may not show it.
+5. Link the repository to your System. Use `REPO_ID` from step 4.
+
+   Get the two ids first. Ask your agent to get them:
+
+   - `workspace_id`: call the MCP tool `fideslayer_list_workspaces`.
+   - `system_id`: call the MCP tool `registry__list_systems` with `{"query":{},"workspace_id":"<workspace id>"}`.
+
+   Then ask your agent to call the MCP tool `registry__put_system_github_repository` with these arguments:
+
+   ```json
+   {
+     "path": { "system_id": "<system id>", "repository_id": "<REPO_ID>" },
+     "body": { "repository": "<owner/repo>" },
+     "workspace_id": "<workspace id>"
+   }
+   ```
+
+   Set `<owner/repo>` to the `REPO` value from step 4.
+
+   Send only `repository` in the body.
+
+   Choose the System. Ask the System owner if more than one System could match. If you have no System yet, create one first.
+
+   If the tool is missing, reconnect the MCP session. An old session may not show it.
 
    Without MCP, use the REST API. The PUT request adds a link and keeps the other links. It needs an access token with the `fideslayer:write` scope. The FidesLayer website cannot create one today.
 
@@ -81,13 +104,13 @@ Give this prompt to your agent. Do not put any token in the prompt.
 Set up the FidesLayer PR gate for the repository acme/shop.
 
 If you already have a System, use it. Do not create a second one for each repository. One System can hold many repositories. Use the MCP server https://mcp.fideslayer.com/mcp and the FidesLayer REST API at https://registry.fideslayer.com.
-- `workspace_id`: call the MCP tool `fideslayer_list_workspaces` and use the workspace for this repository.
-- `system_id`: call the MCP tool `registry__list_systems` with `{"query":{},"workspace_id":"<workspace_id>"}` and use the System for this repository. Ask the System owner if more than one System could match.
+- `workspace_id`: call the MCP tool `fideslayer_list_workspaces` and use the workspace for this repository. Without MCP tools, skip this line. The REST path does not need it.
+- `system_id`: call the MCP tool `registry__list_systems` with `{"query":{},"workspace_id":"<workspace_id>"}` and use the System for this repository. Ask the System owner if more than one System could match. Without MCP tools, the owner gives you the System id.
 
 Steps:
 1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
 2. Read the numeric repository id with `gh api repos/acme/shop --jq .id`.
-3. Call the MCP tool `registry__put_system_github_repository` with `{"path":{"system_id":"<system_id>","repository_id":"<repository id>"},"body":{"repository":"acme/shop"},"workspace_id":"<workspace_id>"}`. Send only `repository` in the body. Other links stay. If the tool is missing, reconnect the MCP session and try again. If the call fails, for example with 400, 401 or 403, stop and report it to the owner.
+3. If you have no MCP tools, do step 5. Otherwise, call the MCP tool `registry__put_system_github_repository` with `{"path":{"system_id":"<system_id>","repository_id":"<repository id>"},"body":{"repository":"acme/shop"},"workspace_id":"<workspace_id>"}`. Send only `repository` in the body. Other links stay. If the tool is missing, reconnect the MCP session and try again. If the call fails, for example with 400, 401 or 403, stop and report it to the owner.
 4. Confirm the link. Call the MCP tool `registry__list_system_github_repositories` with `{"path":{"system_id":"<system_id>"},"workspace_id":"<workspace_id>"}`. The list must hold the repository id from step 2.
 5. Only if you have no MCP tools, use the REST API. Send `PUT` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories/{repository_id}` with the body `{"repository": "acme/shop"}`. Then send `GET` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories` and check for the repository id from step 2. Send an access token that has the fideslayer:write scope as a Bearer token. Get the token from your client. If you cannot get it, stop and tell the owner. Do not print the token and do not write it to files.
 6. Do not change branch rules. The owner sets the required check.
