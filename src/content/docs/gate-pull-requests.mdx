@@ -53,6 +53,8 @@ Do these steps once for each repository. Link each repository to your System. If
    - `workspace_id`: call the MCP tool `fideslayer_list_workspaces`.
    - `system_id`: call the MCP tool `registry__list_systems` with `{"query":{},"workspace_id":"<workspace id>"}`.
 
+   Choose the System. Ask the System owner if more than one System could match. If you have no System yet, create one first.
+
    Then ask your agent to call the MCP tool `registry__put_system_github_repository` with these arguments:
 
    ```json
@@ -66,8 +68,6 @@ Do these steps once for each repository. Link each repository to your System. If
    Set `<owner/repo>` to the `REPO` value from step 4.
 
    Send only `repository` in the body.
-
-   Choose the System. Ask the System owner if more than one System could match. If you have no System yet, create one first.
 
    If the tool is missing, reconnect the MCP session. An old session may not show it.
 
