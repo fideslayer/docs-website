@@ -298,21 +298,24 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
-          bad_json() { echo "Registry sent invalid JSON (HTTP $1) for $SHA (GitHub run $RUN_ID). Re-run this check. If it repeats, report it to FidesLayer." >&2; exit 1; }
-          comment_failed() { echo "Could not read or write the PR comment (gh api exit $1). The job needs pull-requests: write." >&2; exit "$1"; }
+          with_run() { echo "$1 (GitHub run $RUN_ID)"; }
+          bad_json() { with_run "Registry sent invalid JSON (HTTP $1) for $SHA. Re-run this check. If it repeats, report it to FidesLayer." >&2; exit 1; }
+          comment_failed() { with_run "Could not read or write the PR comment (gh api exit $1). The job needs pull-requests: write." >&2; exit "$1"; }
           if [ -z "$FIDESLAYER_SYSTEM_ID" ]; then
-            echo "Set FIDESLAYER_SYSTEM_ID in the workflow env to your System id from the FidesLayer web app." >&2
+            with_run "Set FIDESLAYER_SYSTEM_ID in the workflow env to your System id from the FidesLayer web app." >&2
             exit 1
           fi
           if [ -n "$HEAD_REPO" ] && [ "$HEAD_REPO" != "$REPO" ]; then
-            echo "Fork pull requests cannot use this gate: GitHub gives them no OIDC token. Open the PR from a branch in this repository." >&2
+            with_run "Fork pull requests cannot use this gate: GitHub gives them no OIDC token. Open the PR from a branch in this repository." >&2
             exit 1
           fi
           deadline=$((SECONDS + POLL_TIMEOUT_SECONDS))
           status=pending
+          server_secs=0
+          last_5xx=
+          cause=
           run_id=
           report_url=
-          fault=
           pr_arg=()
           if [ -n "$PR" ]; then pr_arg=(--data-urlencode "pr=$PR"); fi
           while :; do
@@ -321,59 +324,70 @@ jobs:
               -G "$ACTIONS_ID_TOKEN_REQUEST_URL" --data-urlencode "audience=$OIDC_AUDIENCE" \
               | jq -r '.value // empty') || jwt=
             if [ -z "$jwt" ]; then
-              echo "Could not get a GitHub OIDC token. Check that the workflow has id-token: write." >&2
+              with_run "Could not get a GitHub OIDC token. Check that the workflow has id-token: write." >&2
               exit 1
             fi
             echo "::add-mask::$jwt"
+            rm -f resp.json
+            # A 5xx whose body transfer breaks stays a server error.
             code=$(curl -sS -o resp.json -w '%{http_code}' \
               -H "Authorization: Bearer $jwt" \
               -G "$REGISTRY_URL/api/v1/systems/$FIDESLAYER_SYSTEM_ID/pr-validations" \
-              --data-urlencode "sha=$SHA" "${pr_arg[@]}") || code=000
-            err= trace= reason= what=
-            if [ "$code" = 000 ]; then
-              what="the registry was not reachable (GitHub run $RUN_ID)"
-            elif [ "$code" != 200 ]; then
-              { read -r err; read -r trace; read -r reason; } < <(jq -r '(.error // "" | tostring | gsub("[\r\n]+"; " ")), (.trace_id // ""), (.reason // "")' resp.json 2>/dev/null) || true
-              [ -n "$err" ] || err=$([ "$code" = 429 ] && echo "the registry is busy" || echo "no error text")
-              what="HTTP $code: $err (GitHub run $RUN_ID${trace:+, trace code $trace})"
-            fi
-            refused="Registry returned HTTP $code for system $FIDESLAYER_SYSTEM_ID. Check the System id and the FidesLayer status. Registry answer: $what"
-            case "$code:$reason" in 200:*|404:no_run|404:repository_not_linked) ;; *) echo "Registry request failed: $what" ;; esac
+              --data-urlencode "sha=$SHA" "${pr_arg[@]}") || [[ $code == 5?? ]] || code=000
             case "$code" in
               200)
-                fault=
+                server_secs=0
+                last_5xx=
+                cause=
                 status=$(jq -r '.status // "pending"' resp.json) || bad_json 200
                 run_id=$(jq -r '.run_id // empty' resp.json)
                 report_url=$(jq -r '.report_url // empty' resp.json) ;;
               401|403) status=denied; break ;;
               404)
-                case "$reason" in
-                  no_run) status=norun; break ;; # no run: the agent must create one
-                  repository_not_linked) status=notlinked; break ;;
-                  *) status=refused; break ;; # not retried; the final text says what failed
-                esac ;;
-              000|429|5??) fault=$what; status=pending ;; # retry; the last fault goes to the final text
-              *) echo "$refused" >&2; exit 1 ;;
+                reason=$(jq -r '.reason // empty' resp.json) || bad_json 404
+                if [ "$reason" = repository_not_linked ]; then
+                  status=notlinked
+                else
+                  status=norun # no run: the agent must create one
+                fi
+                break ;;
+              000|429) status=pending; last_5xx= ;; # registry not reachable or busy: retry, not server error time
+              5??) # server error: retry; stop after 2 minutes of server errors with no good answer
+                err=$(jq -r '.error // "" | tostring | gsub("[\r\n]+"; " ") | .[0:300]' resp.json 2>/dev/null) || err=
+                trace=$(jq -r '.trace_id // "" | tostring | gsub("[\r\n]+"; " ") | .[0:300]' resp.json 2>/dev/null) || trace=
+                if [ -n "$err" ]; then
+                  cause="HTTP $code: ${err%.}${trace:+, trace code $trace}"
+                else
+                  cause="HTTP $code, the answer had no error text${trace:+, trace code $trace} (repository $REPO, commit $SHA, time $(date -u +%Y-%m-%dT%H:%M:%SZ))"
+                fi
+                with_run "Registry server error: $cause"
+                # Clock time between consecutive 5xx answers: a 429 or no answer adds nothing.
+                [ -n "$last_5xx" ] && server_secs=$((server_secs + SECONDS - last_5xx))
+                last_5xx=$SECONDS
+                status=pending
+                if [ "$server_secs" -ge 120 ]; then break; fi ;;
+              *) with_run "Registry returned HTTP $code for system $FIDESLAYER_SYSTEM_ID. Check the System id and the FidesLayer status." >&2; exit 1 ;;
             esac
             case "$status" in approved|failed|rejected) break ;; esac
             [ "$SECONDS" -ge "$deadline" ] && break
             sleep "$POLL_INTERVAL_SECONDS"
           done
 
+          # A server error with no good answer after it is the result, also at the time limit.
+          if [ "$status" = pending ] && [ -n "$cause" ]; then status=gate_server_error; fi
+
           case "$status" in
             approved) text="FidesLayer: approved for $SHA." ;;
-            failed|rejected) text="FidesLayer: $status for $SHA." ;;
-            denied) text="FidesLayer rejected the GitHub OIDC token for $REPO (audience or issuer mismatch). Registry answer: $what" ;;
+            failed|rejected) text=$(with_run "FidesLayer: $status for $SHA.") ;;
+            denied) text=$(with_run "FidesLayer rejected the GitHub OIDC token for $REPO (audience or issuer mismatch).") ;;
             notlinked) text="This repository is not linked to a FidesLayer System. Link $REPO to your System in the FidesLayer web app, then re-run this check. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
-            refused) text="$refused" ;;
+            gate_server_error)
+              what="a server error and no good answer after it"
+              [ "$server_secs" -ge 120 ] && what="server errors for $server_secs seconds"
+              text="The FidesLayer registry returned $what for $SHA: $cause. If it repeats, report it to FidesLayer.${run_id:+ The last known FidesLayer run is $run_id.} After the fault is fixed, re-run: gh run rerun $RUN_ID --repo $REPO" ;;
             norun) text="No FidesLayer run for $REPO@$SHA. Agent: pick the matching flows with list_flows and get_flow on the FidesLayer MCP server, build your plan, create a run with create_run_for_flow (flow_id plus github with repository_id, repository, pr_number and head_sha), run it, submit it with submit_run_result, then re-run this check. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
             *) text="Run ${run_id:-unknown} for $SHA is still pending. Re-run this check after it is submitted. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
           esac
-          if [ "$status" = pending ] && [ -n "$fault" ]; then
-            text="The last request to the registry failed, so the state of the run is not known. This is not a fault of the pull request."
-            [ -n "$run_id" ] && text="$text The last known FidesLayer run is $run_id."
-            text="$text Re-run later: gh run rerun $RUN_ID --repo $REPO (last registry fault: $fault)"
-          fi
           [ -n "$report_url" ] && text="$text [Report]($report_url)"
 
           echo "$text" >> "$GITHUB_STEP_SUMMARY"
