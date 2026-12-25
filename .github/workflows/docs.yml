@@ -61,6 +61,9 @@ jobs:
       - name: Test generated documentation index
         run: pnpm run test:docs-index
 
+      - name: Test screenshot baseline freshness
+        run: pnpm run test:screenshot-baseline
+
       - name: Build documentation
         run: pnpm run build
 
