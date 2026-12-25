@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Fail when a changed docs page has screenshot baselines that this branch did not refresh.
+# Fail when a changed docs page has screenshot baselines recorded before its last change on this branch.
 # Usage: sh scripts/check-baseline-freshness.sh
 set -eu
 
@@ -34,9 +34,11 @@ while IFS= read -r page; do
     [ "$(git show "$base:$page" | normalize)" = "$(git show "HEAD:$page" | normalize)" ]; then
     continue
   fi
-  refreshed=$(git diff --no-renames --diff-filter=AM --name-only "$base" HEAD -- "$folder/")
-  if [ -z "$refreshed" ]; then
-    echo "stale baselines: $page changed, but $folder/ was not added or updated on this branch. Run pnpm run screenshots:update and commit the result." >&2
+  # Baselines must be recorded at or after the page's last change on this branch.
+  last_page=$(git log -1 --topo-order --diff-filter=AM --format=%H "$base..HEAD" -- "$page")
+  last_refresh=$(git log -1 --topo-order --diff-filter=AM --format=%H "$base..HEAD" -- "$folder")
+  if [ -z "$last_refresh" ] || ! git merge-base --is-ancestor "$last_page" "$last_refresh"; then
+    echo "stale baselines: $page changed after $folder/ was last added or updated on this branch. Run pnpm run screenshots:update and commit the result." >&2
     stale=1
   fi
 done <<EOF

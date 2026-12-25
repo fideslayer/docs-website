@@ -103,3 +103,18 @@ test("text edit with refreshed baselines passes", async (t) => {
   const result = await runGuard(dir);
   assert.equal(result.code, 0, result.output);
 });
+
+test("text edit after baselines were recorded fails", async (t) => {
+  const dir = await makeRepo(t);
+  await commit(dir, {
+    [page]: "# Guide\n\nNew paragraph.\n",
+    [baseline]: "png-v2",
+  });
+  await commit(dir, { [page]: "# Guide\n\nNewer paragraph.\n" });
+  const result = await runGuard(dir);
+  assert.equal(result.code, 1);
+  assert.match(
+    result.output,
+    /stale baselines: src\/content\/docs\/guide\.mdx/,
+  );
+});
