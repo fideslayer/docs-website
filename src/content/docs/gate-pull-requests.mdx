@@ -128,8 +128,8 @@ Steps:
 
 Run this loop for each pull request. Use the MCP server `https://mcp.fideslayer.com/mcp` with a token that has `fideslayer:write`.
 
-1. List the Flows. Call the MCP tool `list_flows`. Then call `get_flow` with `flow_id` for each Flow that covers the change.
-2. Create one run for each Flow. Send the GitHub fields for the pull request head. Call the MCP tool `create_run_for_flow` with these fields:
+1. List the Flows. Call the MCP tool `registry__list_flows`. Then call `registry__get_flow` with `flow_id` for each Flow that covers the change.
+2. Create one run for each Flow. Send the GitHub fields for the pull request head. Call the MCP tool `registry__create_run_for_flow` with these fields:
 
    ```json
    {
@@ -165,7 +165,7 @@ Run this loop for each pull request. Use the MCP server `https://mcp.fideslayer.
    | `head_sha`      | string  | The head commit. Must be 40 lowercase hexadecimal characters. |
 
 3. Run the tests. Run them in your own environment, for example against your staging URL and your test accounts. Your environments and test accounts stay with you.
-4. Submit the result. Call the MCP tool `submit_run_result` with `run_id` and `steps`. Or send this request:
+4. Submit the result. Call the MCP tool `registry__submit_run_result` with `run_id` and `steps`. Or send this request:
 
    ```sh
    curl -sS -X POST "https://registry.fideslayer.com/api/v1/runs/$RUN_ID/result" \
@@ -176,7 +176,7 @@ Run this loop for each pull request. Use the MCP server `https://mcp.fideslayer.
 
    Each step has a `key` and a `status`. The status is `passed`, `failed` or `skipped`. A `failed` step makes the run fail.
 
-5. Record a review. Call the MCP tool `record_review_decision` with `run_id` and `decision` set to `pass`. Or send this request:
+5. Record a review. Call the MCP tool `registry__review_run` with `run_id` and `decision` set to `pass`. Or send this request:
 
    ```sh
    curl -sS -X POST "https://registry.fideslayer.com/api/v1/runs/$RUN_ID/review" \
@@ -409,7 +409,7 @@ Check these causes in order:
 ### The check fails
 
 - **A step has the status `failed`.** Fix the code. Push a new commit. Create new runs for the new `head_sha`.
-- **The run has a result but no review.** Record a `pass` review with `record_review_decision` or the review endpoint.
+- **The run has a result but no review.** Record a `pass` review with `registry__review_run` or the review endpoint.
 
 ### The Action reports `404` with `repository_not_linked`
 
