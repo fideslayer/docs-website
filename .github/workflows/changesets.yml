@@ -7,11 +7,11 @@ permissions:
 jobs:
   changeset-check:
     # Dependabot PRs add no changeset file, so they skip this check; a push by anyone else still runs it.
-    # Release PRs made by `changeset version` (head branch changeset-release/* in this repository) delete changesets, so they skip this check too.
-    # Fork PRs are never skipped, so a fork cannot bypass the check by naming its branch changeset-release/*.
+    # Release PRs made by a workflow of this repository (author github-actions[bot], head branch changeset-release/* in this repository) delete changesets, so they skip this check too.
+    # The author and the head repository come from GitHub, not from the PR text or the branch name. A fork is never skipped.
     if: >-
       (github.event.pull_request.user.login != 'dependabot[bot]' || github.actor != 'dependabot[bot]') &&
-      !(github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'changeset-release/'))
+      !(github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'changeset-release/'))
     runs-on: ubuntu-latest
     steps:
       # The repo allows only SHA-pinned actions/* steps, so the changed files come from git.
