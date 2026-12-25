@@ -6,13 +6,6 @@ audience: integrator
 
 FidesLayer can gate your pull requests. By default, each pull request needs a FidesLayer run for its head commit. The System setting can change this. An agent runs the Flows. FidesLayer then posts a check named `validation`. You can require that check before a merge.
 
-## What you need
-
-- A FidesLayer System for the repository.
-- The FidesLayer GitHub App installed on the repository. If you use the GitHub Action instead, you copy one workflow file.
-- Access to change **Settings** and **Rules** for the repository, so you can require the `validation` check.
-- For the setup steps that use the API or MCP tools, an access token with the `fideslayer:write` scope.
-
 ```mermaid
 flowchart LR
   A["Pull request pushed"] --> B["Agent runs the Flows"]
@@ -22,6 +15,13 @@ flowchart LR
   D -->|Failed or rejected| F["Fix the code and push again"]
   F --> A
 ```
+
+## What you need
+
+- A FidesLayer System for the repository.
+- The FidesLayer GitHub App installed on the repository. If you use the GitHub Action instead, you copy one workflow file.
+- Access to change **Settings** and **Rules** for the repository, so you can require the `validation` check.
+- For the setup steps that use the API or MCP tools, an access token with the `fideslayer:write` scope.
 
 ## Choose a gate
 
