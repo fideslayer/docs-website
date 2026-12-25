@@ -33,7 +33,12 @@ const llmsSummary = fileURLToPath(
 const llmsFull = fileURLToPath(
   new URL("../public/llms-full.txt", import.meta.url),
 );
-const generatedOutputFiles = ["docs-index.json", "llms.txt", "llms-full.txt"];
+const generatedOutputFiles = [
+  "docs-index.json",
+  "llms.txt",
+  "llms-full.txt",
+  "sitemap.xml",
+];
 
 async function countDocumentationFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });

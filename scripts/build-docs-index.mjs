@@ -14,7 +14,12 @@ import { validatePublicContent } from "./public-content-policy.mjs";
 
 const root = fileURLToPath(new URL("../src/content/docs", import.meta.url));
 const output = fileURLToPath(new URL("../public", import.meta.url));
-const generatedOutputFiles = ["docs-index.json", "llms.txt", "llms-full.txt"];
+const generatedOutputFiles = [
+  "docs-index.json",
+  "llms.txt",
+  "llms-full.txt",
+  "sitemap.xml",
+];
 const localeDirectories = new Map([["he", "he"]]);
 const documentationSlugPattern = /^(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/;
 
@@ -309,6 +314,16 @@ await writeGeneratedOutput(
 await writeGeneratedOutput(
   generatedOutputPaths[2],
   `# FidesLayer documentation\n\n${orderedDocuments.map((doc) => `## ${doc.title}\n\nSource: ${doc.url}\n\n${doc.markdown}`).join("\n\n---\n\n")}\n`,
+);
+const sitemapEntries = orderedDocuments
+  .map(
+    (doc) =>
+      `  <url>\n    <loc>${doc.url.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</loc>\n  </url>`,
+  )
+  .join("\n");
+await writeGeneratedOutput(
+  generatedOutputPaths[3],
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`,
 );
 
 console.log(`Generated documentation bundle for ${documents.length} pages.`);
