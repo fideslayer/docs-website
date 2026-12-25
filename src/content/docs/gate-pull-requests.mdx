@@ -25,7 +25,7 @@ flowchart LR
 
 ## Choose a gate
 
-Both gates post the same `validation` verdict. Use the GitHub App unless you have a reason to use the Action. The GitHub App posts the check. The agent onboarding skill is not a hosted GitHub connector.
+Both gates post the same `validation` verdict. Use the GitHub App unless you have a reason to use the Action. The agent onboarding skill is not a hosted GitHub connector.
 
 |               | GitHub App (recommended)           | GitHub Action (supported)               |
 | ------------- | ---------------------------------- | --------------------------------------- |
@@ -358,7 +358,7 @@ jobs:
                 if [ -n "$err" ]; then
                   cause="HTTP $code: ${err%.}${trace:+, trace code $trace}"
                 else
-                  cause="HTTP $code, the answer had no error text${trace:+, trace code $trace} (repository $REPO, commit $SHA, time $(date -u +%Y-%m-%dT%H:%M:%SZ))"
+                  cause="HTTP $code, the answer had no error text${trace:+, trace code $trace} (repository $REPO, commit $SHA, time $(date -u -Iseconds))"
                 fi
                 with_run "Registry server error: $cause"
                 # Clock time between consecutive 5xx answers: a 429 or no answer adds nothing.
