@@ -2,4 +2,4 @@
 "fideslayer-docs": patch
 ---
 
-Show the exact check name for each gate in the quickstart, and link to the gate setup page.
+Name the required `validation` check in the quickstart steps, for both gates.

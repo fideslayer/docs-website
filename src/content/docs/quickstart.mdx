@@ -8,11 +8,11 @@ To set up FidesLayer for your whole organization, watch the [setup video and fol
 
 ## Require the validation check on your pull requests
 
-Require your gate's check before a pull request merges. The check name depends on your gate: the GitHub App posts `validation`, and the GitHub Action posts `FidesLayer / validation`.
+Require the `validation` check before a pull request merges. The GitHub App and the GitHub Action both post a check with this name.
 
 1. Set up the gate for your repository. Follow [Gate pull requests](/gate-pull-requests/).
 2. Open your repository **Settings**, then **Rules**, then **Rulesets**. Open a branch ruleset.
-3. Turn on **Require status checks to pass**. Add `validation` for the GitHub App, or `FidesLayer / validation` for the GitHub Action. Set its source to **Any source**.
+3. Turn on **Require status checks to pass**. Add `validation`, and set its source to **Any source**.
 
 ## The basic flow
 
