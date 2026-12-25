@@ -129,9 +129,24 @@ Steps:
 Run this loop for each pull request. Use the MCP server `https://mcp.fideslayer.com/mcp` with a token that has `fideslayer:write`.
 
 1. List the Flows. Call the MCP tool `list_flows`. Then call `get_flow` with `flow_id` for each Flow that covers the change.
-2. Create one run for each Flow. Send the GitHub fields for the pull request head.
+2. Create one run for each Flow. Send the GitHub fields for the pull request head. Call the MCP tool `create_run_for_flow` with these fields:
 
-   The MCP tool `create_run_for_flow` does not accept the `github` field yet. This is coming soon. Use the API for now:
+   ```json
+   {
+     "path": { "flow_id": "<flow_id>" },
+     "body": {
+       "github": {
+         "repository_id": "<repository id>",
+         "repository": "acme/shop",
+         "pr_number": 12,
+         "head_sha": "<head commit>"
+       }
+     },
+     "workspace_id": "<workspace_id>"
+   }
+   ```
+
+   Without MCP, use the REST API:
 
    ```sh
    curl -sS -X POST "https://registry.fideslayer.com/api/v1/flows/$FLOW_ID/runs" \
