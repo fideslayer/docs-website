@@ -20,6 +20,8 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Full history so the baseline freshness check can see origin/main.
+          fetch-depth: 0
           submodules: recursive
           lfs: true
           token: ${{ secrets.ASSETS_REPO_TOKEN || github.token }}
