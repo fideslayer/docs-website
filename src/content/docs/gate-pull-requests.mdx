@@ -25,7 +25,7 @@ flowchart LR
 
 ## Choose a gate
 
-Both gates post the same `validation` verdict. Use the GitHub App unless you have a reason to use the Action. The agent onboarding skill is not a hosted GitHub connector.
+Both gates post the same `validation` verdict. Use the GitHub App unless you have a reason to use the Action. The [agent onboarding skill](/quickstart/#agent-assisted-onboarding) is not a hosted GitHub connector.
 
 |               | GitHub App (recommended)           | GitHub Action (supported)               |
 | ------------- | ---------------------------------- | --------------------------------------- |
@@ -429,9 +429,9 @@ Check these causes in order:
 
 The repository is not linked to the System in the workflow. Link it as described in step 5 of [Set up the App (for humans)](#set-up-the-app-for-humans), then re-run the job.
 
-### The Action reports `401`
+### The Action reports that FidesLayer rejected the GitHub OIDC token
 
-FidesLayer rejected the GitHub OIDC token. Check that the workflow keeps `id-token: write` and does not change the audience.
+The Action shows this message for HTTP `401` and `403`. Check that the workflow keeps `id-token: write` and does not change the audience.
 
 ## Watch it
 
