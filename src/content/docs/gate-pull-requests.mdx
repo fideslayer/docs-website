@@ -16,6 +16,13 @@ flowchart LR
   F --> A
 ```
 
+## What you need
+
+- A FidesLayer System for the repository.
+- The right to install the FidesLayer GitHub App on the account or organization. If you use the GitHub Action instead, you copy one workflow file.
+- Access to change **Settings** and **Rules** for the repository, so you can require the check of the gate.
+- The FidesLayer MCP tools, connected with the `fideslayer:write` scope. Without MCP, you need an access token with this scope for the REST API.
+
 ## Choose a gate
 
 Both gates post the same `validation` verdict. Use the GitHub App unless you have a reason to use the Action. The GitHub App posts the check. The agent onboarding skill is not a hosted GitHub connector.
@@ -31,48 +38,70 @@ Use one gate for each repository. Delete the workflow file when you move to the 
 
 ## Set up the App (for humans)
 
-Do these steps once for each repository.
+Do these steps once for each repository. Link each repository to your System. If you already have a System, use it. Do not create a second one for each repository.
 
 1. Sign in to GitHub. Open the [FidesLayer App page](https://github.com/apps/fideslayer). The page shows an **Install** button only after you sign in. Click **Install**.
 2. Open the account or organization **Settings**, then **Applications**. Click **FidesLayer**, then **Configure**.
 3. Select **Only select repositories**. Select the repository that you want to gate.
-4. Get the numeric id of the repository:
+4. Get the numeric id of the repository. The command sets `REPO` and `REPO_ID` and prints the id:
 
    ```sh
-   gh api repos/acme/shop --jq .id
+   REPO="acme/shop" # replace it with your repository
+   REPO_ID=$(gh api "repos/$REPO" --jq .id)
+   echo "$REPO_ID"
    ```
 
-5. Link the repository to your FidesLayer System. Use your coding agent with the FidesLayer MCP server at `https://mcp.fideslayer.com/mcp`. Get `workspace_id` from the MCP tool `fideslayer_list_workspaces`. Get `system_id` from the MCP tool `list_systems`. Call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and a `body`. Use a token with the `fideslayer:write` scope.
+   The output must be a number. If it is not, check `REPO`.
+
+5. Link the repository to your System. Use `REPO_ID` from step 4.
+
+   Get the two ids first. Ask your agent to get them:
+
+   - `workspace_id`: call the MCP tool `fideslayer_list_workspaces`.
+   - `system_id`: call the MCP tool `registry__list_systems` with `{"query":{},"workspace_id":"<workspace id>"}`.
+
+   Choose the System. Ask the System owner if more than one System could match. If you have no System yet, create one first.
+
+   Then ask your agent to call the MCP tool `registry__put_system_github_repository` with these arguments:
 
    ```json
-   { "repository_id": "123456", "repository": "acme/shop" }
+   {
+     "path": { "system_id": "<system id>", "repository_id": "<REPO_ID>" },
+     "body": { "repository": "<owner/repo>" },
+     "workspace_id": "<workspace id>"
+   }
    ```
 
-   Use the numeric id from step 4 for `repository_id`.
+   Set `<owner/repo>` to the `REPO` value from step 4.
 
-6. Read the link to confirm it. Call the MCP tool `get_system_github_repository` with `system_id` and `workspace_id`. The response shows the `repository_id` and `repository` that you set.
+   Send only `repository` in the body.
+
+   If the tool is missing, reconnect the MCP session. An old session may not show it.
+
+   Without MCP, use the REST API. The PUT request adds a link and keeps the other links. It needs an access token with the `fideslayer:write` scope. The FidesLayer website cannot create one today.
+
+   ```sh
+   SYSTEM_ID="<your-system-id>"
+   FIDESLAYER_TOKEN="<your-access-token>"
+   curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repositories/$REPO_ID" \
+     -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d "{\"repository\":\"$REPO\"}"
+   ```
+
+6. Confirm the link.
+
+   - **With MCP tools:** ask your agent to call `registry__list_system_github_repositories`. Check that an entry has `repository_id` set to `REPO_ID`.
+   - **With the REST API:** send the `GET` request below. Check that an entry has `repository_id` set to `REPO_ID`.
+
+     ```sh
+     curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repositories" \
+       -H "Authorization: Bearer $FIDESLAYER_TOKEN"
+     ```
 
 7. Require the check. Click **Settings**, then **Rules**, then **Rulesets**. Open a branch ruleset. Turn on **Require status checks to pass**. Add `validation` and set its source to **Any source**.
 
 Leave the check optional during a pilot. Require it when you trust the gate.
-
-If your client cannot use MCP tools, use the API instead. Set these values first:
-
-- `SYSTEM_ID`: the FidesLayer System id for the repository.
-- `FIDESLAYER_TOKEN`: an access token for `https://registry.fideslayer.com` with the `fideslayer:write` scope.
-- `REPO`: the repository in `owner/name` form. The example uses `acme/shop`.
-
-```sh
-REPO=acme/shop
-REPO_ID=$(gh api repos/$REPO --jq .id)
-jq -cn --arg id "$REPO_ID" --arg name "$REPO" '{repository_id: $id, repository: $name}' \
-  | curl -sS -X PUT "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
-    -H "Authorization: Bearer $FIDESLAYER_TOKEN" \
-    -H "Content-Type: application/json" \
-    --data @-
-curl -sS "https://registry.fideslayer.com/api/v1/systems/$SYSTEM_ID/github-repository" \
-  -H "Authorization: Bearer $FIDESLAYER_TOKEN"
-```
 
 ## Set up the App (for agents)
 
@@ -81,27 +110,43 @@ Give this prompt to your agent. Do not put any token in the prompt.
 ```text
 Set up the FidesLayer PR gate for the repository acme/shop.
 
-Use the FidesLayer MCP server at https://mcp.fideslayer.com/mcp with a token that has the fideslayer:write scope. Get the token from your MCP client. Do not print it and do not write it to files.
-- workspace_id: call the MCP tool fideslayer_list_workspaces and use the workspace for this repository.
-- system_id: call the MCP tool list_systems and use the System for this repository.
+If you already have a System, use it. Do not create a second one for each repository. One System can hold many repositories. Use the MCP server https://mcp.fideslayer.com/mcp and the FidesLayer REST API at https://registry.fideslayer.com.
+- `workspace_id`: call the MCP tool `fideslayer_list_workspaces` and use the workspace for this repository. Without MCP tools, skip this line. The REST path does not need it.
+- `system_id`: call the MCP tool `registry__list_systems` with `{"query":{},"workspace_id":"<workspace_id>"}` and use the System for this repository. Ask the System owner if more than one System could match. Without MCP tools, the owner gives you the System id.
 
 Steps:
 1. Confirm that the FidesLayer App is installed on acme/shop. If it is not, stop and tell the owner to install it. Do not continue.
 2. Read the numeric repository id with `gh api repos/acme/shop --jq .id`.
-3. Call the MCP tool `link_system_github_repository` with `system_id`, `workspace_id`, and `body` set to `{"repository_id": "<id from step 2>", "repository": "acme/shop"}`.
-4. Call the MCP tool `get_system_github_repository` with `system_id` and `workspace_id`. Confirm that repository_id matches the id from step 2.
-5. Do not change branch rules. The owner sets the required check.
-6. Report the link result to the owner.
+3. If you have no MCP tools, do step 5. Otherwise, call the MCP tool `registry__put_system_github_repository` with `{"path":{"system_id":"<system_id>","repository_id":"<repository id>"},"body":{"repository":"acme/shop"},"workspace_id":"<workspace_id>"}`. Send only `repository` in the body. Other links stay. If the tool is missing, reconnect the MCP session and try again. If the call fails, for example with 400, 401 or 403, stop and report it to the owner.
+4. Confirm the link. Call the MCP tool `registry__list_system_github_repositories` with `{"path":{"system_id":"<system_id>"},"workspace_id":"<workspace_id>"}`. The list must hold the repository id from step 2.
+5. Only if you have no MCP tools, use the REST API. Send `PUT` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories/{repository_id}` with the body `{"repository": "acme/shop"}`. Then send `GET` to `https://registry.fideslayer.com/api/v1/systems/{system_id}/github-repositories` and check for the repository id from step 2. Send an access token that has the fideslayer:write scope as a Bearer token. Get the token from your client. If you cannot get it, stop and tell the owner. Do not print the token and do not write it to files.
+6. Do not change branch rules. The owner sets the required check.
+7. Report the link result to the owner.
 ```
 
 ## Validate each pull request (for agents)
 
 Run this loop for each pull request. Use the MCP server `https://mcp.fideslayer.com/mcp` with a token that has `fideslayer:write`.
 
-1. List the Flows. Call the MCP tool `list_flows`. Then call `get_flow` with `flow_id` for each Flow that covers the change.
-2. Create one run for each Flow. Send the GitHub fields for the pull request head.
+1. List the Flows. Call the MCP tool `registry__list_flows`. Then call `registry__get_flow` with `flow_id` for each Flow that covers the change.
+2. Create one run for each Flow. Send the GitHub fields for the pull request head. Call the MCP tool `registry__create_run_for_flow` with these fields:
 
-   The MCP tool `create_run_for_flow` does not accept the `github` field yet. This is coming soon. Use the API for now:
+   ```json
+   {
+     "path": { "flow_id": "<flow_id>" },
+     "body": {
+       "github": {
+         "repository_id": "<repository id>",
+         "repository": "acme/shop",
+         "pr_number": 12,
+         "head_sha": "<head commit>"
+       }
+     },
+     "workspace_id": "<workspace_id>"
+   }
+   ```
+
+   Without MCP, use the REST API:
 
    ```sh
    curl -sS -X POST "https://registry.fideslayer.com/api/v1/flows/$FLOW_ID/runs" \
@@ -120,7 +165,7 @@ Run this loop for each pull request. Use the MCP server `https://mcp.fideslayer.
    | `head_sha`      | string  | The head commit. Must be 40 lowercase hexadecimal characters. |
 
 3. Run the tests. Run them in your own environment, for example against your staging URL and your test accounts. Your environments and test accounts stay with you.
-4. Submit the result. Call the MCP tool `submit_run_result` with `run_id` and `steps`. Or send this request:
+4. Submit the result. Call the MCP tool `registry__submit_run_result` with `run_id` and `steps`. Or send this request:
 
    ```sh
    curl -sS -X POST "https://registry.fideslayer.com/api/v1/runs/$RUN_ID/result" \
@@ -131,7 +176,7 @@ Run this loop for each pull request. Use the MCP server `https://mcp.fideslayer.
 
    Each step has a `key` and a `status`. The status is `passed`, `failed` or `skipped`. A `failed` step makes the run fail.
 
-5. Record a review. Call the MCP tool `record_review_decision` with `run_id` and `decision` set to `pass`. Or send this request:
+5. Record a review. Call the MCP tool `registry__review_run` with `run_id` and `decision` set to `pass`. Or send this request:
 
    ```sh
    curl -sS -X POST "https://registry.fideslayer.com/api/v1/runs/$RUN_ID/review" \
@@ -205,7 +250,7 @@ Use the Action when you cannot install the App. The Action has no secret. It sig
 
 1. Copy the workflow below to `.github/workflows/fideslayer-validate.yml` in your repository.
 2. Paste your System id into `FIDESLAYER_SYSTEM_ID`. The id is not a secret.
-3. Link the repository to your System with the link command in [Set up the App (for humans)](#set-up-the-app-for-humans). The Action needs the link too.
+3. Link the repository to your System as described in step 5 of [Set up the App (for humans)](#set-up-the-app-for-humans). The Action needs the link too.
 4. Leave the check optional during a pilot. Then require `validation` with source **Any source**.
 5. When the check reports no run, follow the agent loop above. Then re-run the job:
 
@@ -233,7 +278,7 @@ permissions:
 
 env:
   REGISTRY_URL: https://registry.fideslayer.com
-  FIDESLAYER_SYSTEM_ID: "" # paste your System id here (not a secret)
+  FIDESLAYER_SYSTEM_ID: "" # your System id from the FidesLayer web app (not a secret)
   OIDC_AUDIENCE: https://registry.fideslayer.com
   POLL_INTERVAL_SECONDS: 30
   POLL_TIMEOUT_SECONDS: 1200
@@ -251,15 +296,23 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PR: ${{ github.event.pull_request.number }}
           RUN_ID: ${{ github.run_id }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
+          bad_json() { echo "Registry sent invalid JSON (HTTP $1) for $SHA (GitHub run $RUN_ID). Re-run this check. If it repeats, report it to FidesLayer." >&2; exit 1; }
+          comment_failed() { echo "Could not read or write the PR comment (gh api exit $1). The job needs pull-requests: write." >&2; exit "$1"; }
           if [ -z "$FIDESLAYER_SYSTEM_ID" ]; then
             echo "Set FIDESLAYER_SYSTEM_ID in the workflow env to your System id from the FidesLayer web app." >&2
+            exit 1
+          fi
+          if [ -n "$HEAD_REPO" ] && [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "Fork pull requests cannot use this gate: GitHub gives them no OIDC token. Open the PR from a branch in this repository." >&2
             exit 1
           fi
           deadline=$((SECONDS + POLL_TIMEOUT_SECONDS))
           status=pending
           run_id=
           report_url=
+          fault=
           pr_arg=()
           if [ -n "$PR" ]; then pr_arg=(--data-urlencode "pr=$PR"); fi
           while :; do
@@ -276,20 +329,31 @@ jobs:
               -H "Authorization: Bearer $jwt" \
               -G "$REGISTRY_URL/api/v1/systems/$FIDESLAYER_SYSTEM_ID/pr-validations" \
               --data-urlencode "sha=$SHA" "${pr_arg[@]}") || code=000
+            err= trace= reason= what=
+            if [ "$code" = 000 ]; then
+              what="the registry was not reachable (GitHub run $RUN_ID)"
+            elif [ "$code" != 200 ]; then
+              { read -r err; read -r trace; read -r reason; } < <(jq -r '(.error // "" | tostring | gsub("[\r\n]+"; " ")), (.trace_id // ""), (.reason // "")' resp.json 2>/dev/null) || true
+              [ -n "$err" ] || err=$([ "$code" = 429 ] && echo "the registry is busy" || echo "no error text")
+              what="HTTP $code: $err (GitHub run $RUN_ID${trace:+, trace code $trace})"
+            fi
+            refused="Registry returned HTTP $code for system $FIDESLAYER_SYSTEM_ID. Check the System id and the FidesLayer status. Registry answer: $what"
+            case "$code:$reason" in 200:*|404:no_run|404:repository_not_linked) ;; *) echo "Registry request failed: $what" ;; esac
             case "$code" in
               200)
-                status=$(jq -r '.status // "pending"' resp.json)
+                fault=
+                status=$(jq -r '.status // "pending"' resp.json) || bad_json 200
                 run_id=$(jq -r '.run_id // empty' resp.json)
                 report_url=$(jq -r '.report_url // empty' resp.json) ;;
               401|403) status=denied; break ;;
               404)
-                if [ "$(jq -r '.reason // empty' resp.json)" = repository_not_linked ]; then
-                  status=notlinked
-                else
-                  status=norun # no run: the agent must create one
-                fi
-                break ;;
-              *) status=pending ;; # registry not reachable: retry
+                case "$reason" in
+                  no_run) status=norun; break ;; # no run: the agent must create one
+                  repository_not_linked) status=notlinked; break ;;
+                  *) status=refused; break ;; # not retried; the final text says what failed
+                esac ;;
+              000|429|5??) fault=$what; status=pending ;; # retry; the last fault goes to the final text
+              *) echo "$refused" >&2; exit 1 ;;
             esac
             case "$status" in approved|failed|rejected) break ;; esac
             [ "$SECONDS" -ge "$deadline" ] && break
@@ -299,11 +363,17 @@ jobs:
           case "$status" in
             approved) text="FidesLayer: approved for $SHA." ;;
             failed|rejected) text="FidesLayer: $status for $SHA." ;;
-            denied) text="FidesLayer rejected the GitHub OIDC token for $REPO (audience or issuer mismatch)." ;;
+            denied) text="FidesLayer rejected the GitHub OIDC token for $REPO (audience or issuer mismatch). Registry answer: $what" ;;
             notlinked) text="This repository is not linked to a FidesLayer System. Link $REPO to your System in the FidesLayer web app, then re-run this check. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
+            refused) text="$refused" ;;
             norun) text="No FidesLayer run for $REPO@$SHA. Agent: pick the matching flows with list_flows and get_flow on the FidesLayer MCP server, build your plan, create a run with create_run_for_flow (flow_id plus github with repository_id, repository, pr_number and head_sha), run it, submit it with submit_run_result, then re-run this check. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
             *) text="Run ${run_id:-unknown} for $SHA is still pending. Re-run this check after it is submitted. Re-run: gh run rerun $RUN_ID --repo $REPO" ;;
           esac
+          if [ "$status" = pending ] && [ -n "$fault" ]; then
+            text="The last request to the registry failed, so the state of the run is not known. This is not a fault of the pull request."
+            [ -n "$run_id" ] && text="$text The last known FidesLayer run is $run_id."
+            text="$text Re-run later: gh run rerun $RUN_ID --repo $REPO (last registry fault: $fault)"
+          fi
           [ -n "$report_url" ] && text="$text [Report]($report_url)"
 
           echo "$text" >> "$GITHUB_STEP_SUMMARY"
@@ -312,12 +382,14 @@ jobs:
           if [ -n "$PR" ]; then
             marker='<!-- fideslayer-validate -->'
             msg="$marker"$'\n'"$text"
-            id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
-              -q "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")
+            # Only the bot's own marker comment counts: a person can copy the marker text.
+            found=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+              -q "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\")))][0].id // empty") || comment_failed $?
+            id=$(printf '%s\n' "$found" | head -n 1) # --paginate prints one result per page
             if [ -n "$id" ]; then
-              gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$msg" >/dev/null
+              gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$msg" >/dev/null || comment_failed $?
             else
-              gh api "repos/$REPO/issues/$PR/comments" -f body="$msg" >/dev/null
+              gh api "repos/$REPO/issues/$PR/comments" -f body="$msg" >/dev/null || comment_failed $?
             fi
           fi
 
@@ -330,18 +402,18 @@ jobs:
 
 Check these causes in order:
 
-- **The repository is not linked to a System.** Run the read command in [Set up the App (for humans)](#set-up-the-app-for-humans). A `404` response means no link exists.
+- **The repository is not linked to a System.** Run the check in step 6 of [Set up the App (for humans)](#set-up-the-app-for-humans). Read the list with `registry__list_system_github_repositories` or the GET request. An empty list, or no entry for the repository id, means no link exists.
 - **The App is not installed on the repository.** Open the account or organization **Settings**, then **Applications**, and check the FidesLayer entry.
 - **The run has no GitHub fields.** A run without `github` does not post a check. Create the run with the API request in the agent loop.
 
 ### The check fails
 
 - **A step has the status `failed`.** Fix the code. Push a new commit. Create new runs for the new `head_sha`.
-- **The run has a result but no review.** Record a `pass` review with `record_review_decision` or the review endpoint.
+- **The run has a result but no review.** Record a `pass` review with `registry__review_run` or the review endpoint.
 
 ### The Action reports `404` with `repository_not_linked`
 
-The repository is not linked to the System in the workflow. Run the link command, then re-run the job.
+The repository is not linked to the System in the workflow. Link it as described in step 5 of [Set up the App (for humans)](#set-up-the-app-for-humans), then re-run the job.
 
 ### The Action reports `401`
 
@@ -366,7 +438,7 @@ FidesLayer rejected the GitHub OIDC token. Check that the workflow keeps `id-tok
   Your browser does not support video.
 </video>
 
-This video shows the public FidesLayer App page. The page shows **Install** after you sign in. Then it shows how to get the repository id, create a System, link the repository and read the link back. The last part shows a real `validation` check that passed.
+This video shows the public FidesLayer App page. The page shows **Install** after you sign in. Then it shows how to get the repository id, create a System, link the repository and read the link back. The last part shows a real `validation` check that passed. The video shows the older setup with one repository for each System.
 
 <video
   controls
