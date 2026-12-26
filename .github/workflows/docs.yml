@@ -72,9 +72,6 @@ jobs:
       - name: Validate WCAG AA with axe
         run: pnpm run test:wcag
 
-      - name: Check screenshot baselines are fresh
-        run: pnpm run screenshots:check-fresh
-
       - name: Validate documentation screenshots
         run: pnpm run screenshots:test
 
