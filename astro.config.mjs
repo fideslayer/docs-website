@@ -42,6 +42,18 @@ export default defineConfig({
             href: "/icons/fideslayer-apple-touch-icon-180x180.png",
           },
         },
+        {
+          tag: "script",
+          attrs: { type: "application/ld+json" },
+          content: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "FidesLayer",
+            url: "https://docs.fideslayer.com",
+            logo: "https://docs.fideslayer.com/icons/fideslayer-favicon.svg",
+            description: "Evidence-driven validation for production systems.",
+          }),
+        },
       ],
       components: {
         Header: "./src/components/Header.astro",
