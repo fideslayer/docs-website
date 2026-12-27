@@ -3,8 +3,11 @@ import { defineConfig } from "astro/config";
 import mermaid from "astro-mermaid";
 import starlight from "@astrojs/starlight";
 
+const site = "https://docs.fideslayer.com";
+const description = "Evidence-driven validation for production systems.";
+
 export default defineConfig({
-  site: "https://docs.fideslayer.com",
+  site,
   // Starlight 0.43 defaults to attribute scoping; keep the previous strategy so
   // the existing component styles keep their specificity.
   scopedStyleStrategy: "where",
@@ -12,7 +15,7 @@ export default defineConfig({
     mermaid({ enableLog: false }),
     starlight({
       title: "FidesLayer Documentation",
-      description: "Evidence-driven validation for production systems.",
+      description,
       // Only locales with translated content belong here. A locale declared
       // without translations still builds a full page tree whose <html lang>
       // contradicts its English body text, which fails WCAG 2.2 SC 3.1.1
@@ -49,9 +52,9 @@ export default defineConfig({
             "@context": "https://schema.org",
             "@type": "Organization",
             name: "FidesLayer",
-            url: "https://docs.fideslayer.com",
-            logo: "https://docs.fideslayer.com/icons/fideslayer-favicon.svg",
-            description: "Evidence-driven validation for production systems.",
+            url: "https://fideslayer.com",
+            logo: `${site}/icons/fideslayer-apple-touch-icon-180x180.png`,
+            description,
           }),
         },
       ],
