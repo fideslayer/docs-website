@@ -150,6 +150,8 @@ async function ensureGeneratedOutputDirectory(directory) {
   }
 }
 
+class GeneratedOutputError extends Error {}
+
 async function ensureGeneratedOutputFile(file) {
   try {
     const stats = await lstat(file);
@@ -172,9 +174,10 @@ async function writeGeneratedOutput(file, contents) {
     await writeFile(temporaryFile, contents);
     await rename(temporaryFile, file);
   } catch (error) {
-    throw new Error(`Generated output could not be written: ${file}.`, {
-      cause: error,
-    });
+    throw new GeneratedOutputError(
+      `Generated output could not be written: ${file}.`,
+      { cause: error },
+    );
   } finally {
     await rm(temporaryDirectory, { force: true, recursive: true });
   }
