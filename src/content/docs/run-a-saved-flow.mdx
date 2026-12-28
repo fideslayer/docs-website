@@ -1,0 +1,50 @@
+---
+title: Run a saved Flow
+description: Start a saved Flow directly or configure its Run before you begin.
+audience: operator
+---
+
+Use a saved Flow when you want to run an established validation journey again.
+
+## Choose how to start
+
+Open the Flow from a System's Flow catalog or open the saved Flow in its editor.
+
+- Click **Start run** when you are ready to run the Flow with its current setup.
+- Click **Configure run** when you need to review the setup before you start.
+
+## Recover from a failed direct start
+
+If **Start run** cannot create a Run, FidesLayer keeps you on the Flow and shows an error below the action. Read the error, then click **Try again** to make a new start attempt.
+
+When the retry succeeds, the error disappears and FidesLayer opens the new Run. If you need to review or change the setup instead, click **Configure run**.
+
+## Configure the Run
+
+**Configure run** opens Run setup with the selected Flow already chosen. Its currently available Report rules are also selected.
+
+1. Confirm the selected Flow and Report rules.
+2. Select the Environment for this Run.
+3. Answer any pre-run questions.
+4. Review the Run summary.
+5. Start the Run.
+
+After the Run starts, FidesLayer opens the new Run. You can review its Report and Evidence Bundle when it completes.
+
+## Return to the Flow catalog
+
+When you open **Configure run** from a System's Flow catalog, **Back to Flows** appears in Run setup before you create the Run.
+
+Click **Back to Flows** to return to the catalog you came from. FidesLayer keeps its active search and filters so you can choose a different Flow without recreating your catalog view.
+
+The return action is not shown when you open Run setup from a direct link or after you create the Run.
+
+## Handle an unavailable selection
+
+Run setup only keeps selections that are currently available to you in the active workspace. If a Flow or Report rule is missing, unavailable, or from a stale link, FidesLayer leaves it unselected. It does not change the saved Flow or Report rule.
+
+## Retry loading setup data
+
+If Run setup could not load Flows, Reports, or both, it names what failed to load. Click **Try again** to reload only that data. Trying again does not start or change a Run.
+
+After you start a Run, read [Review a Run report and evidence](/review-run-report-evidence/) to review the result.
