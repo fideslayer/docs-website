@@ -171,6 +171,10 @@ async function writeGeneratedOutput(file, contents) {
   try {
     await writeFile(temporaryFile, contents);
     await rename(temporaryFile, file);
+  } catch (error) {
+    throw new Error(`Generated output could not be written: ${file}.`, {
+      cause: error,
+    });
   } finally {
     await rm(temporaryDirectory, { force: true, recursive: true });
   }
