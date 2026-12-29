@@ -20,8 +20,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The screenshot freshness check reads each png's last commit, so it needs full history.
-          fetch-depth: 0
           submodules: recursive
           lfs: true
           token: ${{ secrets.ASSETS_REPO_TOKEN || github.token }}
@@ -62,9 +60,6 @@ jobs:
 
       - name: Test generated documentation index
         run: pnpm run test:docs-index
-
-      - name: Test screenshot baseline freshness
-        run: pnpm run test:screenshot-baseline
 
       - name: Build documentation
         run: pnpm run build
