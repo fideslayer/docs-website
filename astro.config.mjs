@@ -98,7 +98,7 @@ export default defineConfig({
             },
             { label: "Find Reports", slug: "find-reports" },
             { label: "Manage a System", slug: "manage-a-system" },
-            { label: "Run a saved Flow", slug: "run-a-saved-flow" },
+            { label: "Run a saved Flow", slug: "runs-and-reports/run-a-saved-flow" },
             { label: "Gate pull requests", slug: "gate-pull-requests" },
             {
               label: "Review assistant-proposed changes",
