@@ -1,4 +1,9 @@
 import { defineConfig } from "@playwright/test";
+import {
+  DESKTOP,
+  MOBILE,
+  SCREENSHOT_DIRECTORY,
+} from "./tests/screenshot-layout.mjs";
 
 const environment = process.env;
 const previewPort = environment.PLAYWRIGHT_PORT || "4321";
@@ -14,8 +19,7 @@ export default defineConfig({
   forbidOnly: Boolean(environment.CI),
   retries: environment.CI ? 2 : 0,
   reporter: environment.CI ? "github" : "list",
-  snapshotPathTemplate:
-    "{testDir}/../src/content/docs/{testFileDir}/screenshots/{projectName}{ext}",
+  snapshotPathTemplate: `{testDir}/../src/content/docs/{testFileDir}/${SCREENSHOT_DIRECTORY}/{projectName}{ext}`,
   use: {
     baseURL: previewUrl,
     trace: "retain-on-failure",
@@ -32,12 +36,12 @@ export default defineConfig({
       use: { viewport: { width: 390, height: 844 }, isMobile: true },
     },
     {
-      name: "desktop",
+      name: DESKTOP,
       testMatch: "**/*/screenshots.spec.mjs",
       use: { viewport: { width: 1440, height: 1000 } },
     },
     {
-      name: "mobile",
+      name: MOBILE,
       testMatch: "**/*/screenshots.spec.mjs",
       use: { viewport: { width: 390, height: 844 }, isMobile: true },
     },

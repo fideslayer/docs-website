@@ -7,9 +7,34 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { discoverDocumentationRoutes } from "./pages.mjs";
+import {
+  SCREENSHOT_DIRECTORY,
+  SCREENSHOT_PROJECTS,
+  screenshotFileName,
+} from "./screenshot-layout.mjs";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const docsDirectory = join(repoRoot, "src", "content", "docs");
+
+// Every problem kind is named here; describeProblem builds the message.
+export const ProblemKind = Object.freeze({
+  PAGE_MISSING: "page-missing",
+  NO_BASELINE: "no-baseline",
+  STALE: "stale",
+});
+
+const runCode = () => process.env.GITHUB_RUN_ID || `local-${process.pid}`;
+
+export function describeProblem({ route, kind, files }) {
+  const text = {
+    [ProblemKind.PAGE_MISSING]: "page file is missing",
+    [ProblemKind.NO_BASELINE]: `no committed baseline for ${files.join(" and ")}`,
+    [ProblemKind.STALE]:
+      `page content changed after its baselines were captured ` +
+      `(${files.join(" and ")} do not match the page)`,
+  }[kind];
+  return `${route}: ${text} [run ${runCode()}]`;
+}
 
 // Markdown link targets are not rendered, only the link text is: a commit
 // that only rewrites link targets (for example fixing relative links to
@@ -27,37 +52,47 @@ function pagePathFor(docsRoot, baseline) {
   return null;
 }
 
+const defaultRunGit = (repoDirectory) => (args) =>
+  execFileSync("git", args, {
+    cwd: repoDirectory,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+
+function firstLine(error) {
+  return String(error.stderr || error.message)
+    .trim()
+    .split("\n")[0]
+    .slice(0, 200);
+}
+
 // The screenshot specs are generated for every documentation route, so every
 // route must have both baseline images committed. A baseline is stale when
 // the page's rendered content at the commit that captured the baselines
 // differs from the page today. Only the commit that last touched each png is
 // consulted, so a page change that does not render (a link target rewrite)
-// is not a false positive.
+// is not a false positive. A git failure is thrown, never read as stale.
 export async function auditScreenshotBaselines({
   repoDirectory,
   docsRoot,
-  runGit = (args) =>
-    execFileSync("git", args, {
-      cwd: repoDirectory,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    }),
+  runGit = defaultRunGit(repoDirectory),
 } = {}) {
-  const lastCommitFor = (relativePath) => {
-    const output = runGit(["log", "-1", "--format=%H", "--", relativePath]);
+  const lastCommitFor = (git, relativePath) => {
+    const output = git(["log", "-1", "--format=%H", "--", relativePath]);
     return output.trim() === "" ? null : output.trim();
   };
-  const pageRenderingAt = (baselineCommit, pageRelative) => {
-    const pageCommit = runGit([
+  const pageRenderingAt = (git, baselineCommit, pageRelative) => {
+    const pageCommit = git([
       "rev-list",
       "-1",
       baselineCommit,
       "--",
       pageRelative,
     ]).trim();
+    // An empty result means the page did not exist when the baseline was captured.
     if (pageCommit === "") return null;
     return normalizedPageContent(
-      runGit(["show", `${pageCommit}:${pageRelative}`]),
+      git(["show", `${pageCommit}:${pageRelative}`]),
     );
   };
 
@@ -65,52 +100,46 @@ export async function auditScreenshotBaselines({
   for (const { route, baseline } of discoverDocumentationRoutes({
     docsDirectory: docsRoot,
   })) {
+    // Name the route in every git failure, so the CI log points at the page.
+    const git = (args) => {
+      try {
+        return runGit(args);
+      } catch (error) {
+        throw new Error(
+          `${route}: git ${args[0]} failed [run ${runCode()}]: ${firstLine(error)}`,
+          { cause: error },
+        );
+      }
+    };
     const pageFile = pagePathFor(docsRoot, baseline);
     if (pageFile === null) {
-      problems.push({ route, problem: "page file is missing" });
+      problems.push({ route, kind: ProblemKind.PAGE_MISSING, files: [] });
       continue;
     }
     const pageRelative = relative(repoDirectory, pageFile);
-    const baselines = {
-      "desktop.png": lastCommitFor(
-        relative(
+    const baselines = Object.fromEntries(
+      SCREENSHOT_PROJECTS.map((project) => {
+        const png = screenshotFileName(project);
+        const pngRelative = relative(
           repoDirectory,
-          join(docsRoot, baseline, "screenshots", "desktop.png"),
-        ),
-      ),
-      "mobile.png": lastCommitFor(
-        relative(
-          repoDirectory,
-          join(docsRoot, baseline, "screenshots", "mobile.png"),
-        ),
-      ),
-    };
-    const missing = Object.entries(baselines)
-      .filter(([, commit]) => commit === null)
-      .map(([name]) => name);
+          join(docsRoot, baseline, SCREENSHOT_DIRECTORY, png),
+        );
+        return [png, lastCommitFor(git, pngRelative)];
+      }),
+    );
+    const missing = Object.keys(baselines).filter(
+      (png) => baselines[png] === null,
+    );
     if (missing.length > 0) {
-      problems.push({
-        route,
-        problem: `no committed baseline for ${missing.join(" and ")}`,
-      });
+      problems.push({ route, kind: ProblemKind.NO_BASELINE, files: missing });
       continue;
     }
     const head = normalizedPageContent(readFileSync(pageFile, "utf8"));
-    const stale = Object.entries(baselines).filter(([, commit]) => {
-      try {
-        return pageRenderingAt(commit, pageRelative) !== head;
-      } catch {
-        // The page did not exist when this baseline was captured.
-        return true;
-      }
-    });
+    const stale = Object.keys(baselines).filter(
+      (png) => pageRenderingAt(git, baselines[png], pageRelative) !== head,
+    );
     if (stale.length > 0) {
-      problems.push({
-        route,
-        problem:
-          `page content changed after its baselines were captured ` +
-          `(${stale.map(([name]) => name).join(" and ")} do not match the page)`,
-      });
+      problems.push({ route, kind: ProblemKind.STALE, files: stale });
     }
   }
   return problems;
@@ -172,7 +201,8 @@ test("flags a route whose rendered content changed after its baselines", async (
   });
   assert.equal(problems.length, 1);
   assert.equal(problems[0].route, "/guides/install/");
-  assert.match(problems[0].problem, /changed after its baselines/);
+  assert.equal(problems[0].kind, ProblemKind.STALE);
+  assert.match(describeProblem(problems[0]), /changed after its baselines/);
 });
 
 test("does not flag a route whose page only changed link targets", async (t) => {
@@ -223,8 +253,9 @@ test("flags a route whose baselines are not committed", async (t) => {
   });
   assert.equal(problems.length, 1);
   assert.equal(problems[0].route, "/quickstart/");
+  assert.equal(problems[0].kind, ProblemKind.NO_BASELINE);
   assert.match(
-    problems[0].problem,
+    describeProblem(problems[0]),
     /no committed baseline for desktop\.png and mobile\.png/,
   );
 });
@@ -275,6 +306,41 @@ test("runs a fixed number of git calls per route for many routes", async () => {
   }
 });
 
+test("a failed git call names its route and command instead of reading as stale", async () => {
+  const docsRoot = await mkdtemp(join(tmpdir(), "fideslayer-baseline-fail-"));
+  try {
+    await writeFile(join(docsRoot, "quickstart.mdx"), "---\ntitle: x\n---\n");
+    await mkdir(join(docsRoot, "quickstart", "screenshots"), {
+      recursive: true,
+    });
+    await writeFile(
+      join(docsRoot, "quickstart", "screenshots", "desktop.png"),
+      "a",
+    );
+    await writeFile(
+      join(docsRoot, "quickstart", "screenshots", "mobile.png"),
+      "a",
+    );
+    await assert.rejects(
+      auditScreenshotBaselines({
+        repoDirectory: docsRoot,
+        docsRoot,
+        runGit: (args) => {
+          if (args[0] === "rev-list") {
+            throw Object.assign(new Error("exit 128"), {
+              stderr: "fatal: bad revision\n",
+            });
+          }
+          return "abcdef0123456789\n";
+        },
+      }),
+      /\/quickstart\/: git rev-list failed .*fatal: bad revision/,
+    );
+  } finally {
+    await rm(docsRoot, { recursive: true, force: true });
+  }
+});
+
 test("every documentation route has a fresh committed screenshot baseline", async () => {
   const problems = await auditScreenshotBaselines({
     repoDirectory: repoRoot,
@@ -284,7 +350,7 @@ test("every documentation route has a fresh committed screenshot baseline", asyn
     problems,
     [],
     `stale or missing screenshot baselines:\n${problems
-      .map(({ route, problem }) => `  ${route}: ${problem}`)
+      .map((problem) => `  ${describeProblem(problem)}`)
       .join("\n")}`,
   );
 });
