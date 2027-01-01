@@ -74,10 +74,13 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "index" },
             { label: "Quickstart", slug: "quickstart" },
-            { label: "Create a workspace", slug: "create-a-workspace" },
+            {
+              label: "Create a workspace",
+              slug: "getting-started/create-a-workspace",
+            },
             {
               label: "Prepare a System for validation",
-              slug: "prepare-a-system-for-validation",
+              slug: "getting-started/prepare-a-system-for-validation",
             },
             {
               label: "Set up your organization",
