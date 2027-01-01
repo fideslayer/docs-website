@@ -173,7 +173,9 @@ async function writeGeneratedOutput(file, contents) {
     await rename(temporaryFile, file);
   } catch (error) {
     throw Object.assign(
-      new Error(`Generated output could not be written: ${file}.`, { cause: error }),
+      new Error(`Generated output could not be written: ${file}.`, {
+        cause: error,
+      }),
       { name: "GeneratedOutputError" },
     );
   } finally {
