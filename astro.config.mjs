@@ -11,6 +11,14 @@ export default defineConfig({
   // Starlight 0.43 defaults to attribute scoping; keep the previous strategy so
   // the existing component styles keep their specificity.
   scopedStyleStrategy: "where",
+  // Old root URLs of pages that moved into assistant/ (issue #319).
+  redirects: {
+    "/review-assistant-proposed-changes":
+      "/assistant/review-assistant-proposed-changes",
+    "/start-a-new-assistant-conversation":
+      "/assistant/start-a-new-assistant-conversation",
+    "/use-the-dynamic-dashboard": "/assistant/use-the-dynamic-dashboard",
+  },
   integrations: [
     mermaid({ enableLog: false }),
     starlight({
@@ -100,11 +108,11 @@ export default defineConfig({
             },
             {
               label: "Start a new assistant conversation",
-              slug: "start-a-new-assistant-conversation",
+              slug: "assistant/start-a-new-assistant-conversation",
             },
             {
               label: "Use the Dynamic dashboard",
-              slug: "use-the-dynamic-dashboard",
+              slug: "assistant/use-the-dynamic-dashboard",
             },
             { label: "Create and edit a Flow", slug: "create-a-flow" },
             {
@@ -117,7 +125,7 @@ export default defineConfig({
             { label: "Gate pull requests", slug: "gate-pull-requests" },
             {
               label: "Review assistant-proposed changes",
-              slug: "review-assistant-proposed-changes",
+              slug: "assistant/review-assistant-proposed-changes",
             },
             {
               label: "Review a Run report and evidence",
