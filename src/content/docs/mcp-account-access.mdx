@@ -27,6 +27,21 @@ The Documentation MCP is public, read-only, and token-free. It only searches and
 
 Signing in identifies your account. Authorization controls which account actions an agent can perform after sign-in. Do not treat a successful sign-in as permission for every action.
 
+## Connect from the Claude app
+
+Use this path when you want to use your FidesLayer account away from your computer. It does not use a localhost callback.
+
+1. In Claude on the web or the phone app, click **Settings**.
+2. Click **Connectors**, then click **Add custom connector**.
+3. In the URL field, enter `https://mcp.fideslayer.com/mcp`.
+4. Sign in, then approve access on the FidesLayer approval page.
+
+Review the requested access before you approve it. Choose only the access the task needs. See [Use the least access needed](#use-the-least-access-needed).
+
+Claude Code sessions on the same Claude account get this connector. In Claude Code, run `/mcp`. The server appears as `claude.ai FidesLayer`. You do not sign in locally.
+
+Private (on-prem) registries cannot use this path. Claude's servers cannot reach a private network.
+
 ## Sign in from a remote or headless machine
 
 Use these steps when your agent runs on a machine that cannot open a browser, such as a server you reach over SSH. This example uses Claude Code. The exact prompts can differ between Claude Code versions.
