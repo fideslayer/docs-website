@@ -1,6 +1,6 @@
 {
   "name": "fideslayer-docs",
-  "version": "0.0.0",
+  "version": "0.0.13",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.22.0",
@@ -27,22 +27,23 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.43.3",
-    "@fontsource-variable/inter": "^5.3.2",
-    "@fontsource/dm-mono": "^5.3.1",
-    "astro": "^7.5.1",
+    "@astrojs/starlight": "^0.43.4",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/dm-mono": "^6.0.0",
+    "astro": "^7.5.5",
     "astro-mermaid": "2.2.2",
-    "mermaid": "11.17.2"
+    "mermaid": "12.4.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@changesets/cli": "^3.2.0",
-    "@pagefind/default-ui": "1.5.2",
-    "@playwright/test": "^1.66.0",
+    "@pagefind/default-ui": "1.6.0",
+    "@playwright/test": "^1.66.1",
     "cspell": "^10.7.0",
     "eslint": "^10.17.0",
     "eslint-config-agent": "^3.1.0",
+    "github-slugger": "^2.0.0",
     "parse5": "^8.1.1",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3"

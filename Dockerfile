@@ -1,10 +1,11 @@
 # Static FidesLayer documentation site image.
-FROM node:25-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /src
 ENV CI=true
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN corepack enable && pnpm install --frozen-lockfile
+# Node 25 and later images no longer ship Corepack.
+RUN npm install --global corepack && corepack enable && pnpm install --frozen-lockfile
 COPY . ./
 RUN pnpm run build
 
