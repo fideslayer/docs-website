@@ -112,7 +112,6 @@ export default defineConfig({
               slug: "create-and-manage-reports",
             },
             { label: "Find Reports", slug: "find-reports" },
-            { label: "Manage a System", slug: "manage-a-system" },
             { label: "Run a saved Flow", slug: "run-a-saved-flow" },
             { label: "Gate pull requests", slug: "gate-pull-requests" },
             {
@@ -168,7 +167,6 @@ export default defineConfig({
               label: "Connect the FidesLayer MCP",
               slug: "mcp-account-access",
             },
-            { label: "Manage token access", slug: "manage-token-access" },
             {
               label: "For developers",
               slug: "connect-your-agent-for-developers",
