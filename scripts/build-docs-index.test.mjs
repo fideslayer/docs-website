@@ -33,7 +33,15 @@ const llmsSummary = fileURLToPath(
 const llmsFull = fileURLToPath(
   new URL("../public/llms-full.txt", import.meta.url),
 );
-const generatedOutputFiles = ["docs-index.json", "llms.txt", "llms-full.txt"];
+const sitemap = fileURLToPath(
+  new URL("../public/sitemap.xml", import.meta.url),
+);
+const generatedOutputFiles = [
+  "docs-index.json",
+  "llms.txt",
+  "llms-full.txt",
+  "sitemap.xml",
+];
 
 async function countDocumentationFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -67,6 +75,13 @@ test("generates one complete, unique docs-index entry for every Markdown page", 
   assert.equal(bundle.source, "https://docs.fideslayer.com/");
   assert.equal(bundle.generatedAt, "1970-01-01T00:00:00.000Z");
   assert.equal(bundle.documents.length, expectedDocumentCount);
+  assert.deepEqual(
+    [...(await readFile(sitemap, "utf8")).matchAll(/<loc>([^<]*)<\/loc>/g)].map(
+      ([, url]) => url,
+    ),
+    bundle.documents.map((document) => document.url),
+    "sitemap.xml must list every docs-index URL in order",
+  );
   assert.equal(
     new Set(bundle.documents.map((document) => document.slug)).size,
     expectedDocumentCount,
