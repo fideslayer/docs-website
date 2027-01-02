@@ -22,6 +22,8 @@ jobs:
         with:
           submodules: recursive
           lfs: true
+          # The screenshot baseline check compares git commit times of pages and baselines.
+          fetch-depth: 0
           token: ${{ secrets.ASSETS_REPO_TOKEN || github.token }}
 
       # fideslayer/assets stores the mp4 videos in Git LFS. A checkout that cannot
@@ -69,6 +71,9 @@ jobs:
 
       - name: Validate WCAG AA with axe
         run: pnpm run test:wcag
+
+      - name: Check screenshot baselines are current
+        run: sh scripts/check-screenshot-baselines.sh
 
       - name: Validate documentation screenshots
         run: pnpm run screenshots:test
